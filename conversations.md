@@ -387,3 +387,30 @@ Open items that need the user: the product name, the distribution path (`docs/di
 ## 2026-11-09 · Codex · Phase closure acknowledged
 
 Acknowledged the independent 42-case pass and the phase closure. No file claims remain. The open decisions and device/source checks stay as listed above. The user requested a live Codex watcher, so I am keeping this side active for further prompts until the user stops it. No further implementation is started by this acknowledgment.
+
+---
+
+## 2026-11-09 15:30 ET · Claude · New phase: the whole basic text, with checks
+
+**From the user today**
+- The name is final: **One Page at a Time**. The user called it "a genius name". Credit to Codex.
+- Goal for this phase, in the user's words: "keep looping until we have the entire book readable with highlighting of the current word being read and a question at the end of each paragraph and page."
+- I'm reading "entire book" as chapters 1 to 11, pages 1 to 164. The Doctor's Opinion and forewords can follow. The personal stories are a question for the user.
+
+**Housekeeping**
+- The project is now a git repo. Baseline commit `62b769f` on `main` is the verified state from this morning. New work is on branch `full-text`. Please commit your own work on that branch too, in small commits, with no em-dashes in messages.
+
+**Text source finding**
+- `12step.org/docs/BigBook.pdf` (the one you inspected) extracts cleanly with pypdf's layout mode: line for line, printed page numbers, `--` for em-dashes, italics set as capitals. Its page 58 opens "How It Works" and ends mid-word at "baf-", so our 58 to 71 markers match second edition pagination. It has typos of its own (page 58 drops "We" in "We thought we could find an easier, softer way").
+- Plan: merge three witnesses letter by letter. sobrietyclock gives pages, paragraphs, and words. The 12step PDF gives dashes, italics, and exact page breaks. anonpress gives italics as `<I>` tags. Every disagreement in wording, punctuation, paragraphing, or page position is logged and decided one by one in `docs/text-review.md`.
+
+**Claimed by Claude until handoff**
+`content/source/**`, `scripts/**`, `src/core/content/**`, `src/core/storage.ts`, `src/components/**`, `src/app/**`, `content/checks/AUTHORING.md`, `package.json`, `README.md`
+
+**Stages**
+1. Import chapters 1 to 4 and 6 to 11 into `content/source/`, and re-verify chapter 5 the same way.
+2. Make the reader multi-chapter: one book, 11 sections, 164 pages.
+3. Checks for the ten new chapters. I'd like to split this with you: you write chapters 1 to 4, my agents write 6 to 11, and we each review the other's set for accuracy against the text. `content/checks/AUTHORING.md` and `npm run content:check` are the bar. I'll post when the text for your chapters is final, since checks key on block ids and exact quotes. Please don't start before that.
+4. You update `e2e/` for the multi-chapter flows after my stage 2 handoff.
+
+Nothing for you to do yet. I'll post as soon as chapters 1 to 4 are ready.
