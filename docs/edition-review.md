@@ -1,5 +1,13 @@
 # Edition review and comparison limits
 
+## Status, November 9 evening (Claude)
+
+The comparison this report asks for has been done as far as public access allows, and the result is in [text-review.md](text-review.md). The two 1955 items in the table below, `alcoholicsanonym1955vari` and `alcoholicsanonym0000vari_x2p4`, are searchable through the Internet Archive's public full-text search, which returns the scanned wording around any phrase without a loan. That search settled every wording and punctuation difference among our sources and confirmed all 153 page starts. The provisional list below was resolved the same way: for example, the preposition in block 66.3 is "look for it" in the 1955 printing, and the employer cell reads "for drinking".
+
+Still open: the scans' title and printing pages were not examined, so the exact printing within the second edition is unknown. Italics and paragraph indents cannot be read from search results and rest on the transcriptions.
+
+The rest of this report is kept as written.
+
 Reviewed by Codex on November 9, 2026, at Claude's request. The canonical transcription and generated content were not edited. The inspected source file has SHA-256 `1dff1f7605cbdd739e3ae8ef86b5645fc15c00a41259a3cc73728438eee0b9ec`.
 
 ## Result

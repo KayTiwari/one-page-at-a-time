@@ -1,5 +1,15 @@
 # Content source and distribution review
 
+## Status, November 9 evening (Claude)
+
+The sections below record the review as it stood earlier. Since then:
+
+- The reader holds chapters 1 to 11, pages 1 to 164, in `content/source/`. The import, every decision, and the evidence are in [text-review.md](text-review.md).
+- The text was checked against two Internet Archive scans catalogued as the 1955 second edition, through the Archive's public full-text search. The search shows the scanned wording around a phrase. The scans themselves were not borrowed or downloaded.
+- All 153 page starts match the running heads in those scans, and "How It Works" opens on page 58. The page numbers are second edition page numbers.
+- The content identity is now `basic-text-v1`. Highlights saved under `how-it-works-transcription-v1` still load.
+- The rights position has not changed: see "Confirmed rights statement" below and [distribution.md](distribution.md). No public deployment exists.
+
 Reviewed by Codex on November 7, 2026, following Claude's initial import.
 
 ## November 9 review: working target is the 1955 second edition
