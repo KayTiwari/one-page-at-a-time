@@ -50,7 +50,7 @@
       "prompt": "Why do the writers mention One who has all power right after describing alcohol?",
       "options": [
         "To show that alcohol is stronger than any help",
-        "To suggest that willpower alone can be enough",
+        "To suggest that will power alone can be enough",
         "To name a source of help stronger than alcohol"
       ],
       "answer": 2,
@@ -131,7 +131,7 @@
         "60.5",
         "60.6"
       ],
-      "prompt": "Which statement matches the three ideas the writers list here?",
+      "prompt": "Which statement matches two of the three ideas the writers list here?",
       "options": [
         "They could not manage their lives, and probably no human power could relieve their alcoholism",
         "They could probably manage their lives, and the right human help could relieve their alcoholism",
@@ -463,7 +463,7 @@
       ],
       "answer": 2,
       "explanation": "The paragraph says fear set in motion the misfortune they felt they did not deserve, and the question points back to themselves as the ones who started it.",
-      "quote": "It set in motion trains of circumstances which brought us misfortune we felt we didn’t deserve."
+      "quote": "It set in motion trains of circumstances which brought us misfortune we felt we didn’t deserve. But did not we, ourselves, set the ball rolling?"
     },
     {
       "covers": [
@@ -652,7 +652,7 @@
       "prompt": "What do the lines about alcohol at the top of this page share with the first two steps?",
       "options": [
         "An admission of powerlessness and a turn to a greater Power",
-        "A belief that steady willpower can bring alcohol under control",
+        "A belief that steady will power can bring alcohol under control",
         "A focus on making up for the harm done to other people"
       ],
       "answer": 0,
@@ -688,7 +688,7 @@
       "prompt": "What does this page name as the root problem, and what solution follows?",
       "options": [
         "Self-centeredness is the root, and the writers turn to God as Director",
-        "Self-centeredness is the root, and steady willpower alone can uproot it",
+        "Self-centeredness is the root, and steady will power alone can uproot it",
         "Other people are the root, and the writers must learn to avoid them"
       ],
       "answer": 0,
@@ -729,7 +729,7 @@
       ],
       "answer": 1,
       "explanation": "The page lists each name with the injuries felt, gives a definite sample, and says that after a thorough, honest review they considered it carefully.",
-      "quote": "Nothing counted but thoroughness and honesty."
+      "quote": "Nothing counted but thoroughness and honesty. When we were finished we considered it carefully."
     },
     {
       "page": 66,
@@ -793,14 +793,14 @@
     },
     {
       "page": 71,
-      "prompt": "This page speaks of self-will blocking a person off from God. Which earlier idea does that build on?",
+      "prompt": "On this page, what do the writers hope readers are now convinced of?",
       "options": [
-        "That self-will is at the root of their troubles",
-        "That self-will can be overcome by trying harder",
-        "That self-will works well when motives are good"
+        "That God can remove the self-will that has blocked them off",
+        "That they can remove self-will themselves by trying harder",
+        "That a decision and an inventory have finished all the work"
       ],
       "answer": 0,
-      "explanation": "Earlier the writers call self-centeredness the root of their troubles and describe self-will run riot. Here they hope readers are convinced God can remove whatever self-will has blocked them off from Him.",
+      "explanation": "The page says the writers hope readers are convinced that God can remove whatever self-will has blocked them off from Him. It calls a decision and an inventory a good beginning.",
       "quote": "We hope you are convinced now that God can remove whatever self-will has blocked you off from Him."
     }
   ]
