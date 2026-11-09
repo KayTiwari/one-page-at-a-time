@@ -1,0 +1,679 @@
+{
+  "section": "there-is-a-solution",
+  "paragraphs": [
+    {
+      "covers": ["17.1", "17.2"],
+      "prompt": "How do the writers say they differ from the rescued passengers of the liner?",
+      "options": [
+        "Their joy in escape lasts after they go separate ways",
+        "Their fellowship fades once the danger is behind them",
+        "Their fellowship reaches only people of the same background"
+      ],
+      "answer": 0,
+      "explanation": "The passage likens the writers to passengers just rescued from shipwreck, then says their own joy in escape does not subside as they go their individual ways.",
+      "quote": "our joy in escape from disaster does not subside as we go our individual ways"
+    },
+    {
+      "covers": ["17.3"],
+      "prompt": "What is the “great news” the writers say this book carries?",
+      "options": [
+        "That most alcoholics get well on their own in time",
+        "That they have found a common solution they agree on",
+        "That a shared danger is enough to keep people united"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the tremendous fact is that the writers have discovered a common solution, a way out on which they can absolutely agree.",
+      "quote": "we have discovered a common solution"
+    },
+    {
+      "covers": ["18.1"],
+      "prompt": "How do the writers say the alcoholic illness differs from a sickness like cancer?",
+      "options": [
+        "It harms no one but the person who has it",
+        "It draws sympathy from everyone around the sufferer",
+        "It brings hurt and anger to all around the sufferer"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that with cancer all are sorry and no one is angry or hurt, while the alcoholic illness engulfs all whose lives touch the sufferer’s.",
+      "quote": "It engulfs all whose lives touch the sufferer’s."
+    },
+    {
+      "covers": ["18.2", "18.3"],
+      "prompt": "According to the passage, who usually finds the alcoholic hardest to approach?",
+      "options": [
+        "Wives, parents, and intimate friends",
+        "The psychiatrist and the doctor",
+        "Others who once had a drinking problem"
+      ],
+      "answer": 0,
+      "explanation": "The passage says that, strangely enough, wives, parents, and intimate friends usually find the writers even more unapproachable than the psychiatrist and the doctor do.",
+      "quote": "wives, parents and intimate friends usually find us even more unapproachable than do the psychiatrist and the doctor"
+    },
+    {
+      "covers": ["18.4"],
+      "prompt": "What do the writers say about the confidence an ex-problem drinker can win from another alcoholic?",
+      "options": [
+        "It takes many months to win, and even then it seldom lasts",
+        "It is useful to have, though much can be done without it",
+        "It can come in a few hours, and little is done without it"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the ex-problem drinker can generally win another alcoholic’s entire confidence in a few hours, and that until then little or nothing can be accomplished.",
+      "quote": "can generally win the entire confidence of another alcoholic in a few hours. Until such an understanding is reached, little or nothing can be accomplished."
+    },
+    {
+      "covers": ["18.5"],
+      "prompt": "Which approach to a new prospect have the writers found most effective?",
+      "options": [
+        "A stern lecture from someone with professional standing",
+        "Sincere help from one who has had the same difficulty",
+        "A paid course of treatment from an expert on drinking"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph lists the conditions: the one approaching has had the same difficulty, has no Holier Than Thou attitude, and brings only a sincere desire to help, with no fees or lectures.",
+      "quote": "nothing whatever except the sincere desire to be helpful"
+    },
+    {
+      "covers": ["19.1"],
+      "prompt": "How do the writers regard the elimination of their drinking?",
+      "options": [
+        "As a beginning, with more to show at home and at work",
+        "As the end of everything their principles could ask of them",
+        "As a reason to make helping others their sole vocation"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says eliminating drinking is but a beginning, and that a much more important demonstration of the writers’ principles lies in their homes, occupations, and affairs.",
+      "quote": "We feel that elimination of our drinking is but a beginning."
+    },
+    {
+      "covers": ["19.2"],
+      "prompt": "What concern leads the writers to ask how they should present what they were given?",
+      "options": [
+        "Their efforts had begun to do more harm than good",
+        "Few of the alcoholics near them seemed to want their help",
+        "Their efforts would reach few of those who could recover"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that if the writers keep on as they are, much good will result but the surface of the problem would hardly be scratched, though many could recover given the opportunity.",
+      "quote": "but the surface of the problem would hardly be scratched"
+    },
+    {
+      "covers": ["19.3"],
+      "prompt": "What plan do the writers announce in this paragraph?",
+      "options": [
+        "To give all their time to visiting alcoholics in large cities",
+        "To publish an anonymous book from their combined experience",
+        "To ask doctors and psychiatrists to write a program for them"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the writers have concluded to publish an anonymous volume, bringing their combined experience and knowledge to the task.",
+      "quote": "We have concluded to publish an anonymous volume setting forth the problem as we see it."
+    },
+    {
+      "covers": ["19.4"],
+      "prompt": "How do the writers plan to handle the controversial matters the book must discuss?",
+      "options": [
+        "By leaving medical and religious matters out of the book",
+        "By arguing firmly for the views they hold to be right",
+        "By doing their utmost to give no basis for argument"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says such matters must be discussed, and that the writers will do their utmost to write a book with no basis for contention or argument.",
+      "quote": "Nothing would please us so much as to write a book which would contain no basis for contention or argument."
+    },
+    {
+      "covers": ["20.1"],
+      "prompt": "What does this paragraph expect readers to be wondering?",
+      "options": [
+        "Why the writers became ill, how they recovered, and what to do",
+        "Whether the writers have the medical training to give advice",
+        "Why the experts were so sure that the writers would recover"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph expects readers to ask why the writers became so ill, how they recovered in the face of expert opinion to the contrary, and what an alcoholic has to do.",
+      "quote": "you may already be asking—“What do I have to do?”"
+    },
+    {
+      "covers": ["20.2", "20.3"],
+      "prompt": "According to this passage, what kind of thing have people often said to the writers?",
+      "options": [
+        "That a drinker has good reason to drink so much",
+        "That a drinker deserves sympathy as a sick person",
+        "That a drinker could stop by wanting to"
+      ],
+      "answer": 2,
+      "explanation": "The passage lists things people have often said to the writers. One is “He could stop if he wanted to,” and another says the drinker’s will power must be weak.",
+      "quote": "“He could stop if he wanted to.”"
+    },
+    {
+      "covers": ["20.4", "20.5"],
+      "prompt": "Why do the writers say these common remarks show misunderstanding?",
+      "options": [
+        "They come only from people who have never taken a drink",
+        "They fit people whose reactions differ from the writers’",
+        "They overlook how hard quitting is for the moderate drinker"
+      ],
+      "answer": 1,
+      "explanation": "The passage says these expressions refer to people whose reactions are very different from the writers’, then describes moderate drinkers, who can take liquor or leave it alone.",
+      "quote": "We see that these expressions refer to people whose reactions are very different from ours."
+    },
+    {
+      "covers": ["20.6"],
+      "prompt": "According to the text, what can this type of hard drinker do, given a strong enough reason?",
+      "options": [
+        "Stop or moderate, though it may be difficult",
+        "Stop easily, with no trouble of any kind",
+        "Nothing, since all control over drinking is gone"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that with a sufficiently strong reason this hard drinker can stop or moderate, though it may be difficult and may even call for medical attention.",
+      "quote": "this man can also stop or moderate, although he may find it difficult and troublesome"
+    },
+    {
+      "covers": ["21.1"],
+      "prompt": "What do the writers say marks the real alcoholic?",
+      "options": [
+        "Drinking hard and continuously from the very first drink",
+        "Losing all control of the amount once drinking starts",
+        "Being unable to go even a single day without liquor"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the real alcoholic may start as a moderate drinker, but at some stage begins to lose all control of liquor consumption once drinking starts.",
+      "quote": "he begins to lose all control of his liquor consumption, once he starts to drink"
+    },
+    {
+      "covers": ["21.2"],
+      "prompt": "What picture of the real alcoholic does this long paragraph give?",
+      "options": [
+        "A person of little ability who was never likely to succeed",
+        "A person who drinks mildly and steadily with little harm",
+        "A capable person who changes greatly when drinking"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph calls the alcoholic a real Dr. Jekyll and Mr. Hyde: often sensible and gifted, yet with a disposition while drinking that resembles the normal nature but little.",
+      "quote": "His disposition while drinking resembles his normal nature but little."
+    },
+    {
+      "covers": ["22.1", "22.2"],
+      "prompt": "What puzzle about the alcoholic do the writers raise in this passage?",
+      "options": [
+        "Why that one drink is taken despite all past experience",
+        "Why the alcoholic shows no common sense in any part of life",
+        "Why hospitals and sanitariums cannot help the alcoholic"
+      ],
+      "answer": 0,
+      "explanation": "The passage asks why, when hundreds of experiences have shown that one drink means another debacle, the alcoholic still takes that one drink.",
+      "quote": "why is it he takes that one drink?"
+    },
+    {
+      "covers": ["22.3"],
+      "prompt": "How do the writers respond to the questions they have just asked?",
+      "options": [
+        "They say medical science has settled the matter",
+        "They admit that they cannot answer the riddle",
+        "They put it down to the alcoholic’s weak character"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says there may never be a full answer, that opinions vary considerably, and that the writers cannot answer the riddle.",
+      "quote": "We cannot answer the riddle."
+    },
+    {
+      "covers": ["22.4"],
+      "prompt": "What are the writers positive happens once the alcoholic takes any alcohol at all?",
+      "options": [
+        "Something happens that makes stopping virtually impossible",
+        "Nothing unusual happens until many months or years have passed",
+        "The alcoholic reacts in much the same way as other people"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that once the alcoholic takes any alcohol, something happens in both the bodily and mental sense that makes it virtually impossible to stop.",
+      "quote": "which makes it virtually impossible for him to stop"
+    },
+    {
+      "covers": ["23.1"],
+      "prompt": "The writers say taking the first drink sets the cycle in motion. What do they conclude from this?",
+      "options": [
+        "That the main problem centers in the alcoholic’s body",
+        "That the main problem lies in troubles the alcoholic blames",
+        "That the main problem centers in the alcoholic’s mind"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says taking the first drink sets the terrible cycle in motion, and concludes from this that the main problem of the alcoholic centers in the mind.",
+      "quote": "Therefore, the main problem of the alcoholic centers in his mind, rather than in his body."
+    },
+    {
+      "covers": ["23.2"],
+      "prompt": "According to the paragraph, when the alcoholic tells the truth about that first drink, what is it usually?",
+      "options": [
+        "That a real grievance drove the decision to drink",
+        "That the alcoholic has no idea why the drink was taken",
+        "That one of the usual excuses was the real reason"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the truth is usually that the alcoholic has no more idea why that first drink was taken than the person asking.",
+      "quote": "he has no more idea why he took that first drink than you have"
+    },
+    {
+      "covers": ["23.3"],
+      "prompt": "What are families and friends waiting for, according to this paragraph?",
+      "options": [
+        "The day a doctor finds a medicine that works",
+        "The day the drinker learns to drink moderately",
+        "The day the drinker rouses and asserts will power"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says families and friends vaguely sense these drinkers are abnormal, yet everybody hopefully awaits the day the sufferer will assert the power of will.",
+      "quote": "everybody hopefully awaits the day when the sufferer will rouse himself from his lethargy and assert his power of will"
+    },
+    {
+      "covers": ["23.4"],
+      "prompt": "What do the writers say happens to the real alcoholic’s desire to stop drinking?",
+      "options": [
+        "At a certain point, even the strongest desire does no good",
+        "The desire to stop never comes to the real alcoholic at all",
+        "A strong enough desire to stop will always win in the end"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says every alcoholic passes into a state where the most powerful desire to stop drinking is of absolutely no avail, usually long before anyone suspects it.",
+      "quote": "the most powerful desire to stop drinking is of absolutely no avail"
+    },
+    {
+      "covers": ["24.1"],
+      "prompt": "According to the text, what have most alcoholics lost?",
+      "options": [
+        "The desire to stop drinking",
+        "The power of choice in drink",
+        "The wish to drink like other people"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says most alcoholics, for reasons yet obscure, have lost the power of choice in drink and are without defense against the first drink.",
+      "quote": "have lost the power of choice in drink"
+    },
+    {
+      "covers": ["24.2"],
+      "prompt": "Which old idea do the writers say pushes aside thoughts of the consequences?",
+      "options": [
+        "That this time they will handle drinking like other people",
+        "That the consequences were never very serious anyway",
+        "That a single glass of beer is too little to matter"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says thoughts of the consequences, if they occur, are hazy and readily supplanted by the old idea that this time the writers will handle themselves like other people.",
+      "quote": "the old threadbare idea that this time we shall handle ourselves like other people"
+    },
+    {
+      "covers": ["24.3"],
+      "prompt": "What does this paragraph show about how the drinking starts again?",
+      "options": [
+        "It follows a long and careful weighing of the risks",
+        "It begins casually, with little thought or none at all",
+        "It comes only after someone else urges the first drink"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the alcoholic may begin in the most casual way, or perhaps without thinking at all, and only after several drinks ask how it got started again.",
+      "quote": "Or perhaps he doesn’t think at all."
+    },
+    {
+      "covers": ["24.4"],
+      "prompt": "What do the writers say about a person in whom this kind of thinking is fully established?",
+      "options": [
+        "The person has lost any wish to stop drinking",
+        "The person can still recover by will power alone",
+        "The person has probably gone beyond human aid"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says such a person has probably gone beyond human aid, and adds that so many want to stop but cannot.",
+      "quote": "he has probably placed himself beyond human aid"
+    },
+    {
+      "covers": ["25.1"],
+      "prompt": "Why did the writers pick up the “kit of spiritual tools” though they disliked what it required?",
+      "options": [
+        "They saw it work in others and saw their old life as futile",
+        "They were promised that no self-searching would be asked of them",
+        "They found the process pleasant from the day they began"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says almost none of the writers liked the self-searching the process requires, but they saw it really worked in others and believed in the futility of life as they had lived it.",
+      "quote": "But we saw that it really worked in others"
+    },
+    {
+      "covers": ["25.2"],
+      "prompt": "What do the writers name as “the great fact”?",
+      "options": [
+        "That they learned to control their drinking by strength of will",
+        "That spiritual experiences have changed their whole attitude",
+        "That doctors had at last found a treatment for their condition"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the great fact is that the writers have had deep and effective spiritual experiences which have revolutionized their whole attitude toward life and toward their fellows.",
+      "quote": "we have had deep and effective spiritual experiences which have revolutionized our whole attitude toward life"
+    },
+    {
+      "covers": ["25.3"],
+      "prompt": "Which two alternatives do the writers say they faced?",
+      "options": [
+        "Drinking moderately, or giving up liquor for good",
+        "Entering a sanitarium, or relying on will power",
+        "Going on to the bitter end, or accepting spiritual help"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers believe there is no middle-of-the-road solution: one alternative was to go on to the bitter end, and the other was to accept spiritual help.",
+      "quote": "One was to go on to the bitter end, blotting out the consciousness of our intolerable situation as best we could; and the other, to accept spiritual help."
+    },
+    {
+      "covers": ["26.1"],
+      "prompt": "What happened after the business man finished his treatment sure that relapse was unthinkable?",
+      "options": [
+        "He gave up on doctors and never sought help again",
+        "He stayed sober for years on what he had learned",
+        "He was drunk in a short time and could not explain it"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the man believed his knowledge of his own mind made relapse unthinkable, yet he was drunk in a short time and could give himself no satisfactory explanation.",
+      "quote": "Nevertheless, he was drunk in a short time."
+    },
+    {
+      "covers": ["26.2"],
+      "prompt": "When the man went back to the doctor, what did he ask?",
+      "options": [
+        "Whether another doctor might have better methods",
+        "Why he could not recover and regain self-control",
+        "How soon he could safely drink in moderation again"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the man asked point-blank why he could not recover: he seemed rational about other problems, yet had no control whatever over alcohol.",
+      "quote": "asked him point-blank why he could not recover"
+    },
+    {
+      "covers": ["26.3"],
+      "prompt": "What was the doctor’s judgment when the man begged for the whole truth?",
+      "options": [
+        "That he was hopeless and must be locked up or guarded",
+        "That his case was mild and would pass with rest",
+        "That further treatment would restore his self-control"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that in the doctor’s judgment the man was utterly hopeless, and would need to live under lock and key or hire a bodyguard to live long.",
+      "quote": "In the doctor’s judgment he was utterly hopeless"
+    },
+    {
+      "covers": ["26.4"],
+      "prompt": "On what condition do the writers say this man can go anywhere other free men go?",
+      "options": [
+        "That he stays willing to keep a certain simple attitude",
+        "That he keeps a bodyguard close by at all times",
+        "That he avoids every place where liquor is served"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the man lives as a free man and can go anywhere other free men go, provided he remains willing to maintain a certain simple attitude.",
+      "quote": "provided he remains willing to maintain a certain simple attitude"
+    },
+    {
+      "covers": ["27.1", "27.2"],
+      "prompt": "What did the doctor tell the man about cases with a state of mind like his?",
+      "options": [
+        "That most recover once they understand their own minds",
+        "That they recover only when kept in a sanitarium",
+        "That he had never seen a single one recover"
+      ],
+      "answer": 2,
+      "explanation": "The doctor says the man has the mind of a chronic alcoholic, and that he has never seen one single case recover where that state of mind existed to such an extent.",
+      "quote": "I have never seen one single case recover, where that state of mind existed to the extent that it does in you."
+    },
+    {
+      "covers": ["27.3", "27.4"],
+      "prompt": "Which exception to cases like the man’s does the doctor describe?",
+      "options": [
+        "Alcoholics who moved abroad and took up a new career",
+        "Alcoholics who had vital spiritual experiences",
+        "Alcoholics who studied the workings of their own minds"
+      ],
+      "answer": 1,
+      "explanation": "The doctor says exceptions have occurred since early times: here and there, alcoholics have had what are called vital spiritual experiences, which he describes as huge emotional displacements and rearrangements.",
+      "quote": "alcoholics have had what are called vital spiritual experiences"
+    },
+    {
+      "covers": ["27.5"],
+      "prompt": "Why did the man’s relief at being a good church member not last?",
+      "options": [
+        "The doctor said his convictions were not the needed experience",
+        "The doctor said religion had no bearing on such cases",
+        "The doctor said his church would have to treat him"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the doctor told the man his religious convictions were very good, but in his case they did not spell the necessary vital spiritual experience.",
+      "quote": "in his case they did not spell the necessary vital spiritual experience"
+    },
+    {
+      "covers": ["28.1"],
+      "prompt": "How do the writers describe what at first seemed “a flimsy reed”?",
+      "options": [
+        "As a weak hope that gave way when they leaned on it",
+        "As what proved, for them, the loving and powerful hand of God",
+        "As an escape that was open only to the man in the story"
+      ],
+      "answer": 1,
+      "explanation": "The writers say that what seemed at first a flimsy reed has proved to be the loving and powerful hand of God, and that a new life has been given them.",
+      "quote": "What seemed at first a flimsy reed, has proved to be the loving and powerful hand of God."
+    },
+    {
+      "covers": ["28.2"],
+      "prompt": "What do the writers say about the ways in which faith can be acquired?",
+      "options": [
+        "There is one way, which the book will lay out",
+        "There are many ways, though only for people of one creed",
+        "There are many ways, and they insist on no single one"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph cites William James on a multitude of ways, and says the writers have no desire to convince anyone that there is only one way to acquire faith.",
+      "quote": "We have no desire to convince anyone that there is only one way by which faith can be acquired."
+    },
+    {
+      "covers": ["28.3"],
+      "prompt": "How do the writers treat a member’s choice of religious body?",
+      "options": [
+        "As an entirely personal affair for each to decide",
+        "As a matter the group settles for its members",
+        "As something members are asked to give up"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says it is no concern of the writers what religious bodies members identify with, and that this should be an entirely personal affair.",
+      "quote": "This should be an entirely personal affair which each one decides for himself"
+    },
+    {
+      "covers": ["28.4"],
+      "prompt": "What have the writers found about agnostic convictions and a spiritual experience?",
+      "options": [
+        "Such convictions must first be given up entirely",
+        "Such convictions make a spiritual experience impossible",
+        "Such convictions have proved no great obstacle"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says many who once were agnostic are now among the members, and that the writers find such convictions no great obstacle to a spiritual experience.",
+      "quote": "we find such convictions no great obstacle to a spiritual experience"
+    },
+    {
+      "covers": ["29.1", "29.2"],
+      "prompt": "In what way do the personal stories present each person’s experience?",
+      "options": [
+        "In each person’s own language and point of view",
+        "In one shared form of words that every member uses",
+        "In a doctor’s written report on each of the cases"
+      ],
+      "answer": 0,
+      "explanation": "The passage says each individual in the personal stories describes, in their own language and from their own point of view, how they established a relationship with God.",
+      "quote": "describes in his own language and from his own point of view"
+    },
+    {
+      "covers": ["29.3"],
+      "prompt": "Why do the writers disclose themselves and their problems so fully?",
+      "options": [
+        "To show that their own cases were worse than most",
+        "To satisfy the curiosity of doctors and families",
+        "To help alcoholics in need see themselves in the accounts"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers believe that only by fully disclosing themselves will alcoholic men and women in need be persuaded to say they are one of them too.",
+      "quote": "it is only by fully disclosing ourselves and our problems that they will be persuaded to say"
+    }
+  ],
+  "pages": [
+    {
+      "page": 17,
+      "prompt": "This page opens by comparing thousands of men and women with Bill. What does it say about them?",
+      "options": [
+        "They were never as badly off as Bill, and recovered with ease",
+        "They were just as hopeless, and nearly all have recovered",
+        "They were alike in background, which drew them together"
+      ],
+      "answer": 1,
+      "explanation": "The page opens by saying the writers know thousands of men and women who were once just as hopeless as Bill, and that nearly all have recovered.",
+      "quote": "know thousands of men and women who were once just as hopeless as Bill. Nearly all have recovered."
+    },
+    {
+      "page": 18,
+      "prompt": "On this page, what lets one person reach the alcoholic when family and doctors often cannot?",
+      "options": [
+        "Having professional training in such cases",
+        "Being a close relative the alcoholic trusts",
+        "Having had the same difficulty with drink"
+      ],
+      "answer": 2,
+      "explanation": "The page says family and doctors find the alcoholic hard to approach, while an ex-problem drinker who has had the same difficulty can generally win entire confidence in a few hours.",
+      "quote": "That the man who is making the approach has had the same difficulty"
+    },
+    {
+      "page": 19,
+      "prompt": "On this page, what purpose do the writers’ present work and the planned book share?",
+      "options": [
+        "To earn the writers a living",
+        "To help others with a drinking problem",
+        "To settle medical and religious arguments"
+      ],
+      "answer": 1,
+      "explanation": "The page says many take up their beds and walk again after the writers’ approach, and that the book should suggest a useful program for anyone concerned with a drinking problem.",
+      "quote": "Many could recover if they had the opportunity we have enjoyed."
+    },
+    {
+      "page": 20,
+      "prompt": "How do the writers begin to answer the reader’s questions on this page?",
+      "options": [
+        "By agreeing that the common remarks about drinkers are largely true",
+        "By listing the steps a reader must take to stop drinking",
+        "By showing that common remarks misunderstand drinkers like them"
+      ],
+      "answer": 2,
+      "explanation": "The page promises to answer the reader’s questions, then quotes common remarks about drinkers and says they refer to people whose reactions are very different from the writers’.",
+      "quote": "Back of them is a world of ignorance and misunderstanding."
+    },
+    {
+      "page": 21,
+      "prompt": "This page moves from the hard drinker to the real alcoholic. How does it set them apart?",
+      "options": [
+        "The hard drinker can still stop, and the real alcoholic loses all control",
+        "The hard drinker loses all control, and the real alcoholic can still stop",
+        "The hard drinker comes to no harm, and the real alcoholic is badly harmed"
+      ],
+      "answer": 0,
+      "explanation": "The page says the hard drinker can stop or moderate when a strong enough reason arises, and that the real alcoholic at some stage begins to lose all control once drinking starts.",
+      "quote": "Here is the fellow who has been puzzling you, especially in his lack of control."
+    },
+    {
+      "page": 22,
+      "prompt": "The writers ask why the alcoholic behaves this way. How does this page answer?",
+      "options": [
+        "It gives a complete medical explanation of the cause",
+        "It says the alcoholic lacks common sense in every matter",
+        "It admits the riddle stands, then says what the writers do know"
+      ],
+      "answer": 2,
+      "explanation": "The page says the writers cannot answer the riddle, then says what they know: away from drink the alcoholic reacts much like other men, and any alcohol changes that.",
+      "quote": "Perhaps there never will be a full answer to these questions."
+    },
+    {
+      "page": 23,
+      "prompt": "What idea runs through this page’s account of the first drink?",
+      "options": [
+        "The alcoholic has sound reasons that others fail to understand",
+        "The alcoholic cannot explain it, and the problem centers in the mind",
+        "The alcoholic’s body, more than the mind, is the main problem"
+      ],
+      "answer": 1,
+      "explanation": "The page says the main problem centers in the mind: the alibis make no sense, and the truth is usually that the alcoholic has no idea why the first drink was taken.",
+      "quote": "But in their hearts they really do not know why they do it."
+    },
+    {
+      "page": 24,
+      "prompt": "How does “It won’t burn me this time” connect with the defense that keeps a hand off a hot stove?",
+      "options": [
+        "It shows that defense holding the alcoholic back",
+        "It shows that drinking has never done the alcoholic harm",
+        "It shows that defense failing as the drinking starts"
+      ],
+      "answer": 2,
+      "explanation": "The page says the defense that keeps a hand off a hot stove fails completely. Then the alcoholic may casually say it will not burn this time, and begin to drink.",
+      "quote": "There is a complete failure of the kind of defense that keeps one from putting his hand on a hot stove."
+    },
+    {
+      "page": 25,
+      "prompt": "How does this page turn from the problem toward an answer?",
+      "options": [
+        "It says there is a solution, and that it is spiritual",
+        "It says a middle course suits most serious cases",
+        "It says human aid is enough once a person wants to stop"
+      ],
+      "answer": 0,
+      "explanation": "After saying so many want to stop but cannot, the page announces that there is a solution, and describes spiritual tools, spiritual experiences, and accepting spiritual help.",
+      "quote": "There is a solution."
+    },
+    {
+      "page": 26,
+      "prompt": "The doctor judged the man utterly hopeless. What does this page then report about him?",
+      "options": [
+        "He still lives and is a free man",
+        "He lived out his days under lock and key",
+        "He found another doctor who cured him"
+      ],
+      "answer": 0,
+      "explanation": "After giving the doctor’s judgment that the man was utterly hopeless, the page says this man still lives, is a free man, and needs no bodyguard.",
+      "quote": "But this man still lives, and is a free man."
+    },
+    {
+      "page": 27,
+      "prompt": "Why do the writers tell the rest of the man’s conversation with his doctor?",
+      "options": [
+        "To show readers that the doctor’s methods usually fail",
+        "To reach readers who think they need no spiritual help",
+        "To warn readers against trusting any doctor’s opinion"
+      ],
+      "answer": 1,
+      "explanation": "The page notes that some readers may think they can do without spiritual help, then gives the doctor’s words: the exceptions he knew of were vital spiritual experiences.",
+      "quote": "Some of our alcoholic readers may think they can do without spiritual help."
+    },
+    {
+      "page": 28,
+      "prompt": "What attitude toward religion and faith runs through this page?",
+      "options": [
+        "How each person comes to faith is a personal matter",
+        "Members are expected to join one religious body",
+        "Religious beliefs are treated as a hindrance to be dropped"
+      ],
+      "answer": 0,
+      "explanation": "The page says the writers have no desire to convince anyone there is only one way to faith, and that religious affiliation is an entirely personal affair.",
+      "quote": "We think it no concern of ours what religious bodies our members identify themselves with as individuals."
+    },
+    {
+      "page": 29,
+      "prompt": "What does this closing page say the rest of the book offers, and for what purpose?",
+      "options": [
+        "Medical studies, so that doctors will accept the writers’ views",
+        "Directions and stories, so that alcoholics in need see themselves",
+        "Rules of membership, so that newcomers know what is required"
+      ],
+      "answer": 1,
+      "explanation": "The page says clear-cut directions and personal stories follow, and that the writers disclose themselves so alcoholics in need will say they are one of them too.",
+      "quote": "Further on, clear-cut directions are given showing how we recovered. These are followed by three dozen personal experiences."
+    }
+  ]
+}
