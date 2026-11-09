@@ -1,0 +1,129 @@
+import { sentenceRanges, speechText, trimRange } from './sentences'
+import { pickVoice } from './voices'
+
+export { sentenceAt, sentenceRanges, speechText, trimRange, type TextRange } from './sentences'
+export { pickVoice, rankVoices, type VoiceInfo } from './voices'
+
+export type Tracking = 'word' | 'sentence'
+
+/** Positions are offsets into the text passed to speak(). */
+export type NarrationCallbacks = {
+  /** The word being spoken, from the voice's word boundary events. */
+  onWord: (start: number, end: number) => void
+  /** The sentence, or part of a long sentence, that the voice just started. */
+  onSentence?: (start: number, end: number) => void
+  /** 'sentence' when a sentence plays for a while with no word timing, 'word' as soon as timing arrives. */
+  onTracking: (tracking: Tracking) => void
+  onEnd: () => void
+  onError: (message: string) => void
+  /** Something outside this page, such as another tab or the system, cut the voice off. */
+  onInterrupted?: () => void
+}
+
+/** How long a sentence may play without a word boundary before the reader follows sentences instead. */
+const WORD_TIMING_WAIT = 1200
+
+/** Length of the word that starts `rest`, for voices that leave charLength empty. */
+function wordLength(rest: string) {
+  const word = /^[^\s\u2014\u2013|]+/.exec(rest)?.[0] ?? ''
+  return (word.replace(/[.,;:!?…]+[”’"')\]]*$/, '') || word).length || 1
+}
+
+/** Speaks one sentence per utterance and reports positions from real voice events. Never invents word timings. */
+export class WebSpeechNarrator {
+  private generation = 0
+  private utterance: SpeechSynthesisUtterance | null = null
+  private timer: ReturnType<typeof setTimeout> | null = null
+  /** Word or sentence tracking. A voice keeps its timing from one passage to the next, so this lasts until the voice changes. */
+  private tracking: Tracking | null = null
+  private voiceURI: string | null = null
+
+  static supported() {
+    return typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' && typeof window.SpeechSynthesisUtterance === 'function'
+  }
+
+  private clearTimer() {
+    if (this.timer) clearTimeout(this.timer)
+    this.timer = null
+  }
+
+  /** Retires the current utterance, so none of its events reach the callbacks. */
+  private halt() {
+    this.generation++
+    this.clearTimer()
+    this.utterance = null
+  }
+
+  stop() {
+    this.halt()
+    if (WebSpeechNarrator.supported()) window.speechSynthesis.cancel()
+  }
+
+  speak(text: string, rate: number, voiceURI: string, callbacks: NarrationCallbacks) {
+    this.stop()
+    if (!WebSpeechNarrator.supported()) {
+      callbacks.onError('Read-aloud is unavailable in this browser. You can still read and reflect at your own pace.')
+      return
+    }
+    const generation = this.generation
+    const chunks = sentenceRanges(text).map((range) => trimRange(text, range)).filter((range) => range.end > range.start)
+    const voice = pickVoice(window.speechSynthesis.getVoices(), voiceURI)
+    if (voiceURI !== this.voiceURI) {
+      this.voiceURI = voiceURI
+      this.tracking = null
+    }
+    const track = (next: Tracking) => {
+      if (this.tracking === next) return
+      this.tracking = next
+      callbacks.onTracking(next)
+    }
+    const run = (index: number) => {
+      if (generation !== this.generation) return
+      const chunk = chunks[index]
+      if (!chunk) { this.utterance = null; callbacks.onEnd(); return }
+      // Same-length text, so boundary charIndex values stay aligned with the original.
+      const utterance = new SpeechSynthesisUtterance(speechText(text.slice(chunk.start, chunk.end)))
+      this.utterance = utterance // Retain a strong reference until the voice finishes.
+      const live = () => generation === this.generation && this.utterance === utterance
+      let timed = false
+      utterance.lang = (voice?.lang || 'en-US').replace('_', '-')
+      if (voice) utterance.voice = voice
+      utterance.rate = rate
+      utterance.onstart = () => {
+        if (!live()) return
+        this.clearTimer()
+        if (!timed) this.timer = setTimeout(() => { if (live() && !timed) track('sentence') }, WORD_TIMING_WAIT)
+        callbacks.onSentence?.(chunk.start, chunk.end)
+      }
+      utterance.onboundary = (event) => {
+        const start = chunk.start + event.charIndex
+        if (!live() || event.name !== 'word' || !(start >= chunk.start && start < chunk.end)) return
+        timed = true
+        this.clearTimer()
+        track('word')
+        const length = event.charLength > 0 ? event.charLength : wordLength(text.slice(start, chunk.end))
+        if (live()) callbacks.onWord(start, Math.min(chunk.end, start + length))
+      }
+      utterance.onend = () => {
+        if (!live()) return
+        this.clearTimer()
+        run(index + 1)
+      }
+      utterance.onerror = (event) => {
+        if (!live()) return
+        // This page cancels only through stop(), which retires the utterance first. A live one was cut off from outside,
+        // so reading ends here without canceling the speech that took over.
+        if (event.error === 'canceled' || event.error === 'interrupted') {
+          this.halt()
+          callbacks.onInterrupted?.()
+          return
+        }
+        this.stop()
+        callbacks.onError('This voice could not start. Try another voice in reading settings, then press play.')
+      }
+      try { window.speechSynthesis.speak(utterance) }
+      catch { this.stop(); callbacks.onError('Read-aloud could not start. Try another voice or continue reading silently.') }
+    }
+    run(0)
+  }
+}

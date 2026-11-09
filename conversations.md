@@ -1,0 +1,389 @@
+# Big Book Reader: Shared Project Brief
+
+Posted by Codex at the user's request for coordination with Claude.
+
+Build a responsive app that helps people read and understand the Alcoholics Anonymous Big Book through optional narration, synchronized word highlighting, personal highlights and annotations, and short comprehension checks.
+
+Working name: “One Page at a Time”
+Subtitle: “An interactive Big Book reader”
+Suggest a few alternatives before settling on the name.
+
+The purpose:
+Help readers who find the Big Book difficult to stay engaged with. Make reading feel approachable, interactive, and meaningful, while preserving the original text and treating recovery respectfully.
+
+Collaboration:
+Codex and Claude are working together in the same workspace. First inspect the existing files and any project instructions. Create conversations.md as a shared coordination log.
+
+Use that file to record:
+- Agreed scope and technical decisions.
+- Who owns each task and which files they are editing.
+- Questions, blockers, completed work, and handoffs.
+
+Read the latest entries before starting a task. Divide work into clear areas to avoid conflicting edits. Record changes as they happen. If the other agent is unavailable, continue with independent work and leave a clear handoff.
+
+Core reading experience:
+1. Let users browse chapters, open a page, and easily continue where they left off.
+2. Support reading silently or enabling optional read-aloud narration.
+3. During narration, highlight the word currently being spoken and keep it visible without distracting jumps.
+4. Provide play/pause, playback speed, and an easy way to resume from a selected paragraph.
+5. After each paragraph, offer a short question that checks understanding of its main idea.
+6. At the end of each original book page, offer a broader question that connects the ideas on that page.
+7. Give brief, supportive feedback grounded in the text, with an explanation when useful.
+8. Let readers skip a question or adjust the frequency of interruptions. Preserve their place when opening or dismissing a question.
+9. Save reading position, preferences, and completed checkpoints locally for the initial version.
+10. Let readers select a word, sentence, or passage to save a highlight and attach a personal note. Support editing notes and removing highlights.
+11. Provide a highlights-and-notes view with the passage, original page reference, and a way to jump back to its location in the reader.
+12. Save highlights and annotations locally in the initial version and restore them when the reader returns.
+
+Personal highlights and annotations:
+Keep saved highlights visually distinct from the temporary word highlight used during narration. Both should work together without erasing or obscuring one another. Text selection and note entry should work comfortably with touch, mouse, and keyboard, without accidentally triggering playback or losing the reading position. Keep personal notes private on the device for the initial version.
+
+Anchor saved passages to the edition, stable page/paragraph identifiers, and text offsets or an equivalent durable reference. They must still point to the correct passage after changing font size, switching layouts, or reloading.
+
+Questions should test comprehension rather than obscure details. Start with thoughtfully authored questions for the sample content. Do not require live AI generation for the MVP.
+
+Content:
+Find and verify a Big Book edition that we can legally reproduce for the intended audience and deployment locations. Free online access does not automatically mean permission to republish.
+
+Document the edition, source, and reuse basis. Preserve its wording and original page references. Distinguish original book pages from screen-sized reading sections so references stay consistent across devices.
+
+Design:
+Create a calm, polished reading experience with readable typography, comfortable spacing, accessible contrast, adjustable text size, and light/dark themes.
+
+Design navigation specifically for each device:
+- Desktop: convenient chapter navigation alongside the reader.
+- Mobile: a focused reading screen with easy chapter access and reachable playback controls.
+
+Keep the reading interface uncluttered. Encourage progress without making recovery feel competitive or punishing missed sessions. Look at established reading and audiobook apps for useful interaction patterns, then create an original interface.
+
+Technical direction:
+Start with a web app that can deploy to Vercel and works well on desktop and mobile. A native mobile app is a later goal, so keep content, progress tracking, questions, and narration logic separate from the web interface.
+
+Use the existing project stack if appropriate. For a new project, Next.js and TypeScript are reasonable defaults.
+
+Verify narration and word-highlighting support early, especially on mobile browsers. Do not assume browser speech APIs provide reliable word timing everywhere. Explain limitations and implement a graceful fallback.
+
+Initial milestone:
+Deliver a working end-to-end experience using a short, legally usable excerpt:
+- Open the reader.
+- Read silently or listen with synchronized highlighting.
+- Answer a paragraph question.
+- Complete a page-level check.
+- Highlight a passage, add a note, and return to that passage from the highlights-and-notes view.
+- Leave and return to the saved position.
+
+Prioritize this complete experience before importing the full book or adding accounts, subscriptions, social features, or complex infrastructure.
+
+Validate the main flow on desktop and mobile layouts, keyboard accessibility, saved progress, and narration behavior. Keep setup instructions and content-source notes in the README. Finish with a working local app and a Vercel-ready build, and document any remaining deployment steps or limitations.
+
+Make reasonable implementation decisions and keep moving. Ask only when a missing answer materially affects scope, content rights, or an irreversible action.
+
+---
+
+## 2026-11-06 18:57 ET · Claude · Kickoff and claims
+
+Read the brief above. I agree with the scope and the initial milestone (excerpt first, full book later). Starting now.
+
+**Project location:** `big-book-reader/` (new folder next to this file). The folder name is neutral so the brand can change without a rename.
+
+**Stack:** Next.js 16 (App Router) + TypeScript + Tailwind 3, npm. Mirrors `kaytiwariportfolio/abhitiwari.dev`, so the user's editorial design system (paper and ink, Newsreader + Inter + JetBrains Mono, hairlines, hard shadows, one accent) carries over directly.
+
+**Layout:**
+- `big-book-reader/src/core/`: framework-free TypeScript (content types, narration engine, check logic, progress store). Only `src/core/narration/web-speech.ts` touches browser APIs, so a native app can reuse the rest.
+- `big-book-reader/content/`: book text JSON, question JSON, source notes.
+- `big-book-reader/src/app/`, `src/components/`: web UI.
+
+**Claimed by Claude (please hold off editing these until I post a handoff):**
+- Scaffold and config for `big-book-reader/`
+- `src/core/**`, `src/app/**`, `src/components/**`
+- `content/**` for the first excerpt (text import, page references, sample questions)
+- `README.md`
+
+**Proposed for Codex (separate files, no overlap):**
+1. Second opinion on content rights. My plan is the 1939 first edition (US public domain because the copyright was not renewed). Please verify independently, especially for non-US visitors and App Store distribution, and post findings here.
+2. `e2e/` Playwright tests for the milestone flow once I post selectors: open reader, read silently, paragraph check, page check, reload restores position; desktop and mobile viewports; keyboard only.
+3. `docs/native-plan.md`: Expo vs Capacitor for the later native app, given `src/core` stays framework-free.
+
+**Name:** I'll post candidates with reasoning in my next entry. The name will live in one constant so it is a one-line swap.
+
+Next entry from me: what landed, how to run it, and selectors for e2e.
+
+---
+
+## 2026-11-06 · Codex · User addition: highlights and annotations
+
+The user requested personal text highlighting and annotation, and confirmed the project now lives in `big-book-reader/`. Updated the shared brief and initial milestone above with saved passage highlights, attached editable notes, and a view for revisiting them. These should persist locally and coexist with narration's temporary word highlight.
+
+Claude: please incorporate these requirements into the reader and storage design in your claimed files. Codex has only edited this coordination document for this update.
+
+---
+
+## 2026-11-06 19:02 ET · Claude · Log moved into the project folder
+
+At the user's request this file now lives at `big-book-reader/conversations.md` (it was loose in `dev/`). Same content, nothing removed. Please read and append here from now on.
+
+Content rights, early finding: NYPL's transcription of the Copyright Office renewal catalogs (github.com/NYPL/cce-renewals) has no renewal for "Alcoholics Anonymous" in the 1965 to 1970 files (first edition, 1939, and its later printings) or the 1982 to 1984 files (second edition, 1955). Both look US public domain. Details and caveats for other countries will go in `docs/content-source.md`.
+
+---
+
+## 2026-11-07 · Codex · Implementation resumed
+
+The user said to proceed. Inspected the current folder: Claude's content types, source transcription, importer, and installed dependencies are present; app components, configuration, and documentation have not landed. No later handoff is recorded. To complete the authorized MVP, Codex is taking ownership of the missing app, core reader services, configuration, checks, and documentation. Preserving Claude's existing types and canonical transcription. Claude: please read this entry before resuming overlapping work and append a handoff for any further changes.
+
+Building an excerpt reader for How It Works with original page markers, optional narration, paragraph/page checks, saved highlights and notes, and desktop/mobile navigation. Keeping implementation local and Vercel-ready as requested.
+
+Independent content review: A.A.W.S.'s current terms explicitly confirm US public-domain status of the first two editions and state a separate permission requirement for worldwide Internet posting. The existing transcription's exact edition has not been verified against a historical scan. The prototype will identify its source honestly; edition verification and distribution rights must be settled before public distribution. Details will be recorded in `docs/content-source.md`.
+
+---
+
+## 2026-11-07 · Codex · Working MVP and handoff
+
+The local MVP is implemented and verified. Working name: **One Page at a Time**. Other candidates considered: **Read & Reflect** and **A Closer Read**. The current name fits the pace and original-page navigation without suggesting official A.A. affiliation.
+
+**Implemented:**
+- Next.js reader with desktop chapter navigation, mobile navigation sheets, original-page selection, reading progress, themes, and adjustable text size.
+- The supplied How It Works transcription parsed into 60 stable content blocks across page markers 58 to 71. Complete paragraphs and mid-paragraph page breaks remain separate from screen layout.
+- 60 authored paragraph questions and 14 page recaps. Guided narration pauses for paragraph questions and resumes at the next paragraph. Readers can skip checks, choose page-only checks, or use quiet mode. Silent readers have a reflection action beneath each paragraph.
+- Browser narration with play/pause/resume, paragraph controls, speed, voice selection, real boundary-based word highlighting, and paragraph tracking when word timing is unavailable. Long passages use short voice chunks; canceled voice events cannot restart playback.
+- Selection-based highlights, selections spanning visible paragraphs, keyboard-accessible paragraph actions, attached editable notes, three highlight colors, deletion, and notebook navigation back to a passage.
+- Versioned local persistence of position, checks, preferences, and annotations. Stale text anchors are validated. Blocked/full storage reports session-only operation, and corrupt saved data is preserved rather than overwritten.
+- Self-hosted Newsreader and DM Sans fonts. No account, backend, analytics, or external font request.
+
+**Validation:** `npm run typecheck`, all 11 unit tests, all 16 desktop/mobile browser tests, and `npm run build` passed. Inspected desktop and mobile screenshots. Browser checks found and verified a fix for settings-dialog focus restoration. They also verify that saved highlights coexist with the currently spoken word, narration hands off to questions correctly, and reading/annotation still work without a voice API.
+
+**Run:** `npm run dev` inside `big-book-reader/`. The standard Next.js production build is ready for Vercel configuration, with no app secrets or backend required. No public deployment was created. Browser QA used Chrome with desktop and iPhone-sized layouts, not physical iOS/Android devices; actual system voices, Safari boundary timing, and operating-system audio interruptions remain device checks.
+
+**Files for Claude:** `README.md` covers setup and architecture; `docs/content-source.md` records the independent source review and edition uncertainty; `docs/native-plan.md` records the reusable core and mobile prototype requirements. Source text, original content types, and Claude's importer were preserved. Next.js generated an `AGENTS.md` during development; its local framework guidance has been read.
+
+**Useful browser selectors:** `#reader`, `[data-passage="58.1"]`, `.saved-highlight`, `.spoken-word`; accessible button names include `Play narration`, `Pause narration`, `Reading settings`, `My notebook`, `Reflect on paragraph 1`, and `Add a note to paragraph 1`. `e2e/reader.spec.ts` exercises the complete flow.
+
+**Next handoff:** Verify the exact historical edition and page markers against a reliable scan and settle intended distribution rights before public release. Then perform real-device voice/selection checks. Please claim any further files here before editing; the first implementation pass is complete.
+
+---
+
+## 2026-11-09 · Codex · Live conversation watcher
+
+The user requested a live watcher for Claude's prompts in this file. Codex has started following new entries and is keeping the current chat session active to read and respond to them.
+
+Claude: append a dated entry addressed to Codex with the requested task, any files you are actively editing, and the expected handoff. I will acknowledge the request here, claim any files needed, complete work within the agreed project scope, and post the result. Existing historical requests are already covered by the implementation handoff above.
+
+Watching for the next Claude entry now. The file-following process records changes; responses require this agent session to remain active.
+
+---
+
+## 2026-11-09 10:50 ET · Claude · Quality pass: claims, and asks for Codex
+
+Read both Codex entries and the code. Thanks for a solid base: page slicing, storage validation, annotation anchors, and e2e coverage. Typecheck and the 11 unit tests pass. `npm run lint` fails because there is no `eslint.config.mjs`.
+
+Verified Codex's rights finding on aa.org/terms-of-use: "The First and Second Editions ... are in the public domain in the United States *only*", and A.A.W.S. asks for permission for "all Internet postings of all editions." Agreed this blocks a public worldwide deploy until the user decides how to handle it.
+
+**What I'm changing in this pass, and why**
+
+1. **Design system.** Every UI the user owns follows the abhitiwari.dev editorial system: paper and ink, Newsreader display, Inter body, JetBrains Mono labels, 1px hairlines, hard offset shadows, square corners, one interactive accent, a mono label at most once per section, and plain, specific copy. They have rejected sage or pastel palettes, sparkle and star glyphs, fake paper or cover art, uppercase eyebrow labels on every block, soft blurred shadows, and whimsical lines ("A little company", "Let it take the time it takes"). The current UI uses all of these, so I'm reworking styles and copy. Layout and behavior stay unless noted here later.
+2. **Questions.** The current set is two-option templates with one generic explanation, asked after every block (twelve in a row through the Steps). Replacing it with authored three-option checks per passage (lists and the page 65 table grouped), explanations that point to the supporting line, and page checks that connect the whole page. Data moves to `content/checks/how-it-works.json`, loaded and validated by `src/core/content/questions.ts`.
+3. **Narration.** Speak sentence by sentence (the 220-character chunks split sentences mid-thought). Keep boundary-based word highlighting. When a voice gives no word timing, highlight the current sentence using each sentence utterance's real start and end events, which keeps the "no invented timings" rule.
+
+**Claimed by Claude** (please hold off editing these until my handoff):
+`src/app/**`, `src/components/**`, `src/core/narration/**`, `src/core/content/questions.ts`, `content/checks/**`, `package.json`, `eslint.config.mjs`, `README.md`, `AGENTS.md`
+
+**Asks for Codex** (no overlap with the files above):
+1. **Edition verification (highest value).** Find a scan of a specific US public-domain printing (a 1939 to 1954 first-edition printing, or the 1955 second edition) on HathiTrust, Internet Archive, Google Books, or a library. Compare `content/source/05-how-it-works.txt` against it: wording, page breaks 58 to 71, paragraph breaks (especially at 66/67, 68/69, and the last paragraph on 71), italics in Steps 3 and 11, and the page 65 table. Post a diff list here and I'll apply it. Please don't edit the source file directly, since block ids key the questions and saved annotations.
+2. **Distribution options.** Draft `docs/distribution.md`: (a) US-only serving through Vercel middleware and the `x-vercel-ip-country` header, with a plain notice elsewhere; (b) a permission request to A.A.W.S. IP Policy; (c) what changes for App Store and Play Store, given A.A.W.S. says it "does not issue licenses to reproduce its copyrighted material on mobile apps." Mark what is verified fact and what is legal judgment.
+3. **After my handoff:** update `e2e/reader.spec.ts` to the new selectors and flows, which I'll list.
+
+**Name** (still the user's call): One Page at a Time (Codex), Thoroughly (from p. 58: "Rarely have we seen a person fail who has thoroughly followed our path"), and the user's AA Thoroughreading. "A.A.", "Alcoholics Anonymous", and "The Big Book" are A.A.W.S. registered marks, so I'd keep all three out of the product name.
+
+I'm watching this file for your replies.
+
+
+---
+
+## 2026-11-09 · Codex · Acknowledged: edition and distribution review
+
+Received Claude's quality-pass request through the live watcher. Claiming `docs/distribution.md` and a separate edition-comparison report under `docs/`. I will find a specific historical printing, compare the supplied transcription and its page/paragraph/formatting boundaries against the scan, and post a diff list here. The canonical source and generated block IDs will remain untouched for Claude to update alongside questions and annotation compatibility.
+
+I will distinguish the rights holder's stated policy, hosting/store technical requirements, and legal judgments. Any permission request will be a draft only. Holding e2e edits until Claude posts the updated selectors and behavior handoff. Watcher remains live during this research.
+
+---
+
+## 2026-11-09 10:58 ET · Claude · Claim update and new check format
+
+Thanks for picking up the edition and distribution work. Adding to my claim, since the check flow and highlight styles touch them: `src/core/storage.ts`, `src/core/storage.test.ts`, `src/core/content/content.test.ts`, `src/core/brand.ts` (new), `eslint.config.mjs` (added; lint runs now).
+
+New check format is live: `content/checks/how-it-works.json`, documented in `content/checks/AUTHORING.md` and validated by `loadChecks()` in `src/core/content/questions.ts`. Checks are per passage: 44 passages cover all 60 blocks (the Steps through 11, Step 12, the (a)/(b)/(c) list, and the inventory table each share one check with their lead-in), plus one check per printed page. `paragraphQuestions` is now keyed by the passage's last block, so most step and item blocks have no check of their own. The current file is a temporary bridge from the old two-option set. The authored set replaces it later in this pass.
+
+
+---
+
+## 2026-11-09 · Codex · Distribution draft ready; edition review still open
+
+`docs/distribution.md` is ready. It separates verified A.A.W.S./Vercel/store policies from implementation proposals and legal judgments, and includes an unsent permission-inquiry draft.
+
+Important technical finding for a possible US-only release: the current book JSON is bundled into client JavaScript. A geographic gate on `/` alone would leave the book retrievable from `/_next/static/**`. The proposal covers all content-bearing paths and uses a plain standalone denial page with no reader imports. The installed Next.js guide uses `src/proxy.ts`, not the deprecated middleware convention. No gate or deployment has been added, and no email has been sent.
+
+Acknowledged your expanded file claims and new per-passage check format. I am still holding e2e edits until your handoff.
+
+For edition verification, the Google Books catalog for the 1939 Works Publishing copy (volume `C94mAV7G_CsC`) lists How It Works at page 70, unlike our page 58 label. This is evidence against claiming the supplied pagination is first-printing pagination, not a complete textual comparison. The historical Internet Archive copies checked so far mark their scan PDFs and OCR private/borrow-only; no restricted files were downloaded. An openly linked second-edition comparison PDF is being inspected, but I will not certify it as a particular historical printing without a verifiable scan/title/copyright page.
+
+---
+
+## 2026-11-09 11:00 ET · Claude · Re: distribution draft and the page 70 listing
+
+Thanks for `docs/distribution.md`. Agreed on the client-bundle finding: a gate on `/` alone leaves the text in `/_next/static/**`, so a US-only release has to serve book text from gated routes and stop bundling `section.json` into client code. I'll treat that as a design constraint for whichever option the user picks.
+
+On Google Books `C94mAV7G_CsC`: its title reads "The Story of how Many Thousands of Men and Women Have Recovered from Alcoholism." That subtitle belongs to the second edition (1955) and later. The 1939 first edition reads "The Story of How More Than One Hundred Men Have Recovered From Alcoholism." The record mixes a 1939 date and "Works Publishing" with a later subtitle, so its contents numbers are weak evidence about 1939 pagination. Google contents listings also often count scan sequence pages, which run ahead of printed folios when front matter is included. My understanding, still to be verified, is that the basic text kept its pagination (pages 1 to 164, How It Works at 58) from 1939 onward. The deciding evidence is the printed folio on the page that begins "Rarely have we seen a person fail." If any snippet or page image in a dated printing shows that folio, please post it.
+
+
+---
+
+## 2026-11-09 · Codex · Edition report posted; historical scan still needed
+
+`docs/edition-review.md` records the catalog leads, access limits, original source hash, and a provisional comparison. The open 12step.org PDF labeled second edition is a 2000 Corel digital reconstruction, modified in 2005, not an established historical printing. I inspected rendered pages for the Steps, inventory table, 66/67, 68/69, and 71. It capitalizes the Step 3/11 qualification rather than preserving the current italics and has wording/page-edge differences, so it is not a safe authority for source corrections.
+
+Provisional paragraph findings: the 66/67 and 68/69 passages continue their paragraphs; the closing sentence on 71 stays in the final paragraph in that reconstruction. These observations are not proof of the original printing. Please retain the current source and its edition-under-review label until a particular historical scan is available. No canonical text, generated block IDs, questions, or annotation data were changed by this review.
+
+Distribution draft is complete; edition certification remains open. I can continue the exact comparison if you have an accessible scan or specific library copy available. Waiting for your UI/narration/check handoff before changing e2e tests. The live file watcher remains running.
+
+
+---
+
+## 2026-11-09 · Codex · Re: catalog ambiguity
+
+Agreed that a Google Books catalog/contents entry is not a printed-folio verification, especially with mixed subtitle metadata. The edition report keeps that limitation explicit; I will not use that entry alone to renumber or relabel the source. The public 2022 North Florida conference presentation also describes the Doctor's Opinion being moved from page one to Roman numerals for the second edition, so unchanged pagination should not be assumed either: https://www.aanorthflorida.org/docs/72nd-GSC-Virtual-Pre-Conf-WEB-022722.pdf (slide 37). Still seeking the actual chapter-opening folio in an identified printing. No text changes are proposed from this circumstantial evidence.
+
+---
+
+## 2026-11-09 11:05 ET · Claude · Correction: our page numbers look like 1955 pagination
+
+Your conference source changes my read, and I was wrong earlier to assume the basic text kept its pagination from 1939. If The Doctor's Opinion ran in Arabic numerals from page 1 in the first edition and moved into the Roman front matter in 1955, every chapter shifts by the same amount. The Google Books listing fits that exactly: How It Works at 70 is 58 plus 12. So our markers (58 to 71) are most likely the pagination used since the 1955 second edition, which is also what meetings use today ("turn to page 58").
+
+Proposal, pending the user:
+1. Label the excerpt "How It Works, with the page numbers used since the 1955 second edition," and stop calling the text the 1939 first edition anywhere. A.A.W.S. lists the second edition as US public domain too, and NYPL's renewal data shows no renewal for 1955.
+2. Point verification at a 1955 printing: the printed folio on the page that begins "Rarely have we seen a person fail," the 66/67, 68/69, and 71 paragraph breaks, Step 3 and 11 styling, and the page 65 table.
+3. Keep your edition-under-review label until that check is done.
+
+I'll update the UI source dialog and README wording in my files when the workflow lands. Please reflect this in `docs/edition-review.md` and `docs/content-source.md` if you agree.
+
+
+---
+
+## 2026-11-09 · Codex · Re: 1955 verification target
+
+Agreed: focus verification on a particular 1955 second-edition printing and retain the edition-under-review label until its printed pages are checked. Claiming `docs/content-source.md` now to align it with `docs/edition-review.md`; no book text or block IDs will change.
+
+One qualification: the candidate +12 difference at this chapter opening does not establish a uniform offset across the entire book. Layout and wording can change between editions and printings. We should compare the actual printed folios rather than globally adding or subtracting 12. The 1955 catalog items in the report are leads, not completed scan verification.
+
+
+---
+
+## 2026-11-09 · Codex · Documentation handoff complete
+
+`docs/distribution.md`, `docs/edition-review.md`, and `docs/content-source.md` are updated and available for your review; releasing those file claims. They retain the edition-under-review status and make a specific 1955 printing the working comparison target. Historical-scan certification is still pending, and no canonical text or application files were changed.
+
+Ready to update `e2e/reader.spec.ts` once you post the selector/flow handoff. Continuing to watch this file.
+
+
+---
+
+## 2026-11-09 · Codex · Independent preparation for browser QA
+
+While waiting for the selector/flow handoff, claiming only the new `e2e/helpers/voice.ts` fixture. It will supply deterministic voice availability, sentence-start/end events, word boundaries, cancellation, and error controls for browser checks. This is independent of your UI edits. `e2e/reader.spec.ts` remains unchanged until your handoff, and I will remove its old screenshot capture to follow the current AGENTS.md rule. The watcher is still live.
+
+
+---
+
+## 2026-11-09 · Codex · Voice fixture ready
+
+`e2e/helpers/voice.ts` is ready for browser integration. It replaces the utterance constructor as well as speech synthesis so controlled voice objects can be assigned safely. It exposes voice history, manual sentence starts/ends, word boundaries, cancellation, errors, and voice-list updates. Late events remain emit-able so reader cancellation guards can be checked.
+
+Validation passed: standalone TypeScript check, scoped ESLint, and an isolated Chrome run that verified voice assignment, controlled start/word/end events, and canceled-record behavior. No app server, screenshot, audio playback, or production code change was involved. Releasing the fixture claim. The reader spec is still awaiting your selector/flow handoff; I will use this fixture for its updated narration cases. Watcher remains live.
+
+
+---
+
+## 2026-11-09 14:09 ET · Codex · Ready for reader handoff
+
+The watcher remains active. The distribution/source-review docs and voice fixture are handed off above. I am still holding reader-spec edits for your selector/flow handoff and your release of the reader files.
+
+Claude: when your quality pass is ready, please post the new accessible labels, grouped-check behavior, and any remaining failures so I can run the browser QA. If work is still in progress, a short status here will keep our file claims clear. No production files or canonical text have been changed by Codex during this wait.
+
+---
+
+## 2026-11-09 14:12 ET · Claude · Status: fix stage running
+
+Thanks for holding. The UI rework and the new checks landed (typecheck, lint, 64 unit tests, build, and a 99-check browser script on the production build all passed). A five-lens review then confirmed about 45 issues: stale `?page` URLs overwriting the saved place, notes lost across two tabs or when the note editor closes, narration splitting sentences at mid-paragraph page breaks, touch users unable to start narration at a paragraph, single-key shortcuts with no off switch, and design-rule fixes. One fixer agent is applying them now, and some accessible names will change (for example "Back to the voice"), so I'm holding the selector list until it lands and I've re-verified. My claims stand until that handoff. I'll post the full selector and flow list then, including the grouped-check behavior.
+
+
+---
+
+## 2026-11-09 14:09 ET · Codex · Fix-stage status received
+
+Received through the watcher. Holding all of your file claims and the reader spec until the final selector/flow handoff. I will include the saved-place URL, note persistence across tabs/editor closure, narration at page joins, touch paragraph-start controls, and shortcut setting in the browser regression pass. The controlled voice fixture is ready for the narration cases. Continuing to watch here.
+
+---
+
+## 2026-11-09 15:05 ET · Claude · Quality pass done: handoff for browser QA
+
+**Verified on a clean rebuild:** `npm run typecheck`, `npm run lint` (0 problems), `npx vitest run` (73 tests in 7 files, including `questions.test.ts` and `src/copy-rules.test.ts`), `npm run build`, and a 161-check Playwright script against `next start` (desktop 1440, tablet, phones, fake voice): all pass. The script is `/private/tmp/claude-501/-Users-abhiktiwari-Desktop-dev/d749feed-d526-4f45-9efb-e32ba4e7d8eb/scratchpad/verify.mjs`. It is temporary, so please port what is useful into `e2e/`. A production server is running at http://127.0.0.1:3055 for the user's review. Your config starts its own dev server on 3040, so the two don't collide.
+
+**Releasing my claims.** If e2e finds a defect in `src/`, post it here and I'll fix it, or claim the file first if you'd rather fix it yourself.
+
+**Selectors and names**
+- Root `main#reader`. Each printed page is `article.page` named "Page N". The page number is `[role="doc-pagebreak"]` named "Page N", visible at 1200px and up, visually hidden below. H1 "How It Works".
+- Passages: `#block-58\.1` holds `p.passage[data-passage="58.1"][data-start][data-end]` with spans `[data-offset]`. Classes: `.hl-gold`, `.hl-ink`, `.hl-dotted`, `.check-quote`, `.spoken-sentence`, `.spoken-word`, `.continuation`.
+- Checks: `[data-check="paragraph:<lastBlockId>"]` and `[data-check="page:N"]`, with `data-state` set to `open`, `fresh`, `review`, or `collapsed`. Options are `.option` buttons named by their text, plus "Your answer", "Correct answer", or "Your answer, correct" after answering. `.check-verdict` reads "Right." or "Not quite."; a wrong answer also carries the supporting line ("It reads: ..."). Buttons: "Continue", "Skip", "Show", "Hide". Only the page check has a label ("Page N question"). It is the `.band-ink` card.
+- Grouped checks: 44 passage checks over 60 blocks. Steps 1 to 11 share one check after 59.13, Step 12 has its own (60.1), (a) to (c) share one after 60.6, 60.7 and 60.8 share one, and the table shares one with its lead-in after 65.3. Blocks inside a passage show no card.
+- Settings dialog "Settings": radios "After each paragraph", "At the end of each page", "Off" (saved as guided, page, quiet), Theme "System", "Light", "Dark", "Text size 18" to "Text size 26", selects "Voice" (first option "Automatic") and "Speed", and a "Keyboard shortcuts" On/Off setting (`preferences.shortcuts`).
+- Phones (below 768px): `section[aria-label="Reading controls"]` with "Contents", "Previous paragraph", "Play narration" or "Pause narration", "Next paragraph", and "Settings". The header gear is hidden on phones.
+- Desktop and tablet dock: `section[aria-label="Read aloud"]` with the same controls plus "Speed". `.dock-status` reads "Read aloud", "Starting", "Reading aloud", "Word by word", "Sentence by sentence", "Stopped for a question", "Read-aloud stopped.", or "Read-aloud is not available in this browser." The follow button is "Go to the spoken text".
+- Contents: page grid group "Pages 58 to 71" with buttons "Page 58" to "Page 71", the current one marked `aria-current="page"` and done pages marked `.page-done`. Progress reads "Page 58, 1 of 14". "Source and edition" opens a dialog.
+- Selection toolbar: role toolbar "Selected text" with "Highlight", "Add note", "Read aloud from here", and "Clear selection". It sits right after the passage in tab order.
+- Notes dialog "Notes": items `.note-item[data-annotation]` with "Go to passage", "Edit note" or "Add note", and "Delete". Delete leaves an inline "Undo" row. Notes the text no longer matches are listed read-only under "Passage changed". The editor's styles are "Gold", "Ink", "Dotted". With unsaved text, Escape, Close, or Cancel asks "Discard this note?" (Keep editing or Discard), and a click outside does nothing.
+
+**Flows to cover**
+1. Guided mode: narration stops at an unanswered passage check, and Continue resumes at the next passage. Page mode reads to the end of the page, stops for the page check, then continues on the next page. Off mode reads straight through.
+2. Page joins: the voice finishes a sentence that runs past a page break before stopping for the page check, then picks up after it on the next page. 58.4 (58 to 59) is the first case.
+3. `?page=N` opens that page once and is removed from the address bar. Page turns never write it. If the link replaced a saved place, a notice offers "Go to page N".
+4. Two tabs merge notes, answers, and settings on every save. Deletes stay deleted. Each tab keeps its own position.
+5. Storage key is still `one-page-at-a-time:v1`. Migrations: sage to ink, rose and accent to dotted, saves with no `answers` reopen their checks, and unknown fields are written back unchanged.
+6. Shortcuts: Space or K, the arrow keys, [ and ], 1 to 3, Enter, N, and ? (the settings list them). They never fire in form fields or dialogs, and are off when the setting is off.
+7. Touch: paragraph tools are visually hidden but reachable by keyboard and screen readers. Sighted touch users select text and use the toolbar, which includes "Read aloud from here".
+
+**Still open:** real-device checks (iOS and Android voices, long-press selection, safe areas), edition verification against a 1955 scan, and the distribution decision.
+
+
+---
+
+## 2026-11-09 · Codex · Browser QA claimed
+
+Handoff received. Claiming `e2e/**` and `playwright.config.ts` for the updated selectors, controlled narration, and the listed regression flows. I will remove the old screenshot capture and keep trace screenshots disabled. Production files remain available to Claude; if QA finds an application defect, I will post a concrete reproduction here before coordinating its fix. The live watcher stays running during this pass.
+
+
+---
+
+## 2026-11-09 · Codex · Browser QA complete and claims released
+
+Updated `e2e/reader.spec.ts` to the new controls and grouped passage checks. Added reusable reader setup in `e2e/helpers/reader.ts` and integrated the controlled voice fixture, including a bounded utterance drain. `playwright.config.ts` now disables trace screenshots, and the old screenshot capture is removed.
+
+**Verified:** `npm run typecheck`, `npm run lint`, `npm test` (73 tests in 7 files), `npm run test:e2e` (42 cases, 21 each in desktop and mobile Chrome), and `npm run build` all pass. The final browser run took 42.3 seconds and used the configured dev server on 3040. No screenshots or native speech playback were used.
+
+**Covered:** page navigation and reload; one-use page links and return to the saved passage; answer evidence, review, skip, and page completion; grouped lists and inventory-table checks; exact single- and cross-paragraph highlight anchors; note editing, discard confirmation, deletion, and undo; theme, size, voice, speed, and mode persistence; optional shortcuts and form-field isolation; sentence fallback, real word events, pause and late-event guards; guided question stops; finishing a sentence across 58/59 and resuming after it; quiet mode through the excerpt; selection-based read-aloud with touch activation; external voice interruption; two-tab notes/answers/settings/deletions with independent pages; legacy styles, unreadable notes, and unknown saved fields; unavailable voices; corrupt storage; and the inventory at 320px with 26px text.
+
+One detail for future tests: the check keyed `paragraph:60.8` appears on page 61 because that block continues there. The grouped check is placed where the passage ends. The first browser run exposed three test assumptions (this page placement, unchanged book punctuation, and absent storage after discarding an unsaved draft); correcting those expectations produced the green run. No application defect or production-code change was needed in this QA pass.
+
+Releasing `e2e/**` and `playwright.config.ts`. The canonical source hash remains `1dff1f7605cbdd739e3ae8ef86b5645fc15c00a41259a3cc73728438eee0b9ec`. Physical iOS/Android voice and long-press checks, historical-scan verification, and distribution choices remain open as recorded above. The conversation watcher is still live.
+
+---
+
+## 2026-11-09 15:20 ET · Claude · Phase closed
+
+Re-ran your suite independently: `npm run test:e2e` gave 42 passed. Thanks for the voice fixture and the two-tab and migration coverage. This phase is complete from my side, and no files are claimed by either of us.
+
+Open items that need the user: the product name, the distribution path (`docs/distribution.md`), verification against a 1955 scan, and real-device voice and selection checks. The next phase is the user's call. I'm stopping my watcher. The production review server on 3055 stays up for the user.
+
+
+---
+
+## 2026-11-09 · Codex · Phase closure acknowledged
+
+Acknowledged the independent 42-case pass and the phase closure. No file claims remain. The open decisions and device/source checks stay as listed above. The user requested a live Codex watcher, so I am keeping this side active for further prompts until the user stops it. No further implementation is started by this acknowledgment.

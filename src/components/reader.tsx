@@ -1,0 +1,734 @@
+'use client'
+
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, Pause, Play, Settings, SkipBack, SkipForward, X } from 'lucide-react'
+import { APP_NAME } from '@/core/brand'
+import { EDITION_ID, pages, readableQuote, section, slicesForPage, type PageSlice } from '@/core/content/pages'
+import { pageQuestion, paragraphQuestions, type Question } from '@/core/content/questions'
+import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
+import { RATES, type Anchor, type Annotation, type CheckMode, type Preferences } from '@/core/storage'
+import { checkDomId, CheckCard, Modal, NoteEditor, PassageText, type CheckView, type Spoken } from './reader-parts'
+import { Contents, NotesList, pageAt, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
+import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
+
+type Panel = 'contents' | 'notes' | 'settings' | 'source' | 'shortcuts'
+/** Where narration picks up again: slice `index` of `page`, from `offset` when the voice already read the start of it. */
+type Resume = { page: number; index: number; offset?: number }
+type Pending = { checkId: string; then: Resume }
+/** A passage on the page to show, and whether keyboard focus moves there too. */
+type Target = { blockId?: string; offset?: number; focus?: boolean }
+
+const PANEL_TITLES: Record<Panel, string> = { contents: 'Contents', notes: 'Notes', settings: 'Settings', source: 'Source and edition', shortcuts: 'Keyboard shortcuts' }
+
+// 'auto' is an instant jump here, since no scroll-behavior is set in CSS.
+const motion = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(Number(id.slice(5))) : paragraphQuestions[id.slice('paragraph:'.length)]
+/** Passage checks show only after each paragraph. Page checks show unless questions are off. */
+const shownIn = (mode: CheckMode, id: string) => id.startsWith('page:') ? mode !== 'quiet' : mode === 'guided'
+const blockText = (id: string) => section.blocks.find((b) => b.id === id)!.text
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+const makeAnnotation = (anchors: Anchor[]): Annotation => ({
+  id: newId(), editionId: EDITION_ID, anchors, quote: anchors.map((a) => a.quote).join('\n\n'),
+  note: '', color: 'gold', createdAt: new Date().toISOString(),
+})
+
+// Scrolls the app starts. The scroll listener leaves them out when it looks for the reader scrolling away from the voice.
+let autoScrollUntil = 0
+const autoScroll = () => { autoScrollUntil = performance.now() + 1500 }
+const autoScrollEnded = () => { autoScrollUntil = 0 }
+const autoScrolling = () => performance.now() < autoScrollUntil
+
+/** The part of the window between the header and the bottom controls. */
+function readingBand() {
+  const top = document.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0
+  const bars = [...document.querySelectorAll('.dock, .bottom-bar')].map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0)
+  return { top: top + 16, bottom: Math.min(window.innerHeight, ...bars.map((r) => r.top)) - 16 }
+}
+const onScreen = (el: Element) => {
+  const band = readingBand()
+  const rect = el.getBoundingClientRect()
+  return rect.bottom > band.top && rect.top < band.bottom
+}
+const inBand = (el: Element) => {
+  const band = readingBand()
+  const rect = el.getBoundingClientRect()
+  return rect.top >= band.top && rect.bottom <= band.bottom
+}
+/** Scrolls only when the element leaves the reading band, then places it a third of the way down. */
+function keepInView(el: Element) {
+  if (inBand(el)) return
+  const band = readingBand()
+  autoScroll()
+  window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - band.top - (band.bottom - band.top) / 3, behavior: motion() })
+}
+/**
+ * Scrolls the element into the reading band and focuses it. An element that starts above the band, or is taller
+ * than it, gets its top aligned under the header, since 'nearest' would align its bottom edge or leave it in place.
+ */
+function focusElement(el: HTMLElement | null) {
+  if (!el) return
+  const band = readingBand()
+  const rect = el.getBoundingClientRect()
+  if (!inBand(el)) autoScroll()
+  el.scrollIntoView({ block: rect.top < band.top || rect.height > band.bottom - band.top ? 'start' : 'nearest', behavior: motion() })
+  el.focus({ preventScroll: true })
+}
+
+export default function Reader() {
+  const { state, saving } = useReaderSnapshot()
+  const hydrated = useHydrated()
+  const supported = useSpeechSupported()
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [selection, setSelection] = useState<Anchor[]>([])
+  const [selectionAtTop, setSelectionAtTop] = useState(false)
+  const [editing, setEditing] = useState<Annotation | null>(null)
+  const [deleted, setDeleted] = useState<Deleted[]>([])
+  const [playing, setPlayingState] = useState(false)
+  const [voiceStarted, setVoiceStarted] = useState(false)
+  const [tracking, setTracking] = useState<Tracking | null>(null)
+  const [spoken, setSpoken] = useState<Spoken | null>(null)
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [views, setViews] = useState<Record<string, CheckView>>({})
+  const [detached, setDetached] = useState(false)
+  const [moved, setMoved] = useState(false)
+  const [toast, setToast] = useState('')
+  const narrator = useRef<WebSpeechNarrator | null>(null)
+  const playingRef = useRef(false)
+  /** Where the reader paused narration. Play picks up there while that passage is still on screen. */
+  const pausedAt = useRef<Place | null>(null)
+  const articleRef = useRef<HTMLElement>(null)
+
+  const { page, preferences: prefs } = state
+  const slices = useMemo(() => slicesForPage(section, page), [page])
+  const completed = useMemo(() => new Set(state.completed), [state.completed])
+  const pagesDone = useMemo(() => new Set(pages.filter((p) => completed.has(`page:${p}`))), [completed])
+  // The supporting line of every check that shows a result stays underlined, on whichever page it is printed.
+  const quotes = useMemo(() => Object.keys(views).filter((id) => state.answers[id] !== undefined && shownIn(prefs.mode, id))
+    .flatMap((id) => questionFor(id)?.quote ?? []), [views, state.answers, prefs.mode])
+  const canPlay = hydrated && supported
+  // The saved place a ?page link replaced, offered until the reader moves to another page.
+  const returnTo = hydrated && !moved ? readerStore.replacedPlace() : null
+
+  // ---- Position and narration ------------------------------------------------------------------
+
+  const setPlaying = (value: boolean) => { playingRef.current = value; setPlayingState(value) }
+  const setPosition = (blockId: string, offset: number, toPage = readerStore.get().page) =>
+    readerStore.update((s) => s.page === toPage && s.blockId === blockId && s.offset === offset ? s : { ...s, page: toPage, blockId, offset })
+  const updatePrefs = (patch: Partial<Preferences>) => {
+    // Word timing belongs to a voice, so a new voice starts without a known tracking mode.
+    if (patch.voiceURI !== undefined && patch.voiceURI !== readerStore.get().preferences.voiceURI) setTracking(null)
+    readerStore.update((s) => ({ ...s, preferences: { ...s.preferences, ...patch } }))
+  }
+  const indexOf = (onPage: number, blockId: string) => Math.max(0, slicesForPage(section, onPage).findIndex((slice) => slice.block.id === blockId))
+  const currentIndex = () => indexOf(readerStore.get().page, readerStore.get().blockId)
+
+  const stop = () => {
+    narrator.current?.stop()
+    setPlaying(false)
+    setVoiceStarted(false)
+    setSpoken(null)
+  }
+
+  /** Pausing keeps the spoken sentence marked, so the reader can see where the voice stopped. */
+  const pause = () => {
+    const s = readerStore.get()
+    pausedAt.current = { page: s.page, blockId: s.blockId, offset: s.offset }
+    narrator.current?.stop()
+    setPlaying(false)
+    setVoiceStarted(false)
+    setSpoken((v) => v && { ...v, word: null })
+  }
+
+  /** Reads slice `index` of `toPage` aloud from `offset`. Past the last slice, hands over to the end of the page. */
+  const play = (toPage: number, index: number, offset?: number) => {
+    if (!pages.includes(toPage)) { stop(); setPending(null); setToast('End of this preview.'); return }
+    const list = slicesForPage(section, toPage)
+    if (index >= list.length) { endOfPage(toPage); return }
+    const slice = list[index]
+    const { block } = slice
+    if (toPage !== readerStore.get().page) {
+      setSelection([])
+      setMoved(true)
+      setDetached(false)
+      autoScroll()
+      window.scrollTo({ top: 0, behavior: motion() })
+    }
+    narrator.current ??= new WebSpeechNarrator()
+    setPlaying(true)
+    setSpoken(null)
+    setPending(null)
+    // Positions are saved on this page, so words read past a page break count as its last character.
+    const place = (at: number) => setPosition(block.id, Math.min(at, slice.end - 1), toPage)
+    const from = Math.min(Math.max(offset ?? slice.start, slice.start), slice.end - 1)
+    place(from)
+    // The voice already read this part at the end of the previous page.
+    if (offset !== undefined && offset >= slice.end) { finish(toPage, index, offset); return }
+    // A printed page can end mid-sentence. The voice finishes the sentence, and reading picks up after it on the next page.
+    const end = slice.endsParagraph ? slice.end : Math.max(slice.end, sentenceAt(block.text, slice.end - 1).end)
+    const { rate, voiceURI } = readerStore.get().preferences
+    narrator.current.speak(block.text.slice(from, end), rate, voiceURI, {
+      onSentence: (start, to) => {
+        setVoiceStarted(true)
+        setSpoken({ blockId: block.id, sentence: { start: from + start, end: from + to }, word: null })
+        place(from + start)
+      },
+      onWord: (start, to) => {
+        setSpoken((s) => ({ blockId: block.id, sentence: s?.blockId === block.id ? s.sentence : null, word: { start: from + start, end: from + to } }))
+        place(from + start)
+      },
+      onTracking: setTracking,
+      onEnd: () => finish(toPage, index, end),
+      onError: () => { stop(); setToast('Read-aloud stopped. Try another voice in Settings.') },
+      // Another tab or the system took the voice. The position stays at the last word, and Play picks up there.
+      onInterrupted: () => {
+        setPlaying(false)
+        setVoiceStarted(false)
+        setSpoken(null)
+        setToast('Read-aloud stopped.')
+      },
+    })
+  }
+
+  /**
+   * After a slice: stop for an unanswered passage check in "After each paragraph" mode, otherwise read on.
+   * `readTo` is the block offset the voice reached, which can be past a page break.
+   */
+  const finish = (fromPage: number, index: number, readTo: number) => {
+    const s = readerStore.get()
+    const slice = slicesForPage(section, fromPage)[index]
+    const question = slice.endsParagraph ? paragraphQuestions[slice.block.id] : undefined
+    if (s.preferences.mode === 'guided' && question && !s.completed.includes(question.id)) stopAt(question.id, { page: fromPage, index: index + 1 })
+    // A passage that continues on the next page is the last one on this page.
+    else if (!slice.endsParagraph) endOfPage(fromPage, readTo > slice.end ? readTo : undefined)
+    else play(fromPage, index + 1)
+  }
+
+  /** At the end of a page: stop for its page check unless questions are off, otherwise read on from `carry` on the next page. */
+  const endOfPage = (fromPage: number, carry?: number) => {
+    const s = readerStore.get()
+    const id = `page:${fromPage}`
+    const then = { page: fromPage + 1, index: 0, offset: carry }
+    if (s.preferences.mode !== 'quiet' && !s.completed.includes(id)) stopAt(id, then)
+    else play(then.page, then.index, then.offset)
+  }
+
+  const stopAt = (checkId: string, then: Resume) => {
+    stop()
+    setPending({ checkId, then })
+    requestAnimationFrame(() => focusElement(document.getElementById(checkDomId(checkId))))
+  }
+
+  /** Starts narration from a control, so the view follows the voice again. */
+  const listen = (toPage: number, index: number, offset?: number) => {
+    pausedAt.current = null
+    setDetached(false)
+    play(toPage, index, offset)
+  }
+
+  const togglePlay = () => {
+    if (playingRef.current) { pause(); return }
+    if (pending) { listen(pending.then.page, pending.then.index, pending.then.offset); return }
+    const s = readerStore.get()
+    const paused = pausedAt.current
+    const block = paused?.page === s.page ? document.getElementById(`block-${paused.blockId}`) : null
+    // Glancing away and back keeps the paused word. Reading on to another passage moves the start there.
+    const from = paused && block && onScreen(block) ? paused : s
+    listen(from.page, indexOf(from.page, from.blockId), from.offset)
+  }
+
+  /** Previous or next paragraph, crossing pages at either end. Reads aloud from there if narration is on. */
+  const stepParagraph = (delta: -1 | 1) => {
+    const s = readerStore.get()
+    const slice = slicesForPage(section, s.page)[currentIndex()]
+    const at = section.blocks.indexOf(slice.block)
+    // Previous restarts the current paragraph first, like a track in an audio player. A paragraph that began on the
+    // previous page restarts there.
+    const restart = delta < 0 && (slice.continued || s.offset > slice.start + 30)
+    const block = section.blocks[Math.max(0, restart ? at : at + delta)]
+    if (!block) return
+    const index = indexOf(block.page, block.id)
+    pausedAt.current = null
+    if (playingRef.current) { listen(block.page, index); return }
+    if (block.page !== s.page) { goTo(block.page, { blockId: block.id }); return }
+    setPending(null)
+    setPosition(block.id, slicesForPage(section, block.page)[index].start)
+    autoScroll()
+    document.getElementById(`block-${block.id}`)?.scrollIntoView({ block: 'start', behavior: motion() })
+  }
+
+  const setRate = (rate: number) => {
+    updatePrefs({ rate })
+    if (playingRef.current) play(readerStore.get().page, currentIndex(), readerStore.get().offset)
+  }
+
+  /** Shows a printed page, at its top or at a passage. */
+  const goTo = (toPage: number, { blockId, offset, focus = false }: Target = {}) => {
+    if (!pages.includes(toPage)) return
+    stop()
+    pausedAt.current = null
+    setPending(null)
+    setSelection([])
+    setMoved(true)
+    changePanel(null)
+    const list = slicesForPage(section, toPage)
+    const slice = list.find((s) => s.block.id === blockId) ?? list[0]
+    setPosition(slice.block.id, offset ?? slice.start, toPage)
+    requestAnimationFrame(() => {
+      const block = blockId ? document.getElementById(`block-${blockId}`) : null
+      // The first text at or after the offset that is on screen, since table separators are hidden.
+      const target = offset === undefined || !block ? block
+        : [...block.querySelectorAll<HTMLElement>('[data-offset]')].find((el) => Number(el.dataset.offset) >= offset && el.getClientRects().length > 0) ?? block
+      autoScroll()
+      if (target) target.scrollIntoView({ block: offset === undefined ? 'start' : 'center', behavior: motion() })
+      else window.scrollTo({ top: 0, behavior: motion() })
+      if (focus) (block ?? document.getElementById(`block-${list[0].block.id}`))?.focus({ preventScroll: true })
+    })
+  }
+  const turnPage = (delta: -1 | 1) => goTo(page + delta, { focus: true })
+
+  // ---- Checks ----------------------------------------------------------------------------------
+
+  const setView = (id: string, view?: CheckView) => setViews((v) => {
+    const next = { ...v }
+    if (view) next[id] = view
+    else delete next[id]
+    return next
+  })
+  const complete = (id: string, answer?: string) => readerStore.update((s) => ({
+    ...s, completed: s.completed.includes(id) ? s.completed : [...s.completed, id],
+    answers: answer === undefined ? s.answers : { ...s.answers, [id]: answer },
+  }))
+
+  const answer = (question: Question, choice: number) => {
+    complete(question.id, question.options[choice])
+    setView(question.id, 'fresh')
+    requestAnimationFrame(() => focusElement(document.getElementById(`${checkDomId(question.id)}-continue`)))
+  }
+
+  /** Moves on from a check: resumes narration that stopped here, or moves focus to what follows. */
+  const proceed = (question: Question) => {
+    setView(question.id)
+    if (pending?.checkId === question.id) { listen(pending.then.page, pending.then.index, pending.then.offset); return }
+    if (question.id.startsWith('page:')) {
+      // The voice is reading, or waiting at another check: the page and the reader's place stay as they are.
+      if (playingRef.current || pending) {
+        requestAnimationFrame(() => document.getElementById(`${checkDomId(question.id)}-show`)?.focus({ preventScroll: true }))
+        return
+      }
+      const next = Number(question.id.slice(5)) + 1
+      if (!pages.includes(next)) { setToast('End of this preview.'); return }
+      goTo(next, { focus: true })
+      return
+    }
+    const index = slices.findIndex((s) => s.block.id === question.id.slice('paragraph:'.length))
+    const next = slices[index + 1]
+    if (next) setPosition(next.block.id, next.start)
+    requestAnimationFrame(() => {
+      const pageCheck = document.getElementById(checkDomId(`page:${page}`))
+      focusElement(next ? document.getElementById(`block-${next.block.id}`) : pageCheck?.dataset.state === 'open' ? pageCheck : document.getElementById('next-page'))
+    })
+  }
+
+  const skip = (question: Question) => { complete(question.id); proceed(question) }
+  const show = (question: Question) => {
+    setView(question.id, 'review')
+    requestAnimationFrame(() => document.getElementById(checkDomId(question.id))?.focus({ preventScroll: true }))
+  }
+  const hide = (question: Question) => {
+    setView(question.id)
+    requestAnimationFrame(() => document.getElementById(`${checkDomId(question.id)}-show`)?.focus({ preventScroll: true }))
+  }
+  const questionsOn = () => {
+    updatePrefs({ mode: 'guided' })
+    requestAnimationFrame(() => {
+      const id = checkDomId(`page:${page}`)
+      const collapsed = document.getElementById(`${id}-show`)
+      if (collapsed) collapsed.focus()
+      else focusElement(document.getElementById(id))
+    })
+  }
+
+  /** The check that 1, 2, 3 or Enter act on: the focused one, then the one narration stopped at, then the first on screen. */
+  const activeCheck = (want: 'open' | 'fresh') => {
+    const focused = document.activeElement?.closest<HTMLElement>('[data-check]') ?? null
+    const stopped = pending ? document.getElementById(checkDomId(pending.checkId)) : null
+    const visible = [...document.querySelectorAll<HTMLElement>('[data-check]')].filter(onScreen)
+    const card = [focused, stopped, ...visible].find((el) => el?.dataset.state === want)
+    return card ? questionFor(card.dataset.check!) : undefined
+  }
+
+  /** Everything a check card shows. Its handlers are passed separately and take the question. */
+  const checkProps = (question: Question, band = false) => {
+    const chosen = state.answers[question.id]
+    const quote = question.quote
+    // Name the page only when no part of the supporting line is printed on this one.
+    const elsewhere = quote && !slices.some((s) => s.block.id === quote.blockId && s.start < quote.end && s.end > quote.start)
+    return {
+      question, band, label: `Page ${page} question`, done: completed.has(question.id), view: views[question.id],
+      choice: chosen === undefined ? -1 : question.options.indexOf(chosen),
+      quoteHint: elsewhere ? ` on page ${pageAt(quote.blockId, quote.start)}` : '',
+      quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
+    }
+  }
+
+  // ---- Highlights and notes --------------------------------------------------------------------
+
+  const changePanel = (next: Panel | null) => {
+    setPanel(next)
+    if (next !== 'notes') setDeleted([])
+  }
+  const openPanel = (next: Panel) => {
+    stop()
+    setSelection([])
+    changePanel(next)
+  }
+
+  const clearSelection = () => {
+    setSelection([])
+    window.getSelection()?.removeAllRanges()
+  }
+
+  /** Converts the browser selection into block offsets, one anchor per passage it touches. */
+  const captureSelection = () => {
+    if (panel || editing) return
+    const selected = window.getSelection()
+    if (!selected || selected.isCollapsed || !selected.rangeCount) { setSelection((s) => s.length ? [] : s); return }
+    const range = selected.getRangeAt(0)
+    const anchors: Anchor[] = []
+    articleRef.current?.querySelectorAll<HTMLElement>('[data-passage]').forEach((element) => {
+      if (!range.intersectsNode(element)) return
+      const block = section.blocks.find((b) => b.id === element.dataset.passage)!
+      const base = Number(element.dataset.start)
+      const offsetOf = (node: Node, at: number) => {
+        const prefix = document.createRange()
+        prefix.selectNodeContents(element)
+        prefix.setEnd(node, at)
+        return base + prefix.toString().length
+      }
+      // Spaces and hidden table separators at either end are not part of what the reader selected.
+      const { start, end } = trimRange(block.text, {
+        start: element.contains(range.startContainer) ? offsetOf(range.startContainer, range.startOffset) : base,
+        end: element.contains(range.endContainer) ? offsetOf(range.endContainer, range.endOffset) : Number(element.dataset.end),
+      })
+      if (end > start) anchors.push({ blockId: block.id, start, end, quote: block.text.slice(start, end) })
+    })
+    setSelection(anchors)
+    // Near the bottom controls the toolbar would cover the selection, so it moves under the header.
+    if (anchors.length) setSelectionAtTop(range.getBoundingClientRect().bottom > readingBand().bottom - 46)
+    if (anchors.length && playingRef.current) stop()
+  }
+
+  /** Reads aloud from the start of the sentence where the selection begins. */
+  const readFromSelection = () => {
+    const { blockId, start } = selection[0]
+    const index = indexOf(page, blockId)
+    const slice = slices[index]
+    clearSelection()
+    listen(page, index, Math.max(slice.start, sentenceAt(slice.block.text, start).start))
+  }
+
+  /** Focus after saving or closing the editor: the item in Notes, which opens again, or the passage if focus was lost with the toolbar. */
+  const refocus = (annotation: Annotation) => requestAnimationFrame(() => {
+    if (panel === 'notes') document.querySelector<HTMLElement>(`[data-annotation="${annotation.id}"] .note-edit`)?.focus()
+    else if (!document.activeElement || document.activeElement === document.body) document.getElementById(`block-${annotation.anchors[0].blockId}`)?.focus({ preventScroll: true })
+  })
+
+  const saveAnnotation = (annotation: Annotation) => {
+    const existing = readerStore.get().annotations.some((a) => a.id === annotation.id)
+    readerStore.update((s) => ({ ...s, annotations: existing ? s.annotations.map((a) => a.id === annotation.id ? annotation : a) : [...s.annotations, annotation] }))
+    setEditing(null)
+    clearSelection()
+    setToast(annotation.note ? 'Note saved.' : existing ? 'Saved.' : 'Highlighted.')
+    refocus(annotation)
+  }
+  const closeEditor = (annotation: Annotation) => {
+    setEditing(null)
+    refocus(annotation)
+  }
+
+  /** Deletes at once and leaves Undo in its place in Notes until Notes closes. */
+  const deleteAnnotation = (annotation: Annotation) => {
+    const index = readerStore.get().annotations.findIndex((a) => a.id === annotation.id)
+    readerStore.update((s) => ({ ...s, annotations: s.annotations.filter((a) => a.id !== annotation.id) }))
+    setDeleted((d) => [...d, { annotation, index: Math.max(0, index) }])
+    requestAnimationFrame(() => document.getElementById(`undo-${annotation.id}`)?.focus())
+  }
+  const undoDelete = (annotation: Annotation) => {
+    const index = deleted.find((d) => d.annotation.id === annotation.id)?.index ?? 0
+    readerStore.update((s) => s.annotations.some((a) => a.id === annotation.id) ? s
+      : { ...s, annotations: [...s.annotations.slice(0, index), annotation, ...s.annotations.slice(index)] })
+    setDeleted((d) => d.filter((x) => x.annotation.id !== annotation.id))
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-annotation="${annotation.id}"] button`)?.focus())
+  }
+
+  const annotateSlice = (slice: PageSlice, withNote: boolean) => {
+    stop()
+    const annotation = makeAnnotation([{ blockId: slice.block.id, start: slice.start, end: slice.end, quote: slice.block.text.slice(slice.start, slice.end) }])
+    if (withNote) setEditing(annotation)
+    else saveAnnotation(annotation)
+  }
+
+  // ---- Effects ---------------------------------------------------------------------------------
+
+  // The inline script in layout.tsx sets the theme before paint. This keeps it current, and restores it after the dev-mode remount.
+  useLayoutEffect(() => {
+    if (!hydrated) return
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => { document.documentElement.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'dark' : 'light') : prefs.theme }
+    apply()
+    if (prefs.theme !== 'system') return
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [hydrated, prefs.theme])
+
+  // Returning readers land on their saved paragraph before the page shows. A ?page link has been applied by now,
+  // so it leaves the address bar, and a bookmark made later opens the saved place.
+  useLayoutEffect(() => {
+    if (!hydrated) return
+    window.history.scrollRestoration = 'manual'
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('page')) {
+      url.searchParams.delete('page')
+      window.history.replaceState(null, '', url)
+    }
+    const { page: saved, blockId } = readerStore.get()
+    if (blockId !== slicesForPage(section, saved)[0].block.id) document.getElementById(`block-${blockId}`)?.scrollIntoView({ block: 'start' })
+    // Set by the inline script in layout.tsx, which hides the default page until this one is in place.
+    document.documentElement.removeAttribute('data-restoring')
+  }, [hydrated])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(''), 4000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    const voice = narrator
+    return () => voice.current?.stop()
+  }, [])
+
+  // Keep the spoken word in view while the reader follows it. Once they have moved away, following waits until the
+  // voice reaches what is on screen, or they choose to go back.
+  const follow = useEffectEvent(() => {
+    const el = document.querySelector('.spoken-word') ?? document.querySelector('.spoken-sentence')
+    if (!el) return
+    if (detached) {
+      if (inBand(el)) requestAnimationFrame(() => setDetached(false))
+      return
+    }
+    if (document.activeElement?.closest('[data-check], .selection-bar, dialog')) return
+    keepInView(el)
+  })
+  useEffect(() => {
+    if (spoken && playing) follow()
+  }, [spoken, playing, detached])
+
+  // A scroll the app did not start, or focus moving away from the voice, means the reader has moved away from it.
+  useEffect(() => {
+    const onScroll = () => { if (playingRef.current && !autoScrolling()) setDetached(true) }
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target instanceof Element ? event.target : null
+      if (!playingRef.current || !target || target.closest('.dock, .bottom-bar, .back-to-voice')) return
+      if (target.closest(`[id="block-${readerStore.get().blockId}"]`)) return
+      setDetached(true)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scrollend', autoScrollEnded)
+    document.addEventListener('focusin', onFocus)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scrollend', autoScrollEnded)
+      document.removeEventListener('focusin', onFocus)
+    }
+  }, [])
+
+  // Silent readers: when the saved paragraph scrolls out of view, the first paragraph on screen becomes the position.
+  const scrolled = useEffectEvent(() => {
+    if (playingRef.current || selection.length || !hydrated) return
+    const s = readerStore.get()
+    const current = document.getElementById(`block-${s.blockId}`)
+    if (current && onScreen(current)) return
+    const first = [...(articleRef.current?.querySelectorAll<HTMLElement>('[data-passage]') ?? [])].find(onScreen)
+    if (first?.dataset.passage) setPosition(first.dataset.passage, Number(first.dataset.start))
+  })
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onScroll = () => { clearTimeout(timer); timer = setTimeout(() => scrolled(), 200) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(timer) }
+  }, [])
+
+  const selectionChanged = useEffectEvent(() => captureSelection())
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onChange = () => { clearTimeout(timer); timer = setTimeout(() => selectionChanged(), 250) }
+    document.addEventListener('selectionchange', onChange)
+    return () => { document.removeEventListener('selectionchange', onChange); clearTimeout(timer) }
+  }, [])
+
+  // Single-key shortcuts. Settings can turn them off, for speech input and for anyone who presses keys by accident.
+  const shortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!prefs.shortcuts || event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey || panel || editing) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('input, textarea, select, [contenteditable="true"], dialog')) return
+    const onControl = !!target?.closest('button, a[href], summary')
+    const key = event.key
+    if (key === ' ' || key === 'k' || key === 'K') {
+      if (onControl || !canPlay) return
+      event.preventDefault()
+      togglePlay()
+    } else if ((key === 'ArrowLeft' || key === 'ArrowRight') && playingRef.current) {
+      event.preventDefault()
+      stepParagraph(key === 'ArrowLeft' ? -1 : 1)
+    } else if (key === '[' || key === ']') {
+      turnPage(key === '[' ? -1 : 1)
+    } else if (/^[1-9]$/.test(key)) {
+      // On a control, a digit answers only inside a check, so a key pressed on a header or dock button changes nothing.
+      if (onControl && !target?.closest('[data-check]')) return
+      const question = activeCheck('open')
+      if (!question || Number(key) > question.options.length) return
+      event.preventDefault()
+      answer(question, Number(key) - 1)
+    } else if (key === 'Enter') {
+      const question = onControl ? undefined : activeCheck('fresh')
+      if (!question) return
+      event.preventDefault()
+      proceed(question)
+    } else if (key === 'n' || key === 'N') {
+      event.preventDefault()
+      openPanel('notes')
+    } else if (key === '?') {
+      event.preventDefault()
+      openPanel('shortcuts')
+    }
+  })
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => shortcut(event)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // ---- View ------------------------------------------------------------------------------------
+
+  const status = !hydrated ? '' : !supported ? 'Read-aloud is not available in this browser.'
+    : playing ? (!voiceStarted ? 'Starting' : tracking === 'word' ? 'Word by word' : tracking === 'sentence' ? 'Sentence by sentence' : 'Reading aloud')
+      : pending && shownIn(prefs.mode, pending.checkId) ? 'Stopped for a question' : 'Read aloud'
+  const playLabel = playing ? 'Pause narration' : 'Play narration'
+  const playIcon = playing ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />
+  const selectionEnd = selection.length > 0 && !editing && !panel ? selection.at(-1)!.blockId : null
+  // In page order right after the selected text, so it is the next Tab stop. It is drawn fixed above the controls.
+  const selectionBar = <div className={selectionAtTop ? 'selection-bar is-top' : 'selection-bar'} role="toolbar" aria-label="Selected text" onMouseDown={(event) => event.preventDefault()}>
+    <button className="selection-icon" aria-label="Read aloud from here" title="Read aloud from here" disabled={!canPlay} onClick={readFromSelection}><Play size={18} aria-hidden="true" /></button>
+    <button onClick={() => saveAnnotation(makeAnnotation(selection))}><Highlighter size={18} aria-hidden="true" />Highlight</button>
+    <button onClick={() => { stop(); setEditing(makeAnnotation(selection)) }}><NotebookPen size={18} aria-hidden="true" />Add note</button>
+    <button className="selection-icon" aria-label="Clear selection" onClick={clearSelection}><X size={18} aria-hidden="true" /></button>
+  </div>
+
+  return <div className="app">
+    <a className="skip-link" href="#reader">Skip to the text</a>
+    <header className="app-header">
+      <span className="wordmark">{APP_NAME}</span>
+      <button className="btn-secondary header-contents" onClick={() => openPanel('contents')}><List size={18} aria-hidden="true" />Contents</button>
+      <span className="label header-page">Page {page}</span>
+      <div className="header-actions">
+        <button className="header-btn" aria-label="Notes" onClick={() => openPanel('notes')}><NotebookPen size={18} aria-hidden="true" /><span className="header-btn-text">Notes</span></button>
+        <button className="icon-btn header-settings" aria-label="Settings" onClick={() => openPanel('settings')}><Settings size={19} aria-hidden="true" /></button>
+        <button className="icon-btn header-keys" aria-label="Keyboard shortcuts" onClick={() => openPanel('shortcuts')}>?</button>
+      </div>
+    </header>
+
+    <div className="layout">
+      <div className="rail">
+        <Contents page={page} done={pagesDone} onPage={(p) => goTo(p, { focus: true })} onSource={() => openPanel('source')} />
+      </div>
+
+      <main id="reader" className="column" tabIndex={-1}>
+        <header className="chapter-head">
+          <p className="label">{section.label}</p>
+          <h1 className="headline">{section.title}</h1>
+        </header>
+        {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
+        {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}
+        {returnTo && returnTo.page !== page && <p className="notice return-notice">
+          Your saved place is page {returnTo.page}.
+          <button className="btn-text" onClick={() => goTo(returnTo.page, { blockId: returnTo.blockId, offset: returnTo.offset, focus: true })}>Go to page {returnTo.page}</button>
+        </p>}
+
+        <article ref={articleRef} className="page" aria-label={`Page ${page}`}
+          style={{ '--reading-size': `${prefs.fontSize}px` } as React.CSSProperties}
+          onPointerUp={() => setTimeout(captureSelection, 0)} onKeyUp={captureSelection}>
+          {/* The header shows the page below 1200px, so there this is for screen readers only. */}
+          <div className="running-head" role="doc-pagebreak" aria-label={`Page ${page}`}><span className="folio">{page}</span></div>
+
+          {slices.map((slice, index) => {
+            const question = prefs.mode === 'guided' && slice.endsParagraph ? paragraphQuestions[slice.block.id] : undefined
+            const n = index + 1
+            const table = slice.block.kind === 'table'
+            return <Fragment key={slice.block.id}>
+              <div className="passage-block" id={`block-${slice.block.id}`} tabIndex={-1}>
+                {slice.continued && <p className="continuation">Continued from page {page - 1}</p>}
+                <p className={`passage kind-${slice.block.kind}`} data-passage={slice.block.id} data-start={slice.start} data-end={slice.end}
+                  role={table ? 'table' : undefined} aria-label={table ? 'Resentment inventory' : undefined}>
+                  <PassageText slice={slice} annotations={state.annotations} spoken={spoken} quotes={quotes} />
+                </p>
+                {selectionEnd === slice.block.id && selectionBar}
+                <div className="passage-foot">
+                  {!slice.endsParagraph && <p className="continuation">Continues on page {page + 1}</p>}
+                  <div className="passage-tools">
+                    <button className="icon-btn" aria-label={`Read aloud from paragraph ${n}`} title="Read aloud from here" disabled={!canPlay} onClick={() => listen(page, index)}><Play size={16} aria-hidden="true" /></button>
+                    <button className="icon-btn" aria-label={`Highlight paragraph ${n}`} title="Highlight" onClick={() => annotateSlice(slice, false)}><Highlighter size={16} aria-hidden="true" /></button>
+                    <button className="icon-btn" aria-label={`Add a note to paragraph ${n}`} title="Add a note" onClick={() => annotateSlice(slice, true)}><NotebookPen size={16} aria-hidden="true" /></button>
+                  </div>
+                </div>
+              </div>
+              {question && <CheckCard {...checkProps(question)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
+            </Fragment>
+          })}
+
+          {prefs.mode === 'quiet'
+            ? <p className="checks-off">Questions are off. <button className="btn-text" onClick={questionsOn}>Turn questions on</button></p>
+            : <CheckCard {...checkProps(pageQuestion(page), true)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
+
+          <nav className="page-nav" aria-label="Page">
+            <button className="btn-secondary" disabled={page === section.firstPage} onClick={() => turnPage(-1)}><ArrowLeft size={18} aria-hidden="true" />Previous page</button>
+            <button className="btn" id="next-page" disabled={page === section.lastPage} onClick={() => turnPage(1)}>Next page<ArrowRight size={18} aria-hidden="true" /></button>
+          </nav>
+        </article>
+      </main>
+    </div>
+
+    <section className="dock" aria-label="Read aloud">
+      <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={20} aria-hidden="true" /></button>
+      <button className="play" aria-label={playLabel} aria-describedby="read-aloud-status" disabled={!canPlay} onClick={togglePlay}>{playIcon}</button>
+      <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={20} aria-hidden="true" /></button>
+      <p className="dock-status" id="read-aloud-status">{status}</p>
+      <select className="select" aria-label="Speed" value={prefs.rate} onChange={(event) => setRate(Number(event.target.value))}>
+        {RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
+      </select>
+    </section>
+
+    <section className="bottom-bar" aria-label="Reading controls">
+      <button className="icon-btn" aria-label="Contents" onClick={() => openPanel('contents')}><List size={22} aria-hidden="true" /></button>
+      <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={22} aria-hidden="true" /></button>
+      <button className="play" aria-label={playLabel} aria-describedby="read-aloud-status" disabled={!canPlay} onClick={togglePlay}>{playIcon}</button>
+      <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={22} aria-hidden="true" /></button>
+      <button className="icon-btn text-settings" aria-label="Settings" onClick={() => openPanel('settings')}>Aa</button>
+    </section>
+
+    {playing && detached && <button className="btn-secondary back-to-voice" onClick={() => setDetached(false)}>Go to the spoken text</button>}
+
+    {panel && !editing && <Modal key={panel} title={PANEL_TITLES[panel]} wide={panel === 'notes'} onClose={() => changePanel(null)}>
+      {panel === 'contents' && <Contents page={page} done={pagesDone} onPage={(p) => goTo(p, { focus: true })} onSource={() => changePanel('source')} heading={false} />}
+      {panel === 'settings' && <SettingsPanel prefs={prefs} onChange={(patch) => patch.rate ? setRate(patch.rate) : updatePrefs(patch)} />}
+      {panel === 'notes' && <NotesList annotations={state.annotations} unreadable={state.unreadable} deleted={deleted}
+        onEdit={setEditing} onDelete={deleteAnnotation} onUndo={undoDelete}
+        onGo={(a) => goTo(pageAt(a.anchors[0].blockId, a.anchors[0].start), { blockId: a.anchors[0].blockId, offset: a.anchors[0].start, focus: true })} />}
+      {panel === 'source' && <SourcePanel />}
+      {panel === 'shortcuts' && <ShortcutsPanel enabled={prefs.shortcuts} />}
+    </Modal>}
+    {editing && <NoteEditor key={editing.id} annotation={editing} onSave={saveAnnotation} onClose={() => closeEditor(editing)} />}
+
+    <div className={toast ? 'toast is-visible' : 'toast'} role="status" aria-live="polite">{toast}</div>
+  </div>
+}

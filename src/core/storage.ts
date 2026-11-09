@@ -1,0 +1,117 @@
+import { EDITION_ID, pages, section, slicesForPage } from './content/pages'
+
+export type Anchor = { blockId: string; start: number; end: number; quote: string }
+/** gold fills the passage over a gold line, ink draws a solid line under it, and dotted a dotted one. */
+export type HighlightStyle = 'gold' | 'ink' | 'dotted'
+export type Annotation = {
+  id: string; editionId: string; anchors: Anchor[]; quote: string;
+  note: string; color: HighlightStyle; createdAt: string
+}
+export type Theme = 'system' | 'light' | 'dark'
+/** guided: after each paragraph and page. page: at the end of each page. quiet: off. */
+export type CheckMode = 'guided' | 'page' | 'quiet'
+export type Preferences = { fontSize: number; theme: Theme; rate: number; mode: CheckMode; voiceURI: string; shortcuts: boolean }
+export type ReaderState = {
+  version: 1; page: number; blockId: string; offset: number;
+  preferences: Preferences; annotations: Annotation[];
+  /** Check ids the reader answered or skipped. Any answer counts. */
+  completed: string[];
+  /** The option text the reader chose, by check id. Skipped checks have none. */
+  answers: Record<string, string>
+  /** Saved annotations this build cannot place on the text. encodeState writes them back unchanged, so no save deletes them. */
+  unreadable: unknown[]
+  /** Saved top-level fields this build does not know, kept for the same reason. */
+  extra: Record<string, unknown>
+}
+
+export const STORAGE_KEY = 'one-page-at-a-time:v1'
+export const FONT_SIZES = [18, 20, 22, 24, 26]
+export const RATES = [0.75, 1, 1.25, 1.5]
+export const HIGHLIGHT_STYLES: HighlightStyle[] = ['gold', 'ink', 'dotted']
+// Earlier builds saved sage, gold, and rose, then gold, ink, and accent (a blue underline).
+const STYLE_MIGRATION = new Map<unknown, HighlightStyle>([
+  ['sage', 'ink'], ['rose', 'dotted'], ['accent', 'dotted'], ['gold', 'gold'], ['ink', 'ink'], ['dotted', 'dotted'],
+])
+const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', 'annotations', 'completed', 'answers'])
+
+export const initialState: ReaderState = {
+  version: 1, page: section.firstPage, blockId: section.blocks[0].id, offset: 0,
+  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true },
+  annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
+}
+
+export function isAnchor(value: unknown): value is Anchor {
+  if (!value || typeof value !== 'object') return false
+  const a = value as Anchor
+  const block = section.blocks.find((b) => b.id === a.blockId)
+  return !!block && Number.isInteger(a.start) && Number.isInteger(a.end) && a.start >= 0 &&
+    a.end > a.start && a.end <= block.text.length && a.quote === block.text.slice(a.start, a.end)
+}
+
+/** The anchor as saved, or moved to the one place its quote appears in the same block, for text that shifted. */
+function placeAnchor(value: unknown): Anchor | null {
+  if (isAnchor(value)) return { blockId: value.blockId, start: value.start, end: value.end, quote: value.quote }
+  const { blockId, quote } = (value ?? {}) as Partial<Anchor>
+  const text = section.blocks.find((b) => b.id === blockId)?.text
+  if (!text || !blockId || typeof quote !== 'string' || !quote) return null
+  const at = text.indexOf(quote)
+  return at >= 0 && text.indexOf(quote, at + 1) < 0 ? { blockId, start: at, end: at + quote.length, quote } : null
+}
+
+function decodeAnnotation(value: unknown): Annotation | null {
+  const a = (value ?? {}) as Record<string, unknown>
+  const color = STYLE_MIGRATION.get(a.color)
+  if (!color || a.editionId !== EDITION_ID || typeof a.id !== 'string' || !Array.isArray(a.anchors) || !a.anchors.length ||
+    typeof a.quote !== 'string' || typeof a.note !== 'string' || typeof a.createdAt !== 'string') return null
+  const anchors = a.anchors.map(placeAnchor)
+  if (!anchors.every((anchor): anchor is Anchor => anchor !== null)) return null
+  return { id: a.id, editionId: EDITION_ID, anchors, quote: a.quote, note: a.note, color, createdAt: a.createdAt }
+}
+
+/**
+ * Parses saved state, repairing anything out of range. Annotations it cannot place and fields it does not
+ * know are kept aside for encodeState. Throws on data it does not recognize, so callers can leave it untouched.
+ */
+export function decodeState(raw: string | null): ReaderState {
+  if (!raw) return structuredClone(initialState)
+  const value = JSON.parse(raw)
+  if (!value || value.version !== 1) throw new Error('Unrecognized saved reading data')
+  const p = value.preferences ?? {}
+  const page = pages.includes(value.page) ? value.page : initialState.page
+  const slices = slicesForPage(section, page)
+  // The position must be a block printed on the saved page, and an offset inside that page's part of it.
+  const slice = slices.find((s) => s.block.id === value.blockId)
+  const offsetOk = slice && Number.isInteger(value.offset) && value.offset >= slice.start && value.offset < slice.end
+  const answers = value.answers && typeof value.answers === 'object' && !Array.isArray(value.answers) ? value.answers : {}
+  // Saves from before answers were recorded mark checks that have since been rewritten, so those show again.
+  const legacy = !('answers' in value)
+  const annotations: Annotation[] = []
+  const unreadable: unknown[] = []
+  for (const entry of Array.isArray(value.annotations) ? value.annotations : []) {
+    const annotation = decodeAnnotation(entry)
+    if (annotation) annotations.push(annotation)
+    else unreadable.push(entry)
+  }
+  return {
+    version: 1, page,
+    blockId: (slice ?? slices[0]).block.id,
+    offset: offsetOk ? value.offset : (slice ?? slices[0]).start,
+    preferences: {
+      fontSize: FONT_SIZES.includes(p.fontSize) ? p.fontSize : 20,
+      theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : 'system',
+      rate: RATES.includes(p.rate) ? p.rate : 1,
+      mode: ['guided', 'page', 'quiet'].includes(p.mode) ? p.mode : 'guided',
+      voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',
+      shortcuts: typeof p.shortcuts === 'boolean' ? p.shortcuts : true,
+    },
+    completed: !legacy && Array.isArray(value.completed) ? [...new Set<string>(value.completed.filter((s: unknown) => typeof s === 'string'))] : [],
+    answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
+    annotations, unreadable,
+    extra: Object.fromEntries(Object.entries(value).filter(([key]) => !FIELDS.has(key))),
+  }
+}
+
+/** The saved form of a state. Unknown fields and unreadable annotations go back exactly as they were read. */
+export function encodeState({ unreadable, extra, ...state }: ReaderState) {
+  return JSON.stringify({ ...extra, ...state, annotations: [...state.annotations, ...unreadable] })
+}

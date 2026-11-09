@@ -1,0 +1,209 @@
+'use client'
+
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { ArrowRight, Check, X } from 'lucide-react'
+import { readableQuote, type PageSlice } from '@/core/content/pages'
+import type { Question } from '@/core/content/questions'
+import { HIGHLIGHT_STYLES, type Annotation, type HighlightStyle } from '@/core/storage'
+
+type Range = { start: number; end: number }
+export type Spoken = { blockId: string; sentence: Range | null; word: Range | null }
+export type Quote = NonNullable<Question['quote']>
+/** 'fresh' just answered and waiting for Continue, 'review' reopened with Show. */
+export type CheckView = 'fresh' | 'review'
+
+/** DOM id for a check, e.g. check-paragraph-58-1 or check-page-61. */
+export const checkDomId = (id: string) => `check-${id.replace(/[:.]/g, '-')}`
+
+/**
+ * A dialog. Escape, the close button, and a click outside call onDismiss, which is onClose unless the content
+ * needs to ask first. Then Escape is handled here, so the browser never closes the dialog on its own.
+ */
+export function Modal({ title, onClose, onDismiss = onClose, dismissOnBackdrop = true, children, wide = false }: {
+  title: string; onClose: () => void; onDismiss?: () => void; dismissOnBackdrop?: boolean; children: React.ReactNode; wide?: boolean
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const asks = onDismiss !== onClose
+  useEffect(() => {
+    const dialog = ref.current!
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialog.showModal()
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    return () => {
+      dialog.close()
+      // Focus goes back to the opener, unless something else took it, such as the passage a link went to.
+      requestAnimationFrame(() => {
+        const lost = !document.activeElement || document.activeElement === document.body
+        if (lost && previous?.isConnected && !document.querySelector('dialog[open]')) previous.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+  return <dialog ref={ref} className={wide ? 'sheet sheet-wide' : 'sheet'} aria-labelledby="sheet-title"
+    onKeyDown={(event) => {
+      if (!asks || event.key !== 'Escape' || event.nativeEvent.isComposing) return
+      event.preventDefault()
+      onDismiss()
+    }}
+    onCancel={(event) => {
+      event.preventDefault()
+      // A close request the page may not refuse (a repeated back gesture, for one) closes the dialog regardless.
+      if (event.cancelable) onDismiss()
+      else onClose()
+    }}
+    onClick={(event) => { if (event.target === event.currentTarget && dismissOnBackdrop) onDismiss() }}>
+    <div className="sheet-head">
+      <h2 id="sheet-title">{title}</h2>
+      <button className="icon-btn" aria-label="Close" onClick={onDismiss}><X size={20} aria-hidden="true" /></button>
+    </div>
+    <div className="sheet-body">{children}</div>
+  </dialog>
+}
+
+const overlaps = (r: Range | null | undefined, at: number, to: number) => !!r && r.start < to && r.end > at
+
+/**
+ * One page's part of a block, split into spans at every word and every highlight edge. data-offset is the block offset.
+ * `quotes` are the supporting lines of checks that show a result.
+ */
+export function PassageText({ slice, annotations, spoken, quotes }: {
+  slice: PageSlice; annotations: Annotation[]; spoken: Spoken | null; quotes: Quote[]
+}) {
+  const { block, start, end } = slice
+  const saved = annotations.flatMap((a) => a.anchors.filter((x) => x.blockId === block.id).map((x) => ({ start: x.start, end: x.end, style: a.color, note: a.note })))
+  const voice = spoken?.blockId === block.id ? spoken : null
+  const checks = quotes.filter((q) => q.blockId === block.id)
+  const cuts = new Set([start, end])
+  for (const token of block.text.slice(start, end).matchAll(/\s+|\S+/g)) cuts.add(start + token.index)
+  for (const r of [...block.emphasis, ...saved, ...(block.cells ?? []), voice?.sentence, voice?.word, ...checks]) {
+    if (r) for (const at of [r.start, r.end]) if (at > start && at < end) cuts.add(at)
+  }
+  const points = [...cuts].sort((a, b) => a - b)
+  const pieces = points.slice(0, -1).map((at, i) => {
+    const to = points[i + 1]
+    const mark = saved.findLast((r) => overlaps(r, at, to))
+    const className = [
+      mark && `hl hl-${mark.style}`, checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
+      overlaps(voice?.word, at, to) && 'spoken-word', block.emphasis.some((r) => overlaps(r, at, to)) && 'em',
+    ].filter(Boolean).join(' ')
+    return { at, node: <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}>{block.text.slice(at, to)}</span> }
+  })
+  if (!block.cells) return <>{pieces.map((p) => p.node)}</>
+  // A table renders as rows of cells, with table roles for screen readers. Its | and line-break separators stay in
+  // the DOM, hidden, so offsets match the text.
+  const inSlice = pieces.filter((p) => p.at >= start && p.at < end)
+  const cells = block.cells.filter((c) => c.end >= start && c.start < end)
+  return <>{[...new Set(cells.map((c) => c.row))].map((row) => <span key={row} className="cell-row" role="row">
+    {cells.filter((c) => c.row === row).map((cell) => <Fragment key={cell.col}>
+      <span className={row === 0 ? 'cell cell-head' : 'cell'} role={row === 0 ? 'columnheader' : 'cell'}>
+        {inSlice.filter((p) => p.at >= cell.start && p.at < cell.end).map((p) => p.node)}
+      </span>
+      {cell.end < end && <span className="cell-sep">{inSlice.find((p) => p.at === cell.end)?.node}</span>}
+    </Fragment>)}
+  </span>)}</>
+}
+
+export function CheckCard({ question, label, done, view, choice, quoteHint, quoteText, band = false, onAnswer, onContinue, onSkip, onShow, onHide }: {
+  question: Question; label: string; done: boolean; view?: CheckView; choice: number; quoteHint: string; quoteText: string; band?: boolean
+  onAnswer: (question: Question, choice: number) => void; onContinue: (question: Question) => void
+  onSkip: (question: Question) => void; onShow: (question: Question) => void; onHide: (question: Question) => void
+}) {
+  const id = checkDomId(question.id)
+  const answered = choice >= 0
+  if (done && !view) {
+    return <div className="check-line" id={id} data-check={question.id} data-state="collapsed">
+      <span>{band ? `${label}: ` : ''}{answered ? 'Answered' : 'Skipped'}</span>
+      <button className="btn-text" id={`${id}-show`} onClick={() => onShow(question)}>Show</button>
+    </div>
+  }
+  const result = done && answered
+  const right = choice === question.answer
+  // Only the page check carries a label. A passage check opens with its question.
+  return <section className={band ? 'check band-ink' : 'check'} id={id} tabIndex={-1} data-check={question.id}
+    data-state={result ? view : 'open'} aria-labelledby={`${id}-prompt`}>
+    {band && <p className="label">{label}</p>}
+    <h2 className="check-prompt" id={`${id}-prompt`}>{question.prompt}</h2>
+    <div className="options" role="group" aria-labelledby={`${id}-prompt`}>
+      {question.options.map((option, i) => {
+        const correct = result && i === question.answer
+        const chosen = result && i === choice
+        return <button key={option} className={`option${correct ? ' is-correct' : ''}${chosen && !correct ? ' is-wrong' : ''}`}
+          aria-disabled={result || undefined} onClick={() => { if (!result) onAnswer(question, i) }}>
+          <span className="option-key" aria-hidden="true">{i + 1}</span>
+          <span className="option-text">{option}</span>
+          {(correct || chosen) && <span className="option-mark">
+            {correct ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
+            {chosen && correct ? 'Your answer, correct' : chosen ? 'Your answer' : 'Correct answer'}
+          </span>}
+        </button>
+      })}
+    </div>
+    <div className="check-feedback" aria-live="polite">
+      {result && <>
+        <p className="check-verdict">{right ? 'Right.' : question.quote
+          ? <>Not quite. Look at the underlined line{quoteHint}.<span className="sr-only"> It reads: “{quoteText}”</span></>
+          : 'Not quite.'}</p>
+        <p className="check-explanation">{question.explanation}</p>
+      </>}
+    </div>
+    <div className="check-actions">
+      {result && view === 'fresh' ? <button className="btn" id={`${id}-continue`} onClick={() => onContinue(question)}>Continue <ArrowRight size={16} aria-hidden="true" /></button>
+        : done ? <button className="btn-secondary" onClick={() => onHide(question)}>Hide</button>
+          : <button className="btn-text" onClick={() => onSkip(question)}>Skip</button>}
+    </div>
+  </section>
+}
+
+const STYLE_LABELS: Record<HighlightStyle, string> = { gold: 'Gold', ink: 'Ink', dotted: 'Dotted' }
+
+/**
+ * Adds or edits a note in its own dialog. With unsaved changes, a click outside does nothing, and Escape,
+ * Close, or Cancel ask before discarding them.
+ */
+export function NoteEditor({ annotation, onSave, onClose }: {
+  annotation: Annotation; onSave: (annotation: Annotation) => void; onClose: () => void
+}) {
+  const [note, setNote] = useState(annotation.note)
+  const [color, setColor] = useState(annotation.color)
+  const [confirming, setConfirming] = useState(false)
+  const changed = note.trim() !== annotation.note || color !== annotation.color
+  const field = useRef<HTMLTextAreaElement>(null)
+  const keepEditing = () => {
+    setConfirming(false)
+    requestAnimationFrame(() => field.current?.focus())
+  }
+  const dismiss = () => {
+    if (confirming) keepEditing()
+    else if (changed) {
+      setConfirming(true)
+      requestAnimationFrame(() => document.getElementById('keep-editing')?.focus())
+    } else onClose()
+  }
+  return <Modal title={annotation.note ? 'Edit note' : 'Add a note'} onClose={onClose} onDismiss={dismiss} dismissOnBackdrop={!changed}>
+    <form className="note-form" onSubmit={(event) => { event.preventDefault(); onSave({ ...annotation, note: note.trim(), color }) }}>
+      <blockquote className="quote">{readableQuote(annotation.quote)}</blockquote>
+      <label className="field-label" htmlFor="note-body">Note</label>
+      <textarea id="note-body" ref={field} data-autofocus rows={5} maxLength={10000} value={note} onChange={(event) => setNote(event.target.value)} />
+      <fieldset className="field">
+        <legend className="field-label">Highlight</legend>
+        <div className="style-options">
+          {HIGHLIGHT_STYLES.map((value) => <label key={value} className="style-option">
+            <input type="radio" name="highlight-style" value={value} checked={color === value} onChange={() => setColor(value)} />
+            <span className={`hl hl-${value}`}>{STYLE_LABELS[value]}</span>
+          </label>)}
+        </div>
+      </fieldset>
+      {confirming
+        ? <div className="discard" role="group" aria-labelledby="discard-prompt">
+          <p id="discard-prompt" className="discard-prompt">{!annotation.note && note.trim() ? 'Discard this note?' : 'Discard your changes?'}</p>
+          <div className="form-actions">
+            <button type="button" className="btn-secondary" onClick={onClose}>Discard</button>
+            <button type="button" className="btn" id="keep-editing" onClick={keepEditing}>Keep editing</button>
+          </div>
+        </div>
+        : <div className="form-actions">
+          <button type="button" className="btn-secondary" onClick={dismiss}>Cancel</button>
+          <button type="submit" className="btn">Save</button>
+        </div>}
+    </form>
+  </Modal>
+}

@@ -1,0 +1,163 @@
+import type { Page } from '@playwright/test'
+
+type Voice = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI' | 'localService' | 'default'>
+
+export type VoiceRecord = {
+  text: string
+  rate: number
+  voiceURI: string | null
+  started: boolean
+  ended: boolean
+  canceled: boolean
+}
+
+type VoiceHarness = {
+  history: () => VoiceRecord[]
+  start: (index?: number) => void
+  word: (start: number, length: number, index?: number) => void
+  end: (index?: number) => void
+  fail: (error: string, index?: number) => void
+  setVoices: (voices: Voice[]) => void
+  cancelCount: () => number
+}
+
+type TestWindow = Window & { __readerVoice: VoiceHarness }
+
+/** Controlled browser voice events for integration checks. Call before navigation. */
+export async function installVoiceHarness(page: Page, options: { autoStart?: boolean; voices?: Voice[] } = {}) {
+  await page.addInitScript(({ autoStart, initialVoices }) => {
+    type Record = { utterance: SpeechSynthesisUtterance; started: boolean; ended: boolean; canceled: boolean }
+    const records: Record[] = []
+    let voices = initialVoices
+    let current: number | null = null
+    let cancellations = 0
+    let paused = false
+
+    // A test utterance accepts fixture voice objects and exposes standard event hooks.
+    class TestUtterance extends EventTarget {
+      text: string
+      lang = ''
+      rate = 1
+      pitch = 1
+      volume = 1
+      voice: SpeechSynthesisVoice | null = null
+      onstart: SpeechSynthesisUtterance['onstart'] = null
+      onend: SpeechSynthesisUtterance['onend'] = null
+      onboundary: SpeechSynthesisUtterance['onboundary'] = null
+      onerror: SpeechSynthesisUtterance['onerror'] = null
+      onpause: SpeechSynthesisUtterance['onpause'] = null
+      onresume: SpeechSynthesisUtterance['onresume'] = null
+      onmark: SpeechSynthesisUtterance['onmark'] = null
+      constructor(text = '') { super(); this.text = text }
+    }
+
+    const recordAt = (index = records.length - 1) => {
+      const record = records[index]
+      if (!record) throw new Error(`No voice utterance at index ${index}`)
+      return record
+    }
+
+    const emit = (type: 'start' | 'end' | 'boundary', record: Record, values: Partial<SpeechSynthesisEvent> = {}) => {
+      const event = Object.assign(new Event(type), {
+        utterance: record.utterance, name: '', charIndex: 0, charLength: 0, elapsedTime: 0, ...values,
+      }) as SpeechSynthesisEvent
+      record.utterance[`on${type}`]?.call(record.utterance, event)
+      record.utterance.dispatchEvent(event)
+    }
+
+    const harness: VoiceHarness = {
+      history: () => records.map(({ utterance, ...status }) => ({
+        text: utterance.text, rate: utterance.rate, voiceURI: utterance.voice?.voiceURI ?? null, ...status,
+      })),
+      start: (index) => {
+        const record = recordAt(index)
+        record.started = true
+        emit('start', record)
+      },
+      word: (start, length, index) => emit('boundary', recordAt(index), { name: 'word', charIndex: start, charLength: length }),
+      end: (index) => {
+        const record = recordAt(index)
+        record.ended = true
+        if (records.indexOf(record) === current) current = null
+        emit('end', record)
+      },
+      fail: (error, index) => {
+        const record = recordAt(index)
+        const event = Object.assign(new Event('error'), { error, utterance: record.utterance }) as SpeechSynthesisErrorEvent
+        record.utterance.onerror?.call(record.utterance, event)
+        record.utterance.dispatchEvent(event)
+      },
+      setVoices: (next) => {
+        voices = next
+        const event = new Event('voiceschanged')
+        synth.onvoiceschanged?.call(synth as unknown as SpeechSynthesis, event)
+        synth.dispatchEvent(event)
+      },
+      cancelCount: () => cancellations,
+    }
+
+    class TestSynthesis extends EventTarget {
+      onvoiceschanged: SpeechSynthesis['onvoiceschanged'] = null
+      get pending() { return false }
+      get paused() { return paused }
+      get speaking() { return current !== null }
+      getVoices() { return voices }
+      speak(utterance: SpeechSynthesisUtterance) {
+        const index = records.length
+        records.push({ utterance, started: false, ended: false, canceled: false })
+        current = index
+        paused = false
+        if (autoStart) window.setTimeout(() => {
+          if (!records[index].canceled && !records[index].ended) harness.start(index)
+        }, 0)
+      }
+      cancel() {
+        cancellations++
+        for (const record of records) if (!record.ended) record.canceled = true
+        current = null
+        paused = false
+      }
+      pause() { paused = true }
+      resume() { paused = false }
+    }
+
+    const synth = new TestSynthesis()
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, writable: true, value: TestUtterance })
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth })
+    Object.defineProperty(window, '__readerVoice', { configurable: true, value: harness })
+  }, {
+    autoStart: options.autoStart ?? true,
+    initialVoices: options.voices ?? [
+      { name: 'Test US Local', lang: 'en-US', voiceURI: 'test-local-en-us', localService: true, default: true },
+      { name: 'Test US Network', lang: 'en-US', voiceURI: 'test-network-en-us', localService: false, default: false },
+      { name: 'Test UK Local', lang: 'en-GB', voiceURI: 'test-local-en-gb', localService: true, default: false },
+    ],
+  })
+}
+
+export const voiceHistory = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__readerVoice.history())
+
+export const startVoice = (page: Page, index?: number) => page.evaluate((at) => (window as unknown as TestWindow).__readerVoice.start(at), index)
+
+export const finishVoice = (page: Page, index?: number) => page.evaluate((at) => (window as unknown as TestWindow).__readerVoice.end(at), index)
+
+export const emitVoiceWord = (page: Page, start: number, length: number, index?: number) =>
+  page.evaluate(({ start, length, index }) => (window as unknown as TestWindow).__readerVoice.word(start, length, index), { start, length, index })
+
+export const failVoice = (page: Page, error = 'synthesis-failed', index?: number) =>
+  page.evaluate(({ error, index }) => (window as unknown as TestWindow).__readerVoice.fail(error, index), { error, index })
+
+/** Finish real queued utterances until the app stops or the bounded limit is reached. */
+export const drainVoice = (page: Page, limit = 100) => page.evaluate((max) => {
+  const voice = (window as unknown as TestWindow).__readerVoice
+  let count = 0
+  while (count < max) {
+    const history = voice.history()
+    const last = history.at(-1)
+    if (!last || last.ended || last.canceled) break
+    if (!last.started) voice.start(history.length - 1)
+    voice.end(history.length - 1)
+    count++
+  }
+  return count
+}, limit)
