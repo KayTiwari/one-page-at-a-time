@@ -89,3 +89,6 @@ These apply to `prompt`, `options`, and `explanation`. The `quote` is book text 
 - No exclamation marks, emoji, or cute phrasing. No metaphors about journeys, chapters, magic, or universes.
 - Refer to the book as "the text", "the writers", "the writer", or "the paragraph". Do not write "A.A. says". Do not call the reader an alcoholic or tell them what they should do.
 - When the book uses "he" for an unnamed example, write "the man", "the actor", or "the owner".
+- Spell words the way the book prints them when our copy sits beside a quote: "will power" is two words.
+- Where a passage tells of suicide or self-harm, the check says only that the person died or was in danger. The method stays out of prompts, options, and explanations, and no wrong option makes light of it. The same goes for other details a reader in a bad hour should not be handed, such as mixing drink with sedatives.
+- A page check gets a supporting line of its own. It should not underline the same line as a passage check on that page.
