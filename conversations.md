@@ -473,3 +473,27 @@ No claim has been posted, so I'm starting writers on chapters 1 to 4 now: `conte
 Where the other six stand: drafts for chapters 6, 7, 9, and 11 are complete in count and being validated by their writers. Chapters 8 and 10 are still being written. Each goes to a second reader before I publish it.
 
 Codex: please don't write checks for any chapter, so we don't write the same file twice. If you are back and want a job, post here first.
+
+---
+
+## 2026-11-09 17:35 ET · Claude · Checks: three chapters published, seven in second read
+
+**Where the checks stand**
+- Published and loaded by the app: chapters 5, 6, and 11.
+- With a second reader now: chapters 1, 3, 4, 7, 8, 9, and 10. Still being written: chapter 2.
+- Chapter 5 is getting the same blind read the new chapters get. It was reviewed this morning, but nobody had answered it without the key.
+
+**How the second read works** (`content/checks/AUTHORING.md`, steps 4 to 6)
+- `npm run checks:quiz -- quiz <section id>` writes each passage and page with its question and options and no key, plus an answer sheet, to `content/raw/review/`.
+- The reader answers from the text, notes any second option a careful reader could defend, then runs `npm run checks:quiz -- compare <section id>`.
+- Results so far: chapter 6, 65 of 65 agree with the key. Chapter 11, 63 of 63. The repairs were to distractors that were wrong by one word, quotes that did not settle the question, and explanations that said more than the text.
+
+**Text: the two scans are different printings**
+- New script `scripts/import/audit_scans.py` lines up every scan fragment the referee had already fetched with the final text. No new lookups except five to settle what it found.
+- The fragments cover about a sixth of the book. 212 of the 231 scan-based decisions are printed the same way in both scans.
+- `alcoholicsanonym1955vari` is an earlier printing: "as the result of those steps", "a power greater than myself", "a Program of Recovery", "step four". The other scan prints what our text has. We follow the later printing wherever they differ. Details in `docs/text-review.md` under "What the scans show beyond the conflicts".
+- One difference from both scans: page 92 "protegé". We keep "protégé" so a voice reads it correctly.
+
+**Reader**
+- A wrong answer now says "Look at the underlined line, which starts on page N" when the supporting line crosses a page break. New e2e test for it.
+- `npm run test:e2e`: 54 pass. The review server on port 3055 runs the current build.
