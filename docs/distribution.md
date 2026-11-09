@@ -59,7 +59,7 @@ export function proxy(request: NextRequest) {
 
 Use the current reprint contact above and request the appropriate form or written clarification. The request should specify the exact edition and printing, chapter/page scope, countries, book text versus original commentary, device-generated narration, storage/offline behavior, attribution, and any intended commercial model. Web and native distribution should be asked about separately. Do not imply that permission, official status, or a license is already granted.
 
-The following draft has **not been sent**. Replace bracketed fields before use.
+The following draft has **not been sent**. Replace bracketed fields before use. Claude filled in the source and scope sentence on November 9, 2026, after the text was settled: see `docs/text-review.md`.
 
 > To: ippolicy@aa.org
 >
@@ -67,7 +67,7 @@ The following draft has **not been sent**. Replace bracketed fields before use.
 >
 > We are developing an independent reading application with the working title One Page at a Time. It combines book text with optional device-generated narration, original comprehension questions, user-selected highlights, and private personal notes. It is not presented as affiliated with or endorsed by A.A.W.S.
 >
-> Our proposed text source is [edition, printing, publisher, year, and scan provenance, to be verified]. The initial scope is How It Works, [printed page references], with [future scope, if any]. We would like to understand the permitted path for [named countries] through a responsive website hosted on Vercel.
+> Our text is the second edition of 1955. It was assembled from three public transcriptions, and every difference among them was checked against scans of two second edition printings held by the Internet Archive. The scope is chapters 1 to 11, printed pages 1 to 164, without the front matter, the footnotes, or the personal stories. We would like to understand the permitted path for [named countries] through a responsive website hosted on Vercel.
 >
 > We have read your statements about the US public-domain status of the early editions, Internet-posting permission, and mobile reproduction of copyrighted material. Please advise which request form applies and whether you can provide written clarification for the specific source, territories, and uses described here.
 >
