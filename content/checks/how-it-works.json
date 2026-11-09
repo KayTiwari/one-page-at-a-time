@@ -649,14 +649,14 @@
     },
     {
       "page": 59,
-      "prompt": "What do the opening lines of this page share with the first two steps?",
+      "prompt": "What do the opening lines of this page share with the first three steps?",
       "options": [
         "An admission of powerlessness and a turn to a greater Power",
         "A belief that steady will power can bring alcohol under control",
         "A focus on making up for the harm done to other people"
       ],
       "answer": 0,
-      "explanation": "The page opens by saying alcohol is too much without help and that there is One who has all power; Steps One and Two admit powerlessness and look to a greater Power.",
+      "explanation": "The page opens by saying alcohol is too much without help and that there is One who has all power; the first three Steps admit powerlessness and turn to a greater Power.",
       "quote": "We admitted we were powerless over alcohol—that our lives had become unmanageable."
     },
     {
