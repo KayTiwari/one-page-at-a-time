@@ -64,7 +64,9 @@ for entry in report:
     stats = entry['stats']
     kept = [item for item in entry['conflicts'] if item['why']]
     by_scan = sum(1 for item in kept if '1955 scan' in item['why'])
-    lines.append(f"| {entry['chapter']}. {entry['title']} | {stats['pages']} | {stats['letters']:,} | {stats['blocks']} | {stats['italic_runs']} | "
+    built = json.loads(next((ROOT / 'src' / 'core' / 'content' / 'generated').glob(f"{entry['chapter']:02d}-*.json")).read_text(encoding='utf-8'))
+    italics = sum(len(block['emphasis']) for block in built['blocks'])
+    lines.append(f"| {entry['chapter']}. {entry['title']} | {stats['pages']} | {stats['letters']:,} | {len(built['blocks'])} | {italics} | "
                  f"{{patches_{entry['chapter']}}} | {by_scan} | {len(kept) - by_scan} |")
     chapter_of[entry['chapter']] = entry
 bounds = {1: (1, 16), 2: (17, 29), 3: (30, 43), 4: (44, 57), 5: (58, 71), 6: (72, 88), 7: (89, 103), 8: (104, 121), 9: (122, 135), 10: (136, 150), 11: (151, 164)}
@@ -94,12 +96,14 @@ for entry in report:
     lines.append('')
 
 if page_starts:
-    confirmed = sum(1 for item in page_starts.values() if item['outcome'] == 'confirmed')
+    confirmed = sum(1 for item in page_starts.values() if item['outcome'].startswith('confirmed'))
+    misread = sum(1 for item in page_starts.values() if item['outcome'] == 'confirmed, number misread')
     lines += ['## Page starts', '',
               f'{confirmed} of {len(page_starts)} page starts were confirmed against running heads in the scans. '
+              f'In {misread} of them the head is in the right place but character recognition misread its small page number. '
               'The first page of each chapter has no running head and is not counted. '
               'When the print splits a word across two pages, the whole word stays on the earlier page here.', '']
-    rest = {page: item for page, item in page_starts.items() if item['outcome'] != 'confirmed'}
+    rest = {page: item for page, item in page_starts.items() if not item['outcome'].startswith('confirmed')}
     if rest:
         lines += ['Not confirmed:', '']
         lines += [f"- p. {page}: {item['outcome']}. Searched for \"{item['phrase']}\". Scan: {item['scan'][:160] or 'nothing found'}" for page, item in rest.items()]

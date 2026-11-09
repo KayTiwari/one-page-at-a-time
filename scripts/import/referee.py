@@ -119,10 +119,10 @@ def page_starts():
         starts = [(int(m.group(1)), m.end()) for m in re.finditer(r'^@page (\d+)$', text, re.M)]
         for page, offset in starts[1:]:  # a chapter's first page has no running head
             body = re.sub(r'^@.*$', ' ', text[offset:offset + 900], flags=re.M).replace('_', '')
-            tokens = body.split()[:14]
+            tokens = body.split()[:26]
             bare = [re.sub(r'^[^A-Za-z]+|[^A-Za-z]+$', '', token) for token in tokens]
             phrase = None
-            for skip in range(6):
+            for skip in range(13):
                 run = []
                 for word in bare[skip:]:
                     if not word.isalpha():
@@ -132,20 +132,33 @@ def page_starts():
                     phrase = ' '.join(run[:6])
                     break
             ours = ''.join(ch for ch in ' '.join(tokens).lower() if ch.isalnum())
+            # The head as printed: the page number beside ALCOHOLICS ANONYMOUS or the chapter title. Character
+            # recognition often misreads the small number, so the head alone also counts, noted as such.
+            name = r'\W*'.join(re.findall(r'[A-Z]+', title.upper()))
+            last = re.findall(r'[A-Z]+', title.upper())[-1]  # a snippet can cut the title short
+            numbered = re.compile(rf'\b{page}\s+ALCOHOLICS\s+ANONYMOUS\b|(?:{name}|{last})\s+{page}\b')
+            unnumbered = re.compile(rf'ANONYMOUS|{name}')
             outcome, shown = 'no phrase', ''
             for scan in SCANS if phrase else []:
                 for fragment in fragments(scan, phrase):
                     before, _, rest = fragment.partition('{{{')
-                    head = re.search(rf'\b{page}\s+ALCOHOLICS\s+ANONYMOUS\b|[A-Z][A-Z\u2019\' ]{{5,}}\s+{page}\b', before)
                     shown = shown or tidy(fragment)
-                    if not head:
-                        outcome = outcome if outcome == 'confirmed' else 'head not seen'
-                        continue
-                    after = ''.join(ch for ch in tidy(before[head.end():] + rest).lower() if ch.isalnum())
-                    extra = after.find(ours[:24])
-                    outcome, shown = ('confirmed' if 0 <= extra <= 14 else 'words differ'), tidy(fragment)
-                    break
-                if outcome == 'confirmed':
+                    for pattern, verdict in ((numbered, 'confirmed'), (unnumbered, 'confirmed, number misread')):
+                        heads = list(pattern.finditer(before))
+                        if not heads:
+                            continue
+                        after = ''.join(ch for ch in tidy(before[heads[-1].end():] + rest).lower() if ch.isalnum())
+                        if 0 <= after.find(ours[:24]) <= 14:
+                            outcome, shown = verdict, tidy(fragment)
+                        elif not outcome.startswith('confirmed'):
+                            outcome = 'words differ'
+                        break
+                    else:
+                        if not outcome.startswith('confirmed'):
+                            outcome = 'head not seen'
+                    if outcome.startswith('confirmed'):
+                        break
+                if outcome.startswith('confirmed'):
                     break
             results[page] = dict(chapter=title, phrase=phrase, outcome=outcome, scan=shown)
     (RAW / 'page-starts.json').write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -154,7 +167,7 @@ def page_starts():
         counts[item['outcome']] = counts.get(item['outcome'], 0) + 1
     print(f'page starts checked: {len(results)}  ' + '  '.join(f'{k}: {v}' for k, v in sorted(counts.items())))
     for page, item in results.items():
-        if item['outcome'] != 'confirmed':
+        if not item['outcome'].startswith('confirmed'):
             print(f"  p{page} {item['outcome']}: {item['phrase']!r} -> {item['scan'][:150]}")
 
 

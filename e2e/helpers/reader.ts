@@ -13,10 +13,14 @@ export const seedState = (patch: Record<string, unknown> = {}, preferences: Part
 export const savedState = (page: Page): Promise<Saved> => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), KEY)
 
 export async function ready(page: Page) {
-  await expect(page.getByRole('heading', { name: 'How It Works', exact: true })).toBeVisible()
+  await expect(page.locator('article.page')).toBeVisible()
   await expect(page.locator('html')).not.toHaveAttribute('data-restoring')
 }
 
+/**
+ * Opens the reader. With no path and no seed it opens How It Works through a page link, where most flows are
+ * tested: a reader with nothing saved would otherwise start at page 1.
+ */
 export async function openReader(page: Page, options: { path?: string; seed?: unknown; speech?: boolean; autoStart?: boolean } = {}) {
   if (options.speech !== false) await installVoiceHarness(page, { autoStart: options.autoStart })
   else await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined }))
@@ -26,7 +30,7 @@ export async function openReader(page: Page, options: { path?: string; seed?: un
     localStorage.setItem(key, JSON.stringify(value))
     sessionStorage.setItem('reader-test-seeded', 'yes')
   }, { key: KEY, value: options.seed })
-  await page.goto(options.path ?? '/')
+  await page.goto(options.path ?? (options.seed === undefined ? '/?page=58' : '/'))
   await ready(page)
 }
 

@@ -29,7 +29,7 @@ Chapter 5 was transcribed by hand before this process existed. It was then compa
 | 2. There Is a Solution | 13 | 16,141 | 51 | 3 | 6 | 9 | 0 |
 | 3. More About Alcoholism | 14 | 17,822 | 41 | 6 | 2 | 24 | 0 |
 | 4. We Agnostics | 14 | 17,172 | 49 | 2 | 5 | 24 | 0 |
-| 5. How It Works | 14 | 15,998 | 63 | 7 | 7 | 25 | 12 |
+| 5. How It Works | 14 | 15,998 | 60 | 6 | 7 | 25 | 12 |
 | 6. Into Action | 17 | 21,050 | 52 | 12 | 2 | 11 | 0 |
 | 7. Working With Others | 15 | 18,823 | 48 | 6 | 6 | 19 | 0 |
 | 8. To Wives | 18 | 22,040 | 63 | 6 | 6 | 19 | 0 |
@@ -331,6 +331,10 @@ Places where B differs and A stands. Most are typing slips in B.
 - p. 162, wording: kept `traveling` over `travelling` (scan: avoiding certain alluring dis- tractions of the road, about which any traveling man can inform you." Thus)
 - p. 164, wording: kept `write` over `wrote` (scan: may say: "But I will not have the benefit of contact with you who write this book." We cannot be sure)
 - p. 158, punctuation: kept `,␣` over `,,␣` (scan: had found God—and in finding God had found himself. That was in June, 1935. He never drank again. He too)
+
+## Page starts
+
+153 of 153 page starts were confirmed against running heads in the scans. In 18 of them the head is in the right place but character recognition misread its small page number. The first page of each chapter has no running head and is not counted. When the print splits a word across two pages, the whole word stays on the earlier page here.
 
 ## Left out
 

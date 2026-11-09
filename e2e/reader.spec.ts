@@ -6,7 +6,7 @@ import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHis
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
 const checkSelector = (id: string) => `[data-check="${id}"]`
-const EDITION_ID = 'how-it-works-transcription-v1'
+const EDITION_ID = 'basic-text-v1'
 const paragraphQuestions = Object.fromEntries(checks.paragraphs.map((q) => [q.covers.at(-1)!, { ...q, id: `paragraph:${q.covers.at(-1)}` }]))
 const pageQuestion = (number: number) => checks.pages.find((q) => q.page === number)!
 
