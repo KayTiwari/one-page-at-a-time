@@ -7,8 +7,10 @@ Checks keep a reader engaged and confirm they followed the main idea of what the
 1. Run `npm run content:worksheets` and open `content/raw/worksheets/NN-slug.md`. It lists every passage with its `covers` list and text, then the text of each printed page.
 2. Write `content/checks/drafts/<section id>.json`. Passages are fixed: copy each `covers` list from the worksheet, in order.
 3. Run `npm run checks:drafts` until it passes. It checks ids, passage order, quotes, lengths, the copy rules, and how the right answers are spread. It cannot tell whether an answer is right.
-4. A second reader then goes through every check against the text: is the keyed answer the best one, and could a careful reader defend either of the others?
-5. When the draft passes both, move it to `content/checks/<section id>.json`, run `npm run content:build`, then `npm test`.
+4. A second reader, who has not seen the draft, takes the blind read. `npm run checks:quiz -- quiz <section id>` writes every passage and page with its question and options, and no answer key, to `content/raw/review/`, with an answer sheet beside it. The reader answers each question from the text and notes any second option a careful reader could defend. `npm run checks:quiz -- compare <section id>` then lists where the reader and the key differ. Each difference means the key is wrong or two options are too close, and the draft is fixed either way.
+5. The second reader also goes through every check for the rest: the explanation says only what the text says, the quote is the line that settles the question, and the wording follows the rules below.
+6. `npm run checks:quiz -- quiz <section id> 2` asks only the checks that changed in review. A fresh reader answers those, and `compare <section id> 2` should come back clean.
+7. When the draft passes, move it to `content/checks/<section id>.json`, run `npm run content:build`, then `npm test`.
 
 A draft is never loaded by the app. A file in `content/checks/` is, and one that breaks a rule stops the build.
 
