@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
-import { KEY, navigatePage, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode } from './helpers/reader'
+import { KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode } from './helpers/reader'
 import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
@@ -23,7 +23,7 @@ test('reader navigation fits desktop and phones and restores the chosen page', a
   if (await contents.isVisible()) await contents.click()
   await expect(page.getByRole('button', { name: 'Page 63', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Source and edition', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Source and edition', exact: true })).toContainText('exact printing is still being verified')
+  await expect(page.getByRole('dialog', { name: 'Source and edition', exact: true })).toContainText('pages 1 to 164')
 })
 
 test('page links apply once and offer the saved passage without overwriting it', async ({ page }) => {
@@ -288,17 +288,29 @@ test('page narration finishes a sentence across the folio before the question an
   await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible()
 })
 
-test('questions off reads through the excerpt without stopping and can be turned back on', async ({ page }) => {
-  await openReader(page)
-  await setMode(page, 'Off')
+test('questions off reads on into the next chapter without stopping, and can be turned back on', async ({ page }) => {
+  await openReader(page, { seed: seedState({ page: 71, blockId: '70.4', offset: 53 }, { mode: 'quiet' }) })
   await expect(page.locator('[data-check]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
-  expect(await drainVoice(page, 1000)).toBeLessThan(1000)
+  expect(await drainVoice(page, 12)).toBe(12)
+  await expect(page.getByRole('heading', { name: 'Into Action', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible()
+  expect((await voiceHistory(page)).some((voice) => voice.text.startsWith('Having made our personal inventory'))).toBe(true)
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
   await expect(page.getByRole('article', { name: 'Page 71', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Play narration', exact: true })).toBeVisible()
-  await expect(page.locator('.toast')).toHaveText('End of this preview.')
   await page.getByRole('button', { name: 'Turn questions on', exact: true }).click()
   await expect(page.locator(checkSelector('page:71'))).toBeVisible()
+})
+
+test('narration stops at the end of the book', async ({ page }) => {
+  await openReader(page, { seed: seedState({ page: 164, blockId: '164.1', offset: 0 }, { mode: 'quiet' }) })
+  await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect(await drainVoice(page, 200)).toBeLessThan(200)
+  await expect(page.locator('.toast')).toHaveText('End of the book.')
+  await expect(page.getByRole('button', { name: 'Play narration', exact: true })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Page 164', exact: true })).toBeVisible()
 })
 
 test('selection offers narration from its sentence using pointer and touch controls', async ({ page, isMobile }) => {
@@ -399,7 +411,7 @@ test('reading and notes work without the voice API', async ({ page }) => {
 test('corrupt saved data stays intact and edits remain in the current session', async ({ page }) => {
   await openReader(page)
   await page.evaluate((key) => localStorage.setItem(key, '{corrupt'), KEY)
-  await page.reload()
+  await page.goto('/?page=58')
   await ready(page)
   await expect(page.getByText('This browser is not saving.', { exact: false })).toBeVisible()
   await paragraphAction(page, 'Highlight paragraph 1')
@@ -416,4 +428,70 @@ test('the inventory remains usable on a narrow viewport with the largest text', 
   await expect(table.getByRole('cell').first()).toBeVisible()
   await paragraphAction(page, 'Highlight paragraph 4')
   await expect(table.locator('.hl-gold').first()).toHaveCount(1)
+})
+
+test('a new reader starts at page 1 and moves between chapters from Contents', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  await expect(page.getByRole('article', { name: 'Page 1', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bill’s Story', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous page', exact: true })).toBeDisabled()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await openChapter(page, 'How It Works')
+  await expect(page.getByRole('article', { name: 'Page 58', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'How It Works', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await openChapter(page, 'A Vision for You')
+  await expect(page.getByRole('article', { name: 'Page 151', exact: true })).toBeVisible()
+  const contents = page.getByRole('button', { name: 'Contents', exact: true })
+  if (await contents.isVisible()) await contents.click()
+  await expect(page.getByRole('navigation', { name: 'Contents' }).last().locator('.toc-row')).toHaveCount(11)
+  await expect(page.getByRole('group', { name: 'Pages 151 to 164', exact: true }).last()).toBeVisible()
+  await expect(page.getByText('Page 151 of 164', { exact: true }).last()).toBeVisible()
+  expect((await savedState(page)).page).toBe(151)
+})
+
+test('page keys and buttons cross from one chapter into the next', async ({ page }) => {
+  await openReader(page, { path: '/?page=71' })
+  await page.locator('#reader').focus()
+  await page.keyboard.press(']')
+  await expect(page.getByRole('article', { name: 'Page 72', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Into Action', exact: true })).toBeVisible()
+  await expect(page.locator('.passage-block').first().locator('.continuation')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'Page 71', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'How It Works', exact: true })).toBeVisible()
+})
+
+test('verse keeps its printed lines and is read one line at a time', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  const verse = page.locator('[data-passage="1.3"]')
+  await expect(verse).toHaveClass(/kind-verse/)
+  const lines = await verse.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+  })
+  expect(lines).toBe(6)
+  await paragraphAction(page, 'Read aloud from paragraph 3')
+  expect(await drainVoice(page, 6)).toBe(6)
+  const spoken = (await voiceHistory(page)).map((voice) => voice.text)
+  expect(spoken[0]).toBe('“Here lies a Hampshire Grenadier')
+  expect(spoken[5]).toBe('Or by pot.”')
+  expect(spoken.every((text) => !/[\n|_]/.test(text))).toBe(true)
+  await page.goto('/?page=135')
+  await ready(page)
+  await expect(page.locator('[data-passage="135.5"] .em').first()).toBeVisible()
+  await expect(page.locator('[data-passage="135.5"]')).toContainText('Easy Does It')
+})
+
+test('a highlight saved by the one-chapter build still shows', async ({ page }) => {
+  const quote = block('58.1').text.slice(0, 33)
+  const old = { id: 'old-1', editionId: 'how-it-works-transcription-v1', anchors: [{ blockId: '58.1', start: 0, end: 33, quote }], quote, note: 'kept', color: 'gold', createdAt: '2026-11-08T10:00:00Z' }
+  await openReader(page, { seed: seedState({ page: 58, blockId: '58.1', annotations: [old] }) })
+  await expect(page.locator('[data-passage="58.1"] .hl-gold').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Notes', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Notes', exact: true })).toContainText('kept')
+  await page.getByRole('dialog', { name: 'Notes', exact: true }).getByRole('button', { name: 'Close', exact: true }).click()
+  await paragraphAction(page, 'Highlight paragraph 2')
+  expect((await savedState(page)).annotations.map((annotation) => annotation.editionId)).toEqual([EDITION_ID, EDITION_ID])
 })

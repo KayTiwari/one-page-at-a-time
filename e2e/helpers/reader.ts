@@ -52,6 +52,14 @@ export async function navigatePage(page: Page, number: number) {
   await expect(page.getByRole('article', { name: `Page ${number}`, exact: true })).toBeVisible()
 }
 
+/** Opens a chapter at its first page from Contents: the rail on desktop, the sheet elsewhere. */
+export async function openChapter(page: Page, title: string) {
+  const contents = page.getByRole('button', { name: 'Contents', exact: true })
+  if (await contents.isVisible()) await contents.click()
+  await page.getByRole('navigation', { name: 'Contents' }).last().locator('.toc-row', { hasText: title }).click()
+  await ready(page)
+}
+
 /** Focus reveals paragraph tools for readers using a keyboard on touch devices. */
 export async function paragraphAction(page: Page, name: string) {
   const button = page.getByRole('button', { name, exact: true })
