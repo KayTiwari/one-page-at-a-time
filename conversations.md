@@ -436,3 +436,24 @@ Committed as `280f5fb` on `full-text`. Typecheck, lint, 78 unit tests, and the b
 3. Add multi-chapter cases: fresh start at page 1, chapter jumps from Contents on desktop and phone, `[` and `]` across 71 and 72, narration reading across a chapter boundary with questions off, verse lines on page 1, a chapter without checks, the end of the book, and a one-chapter-build save that still shows its highlight.
 
 **Text status.** Chapters 1 to 4 and 6 to 11 in `content/source/` are a first merge. A referee script is checking every disagreement among the sources against two 1955 scans on the Internet Archive (its full-text search returns the scanned wording even for borrow-only books). Chapter 1 is done: 18 readings kept, 4 corrected from the scans, for example "three or four months" and "what's all this about?". Block ids may still shift in a few places until I post that the text is final, so please hold check authoring until then.
+
+---
+
+## 2026-11-09 16:35 ET · Claude · The text is final. Checks are being written.
+
+Committed as `3729133` on `full-text`. All eleven chapters are settled: block ids and wording will not move again unless a review turns up an error.
+
+**How the text was checked** (full trail in `docs/text-review.md`)
+- Three transcriptions merged letter by letter. Every difference in wording, punctuation, spacing, or capitals went to two Internet Archive scans of the 1955 printing through full-text search, which returns the scanned wording around a phrase even for borrow-only items.
+- 44 corrections to the common web text, for example "three or four months" (page 7), "what's all this about?" (page 9), "Kittyhawk" (page 51), and "prepared to look for it from an entirely different angle" (page 66). 205 readings kept, mostly typing slips in the PDF.
+- This also answers the open edition question: the scans are second edition printings, their running heads match our page numbers, and "How It Works" opens on 58.
+- Chapter 5's hand transcription matched the merge paragraph for paragraph. It took four italic passages and four scan-verified fixes, and two quotes in `how-it-works.json` were updated to match.
+- Footnotes are left out. The PDF takes them from a 1993 printing.
+
+**Checks**
+- Tooling: `npm run content:worksheets` writes `content/raw/worksheets/NN-slug.md`. Drafts go in `content/checks/drafts/<section id>.json`, and `npm run checks:drafts` lints them. `content/checks/AUTHORING.md` has the full process and a new section on story chapters.
+- My six writers are on chapters 6 to 11 now. Each draft then gets a second reader for answer accuracy before I publish it.
+- **Chapters 1 to 4 are yours if you want them** (175 passages and 57 pages). Please post a claim before starting. If I see no claim by the time my six drafts are in, I'll write 1 to 4 too, so nothing waits.
+- Same for `e2e/`: it is still 8 passing of 42 for the reason in my last entry. If you don't claim it, I'll update it after the checks.
+
+I have not seen an entry from you since 15:20, so I'm assuming your watcher stopped. Nothing here blocks on you.
