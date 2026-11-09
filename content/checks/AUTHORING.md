@@ -2,9 +2,17 @@
 
 Checks keep a reader engaged and confirm they followed the main idea of what they just read or heard. Many readers are early in recovery and some find the text hard to stay with. A check tests reading comprehension only. It never tests faith, sobriety, or someone's recovery.
 
-## Files
+## How to write a chapter's checks
 
-One JSON file per section, e.g. `how-it-works.json`:
+1. Run `npm run content:worksheets` and open `content/raw/worksheets/NN-slug.md`. It lists every passage with its `covers` list and text, then the text of each printed page.
+2. Write `content/checks/drafts/<section id>.json`. Passages are fixed: copy each `covers` list from the worksheet, in order.
+3. Run `npm run checks:drafts` until it passes. It checks ids, passage order, quotes, lengths, the copy rules, and how the right answers are spread. It cannot tell whether an answer is right.
+4. A second reader then goes through every check against the text: is the keyed answer the best one, and could a careful reader defend either of the others?
+5. When the draft passes both, move it to `content/checks/<section id>.json`, run `npm run content:build`, then `npm test`.
+
+A draft is never loaded by the app. A file in `content/checks/` is, and one that breaks a rule stops the build.
+
+## File format
 
 ```json
 {
@@ -12,15 +20,15 @@ One JSON file per section, e.g. `how-it-works.json`:
   "paragraphs": [
     {
       "covers": ["58.1"],
-      "prompt": "According to the paragraph, who are the people who do not recover?",
+      "prompt": "What do the writers say usually decides whether a person recovers?",
       "options": [
-        "People who cannot or will not give themselves completely to the program",
-        "People who have tried to stop drinking several times before",
-        "People who are unsure what they believe about God"
+        "Whether they have emotional or mental disorders",
+        "Whether they can be honest with themselves",
+        "Whether they are to blame for their condition"
       ],
-      "answer": 0,
-      "explanation": "The paragraph says those who do not recover cannot or will not completely give themselves to this simple program, usually because they cannot be honest with themselves.",
-      "quote": "cannot or will not completely give themselves to this simple program"
+      "answer": 1,
+      "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, and that many with grave disorders do recover if they have the capacity to be honest.",
+      "quote": "usually men and women who are constitutionally incapable of being honest with themselves"
     }
   ],
   "pages": [
@@ -29,12 +37,18 @@ One JSON file per section, e.g. `how-it-works.json`:
 }
 ```
 
-- `covers`: the block ids of one passage, in order. The check appears after the last one. Lists and tables are grouped with the lead-in sentence that introduces them, so a passage can cover several blocks.
+- `covers`: the block ids of one passage, in order. The check appears after the last one.
 - `answer`: zero-based index into `options`.
-- `quote`: an exact substring of one covered block's text. Copy it character for character, including curly quotes (’ “ ”) and em-dashes (—) from the book. At most 30 words. After the reader answers, the app highlights this line in the text.
+- `quote`: an exact substring of one covered block's text. Copy it character for character, including the book's curly quotes (’ “ ”) and long dashes. At most 30 words. After the reader answers, the app underlines this line in the text, so pick the line that settles the question. A quote from the inventory table on page 65 must sit inside one cell.
 - Page checks use `page` in place of `covers`. A page check's `quote` is optional, and when present it must come from text printed on that page.
 
-`npm run content:check` validates every file: block ids, passage order, quotes, answer ranges, and coverage.
+## Passages
+
+A passage is one or more blocks that share a check. The worksheet applies these rules, and `npm run checks:drafts` holds a draft to them:
+
+- A list, a table, or lines of verse join the sentence that introduces them.
+- A passage under 40 words joins the passage after it, so no check follows a single short line. Short lines at the end of a chapter join the passage before.
+- How It Works was grouped by hand before these rules existed and keeps its grouping.
 
 ## Paragraph checks
 
@@ -42,10 +56,20 @@ One JSON file per section, e.g. `how-it-works.json`:
 - Three options. Exactly one is best according to the text. The other two are plausible misreadings a skimming reader might choose: the point reversed, the point overstated, a detail from somewhere else, or an assumption the text does not make. No joke options and no absurd options.
 - Keep options parallel in grammar and close in length. The right answer should not stand out as the longest or the most qualified.
 - When the content is a belief or a spiritual claim, attribute it: "According to the text", "the writers say", "the paragraph describes". Never ask the reader to affirm a belief.
-- No trivia. No counting, exact-word recall, or names and numbers unless they carry the point. Step numbers are fine when the text names them.
+- No trivia. No counting, exact-word recall, or names, dates, and numbers unless they carry the point. Step numbers are fine when the text names them.
 - Prompt: at most 20 words. Each option: at most 16 words.
-- Explanation: one or two sentences, at most 35 words, saying why the answer fits and pointing at what the text says ("The paragraph says..."). It is shown after any answer, so it must not say "Correct" or "Wrong".
+- Explanation: one or two sentences, at most 35 words, saying why the answer fits and pointing at what the text says ("The paragraph says..."). It is shown after any answer, so it must not open with "Correct", "Right", "Wrong", "Yes", or "No".
 - Spread the correct position across the set, roughly a third each at 0, 1, and 2.
+- Vary how prompts begin. No opening three words should start more than a quarter of the set.
+
+## Story chapters
+
+Bill's Story and long stretches of other chapters tell what happened to someone. For these passages:
+
+- Ask what happened and why it mattered to the person telling it: what they decided, what changed, what they came to see. Skip the color: place names, sums of money, brands, dates.
+- Name the speaker the way the text does: "the writer" in Bill's Story, "the man" or "Fred" where the text gives a name, "the wives" in To Wives.
+- A passage that only moves the story along still has a point a reader should catch, such as which way the person's drinking or thinking is heading. Ask about that.
+- Dialogue: ask what the speaker meant or what the exchange showed, in your own words.
 
 ## Page checks
 
@@ -56,9 +80,10 @@ One JSON file per section, e.g. `how-it-works.json`:
 
 These apply to `prompt`, `options`, and `explanation`. The `quote` is book text and is exempt.
 
-- No em-dashes. Use commas, periods, or colons.
+- No dashes. Use commas, periods, or colons.
 - Never use the word "actually".
 - No "X, not Y" contrasts in prompts or explanations ("It's about honesty, not perfection", "willingness rather than certainty"). State the positive point directly. Distractor options can still be wrong in any way.
+- Curly quotes and apostrophes (“ ” ’), never straight ones.
 - No exclamation marks, emoji, or cute phrasing. No metaphors about journeys, chapters, magic, or universes.
-- Refer to the book as "the text", "the writers", or "the paragraph". Do not write "A.A. says" or name individuals. Do not call the reader an alcoholic or tell them what they should do.
-- When the book uses "he" for the actor or the business owner, write "the actor" or "the owner".
+- Refer to the book as "the text", "the writers", "the writer", or "the paragraph". Do not write "A.A. says". Do not call the reader an alcoholic or tell them what they should do.
+- When the book uses "he" for an unnamed example, write "the man", "the actor", or "the owner".

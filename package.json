@@ -14,6 +14,8 @@
     "test": "vitest run",
     "content:build": "node --experimental-strip-types scripts/build-content.ts",
     "content:check": "vitest run src/core/content",
+    "content:worksheets": "node --experimental-strip-types scripts/worksheets.ts",
+    "checks:drafts": "vitest run src/core/content/drafts.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
