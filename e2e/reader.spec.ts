@@ -535,6 +535,8 @@ test('a new reader is read page 1 and stopped at each of its questions', async (
   expect(second.covers).toEqual(['1.2', '1.3'])
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
   expect((await voiceHistory(page))[0].text).toMatch(/^War fever ran high/)
+  await emitVoiceWord(page, 4, 5)
+  await expect(page.locator('.spoken-word')).toHaveText('fever')
   await drainVoice(page)
   const card = page.locator(checkSelector('paragraph:1.1'))
   await expect(card).toBeFocused()
