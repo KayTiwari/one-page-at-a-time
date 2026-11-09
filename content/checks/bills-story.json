@@ -1,0 +1,944 @@
+{
+  "section": "bills-story",
+  "paragraphs": [
+    {
+      "covers": [
+        "1.1"
+      ],
+      "prompt": "How does the writer say his drinking began?",
+      "options": [
+        "At home before the war, with his people’s approval",
+        "Amid wartime excitement, despite his people’s warnings",
+        "Overseas later on, when he was lonely and far from home"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says he discovered liquor in the midst of the wartime excitement, forgetting his people’s strong warnings. Overseas, he says he turned to alcohol again.",
+      "quote": "in the midst of the excitement I discovered liquor"
+    },
+    {
+      "covers": [
+        "1.2",
+        "1.3"
+      ],
+      "prompt": "What does the verse on the old tombstone say happened to the soldier?",
+      "options": [
+        "He caught his death through drinking",
+        "He was killed by a musket in battle",
+        "He was forgotten because of the way he died"
+      ],
+      "answer": 0,
+      "explanation": "The verse says the grenadier caught his death drinking cold small beer, and that a good soldier is never forgotten whether he dies by musket or by pot.",
+      "quote": "Drinking cold small beer."
+    },
+    {
+      "covers": [
+        "1.4",
+        "1.5"
+      ],
+      "prompt": "How did the writer see himself when he came home from the war?",
+      "options": [
+        "As a tired soldier with no clear plans ahead",
+        "As a man made wary of drink by what he had seen",
+        "As a leader who would one day head great enterprises"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says he fancied himself a leader and imagined his talent would place him at the head of vast enterprises. The tombstone’s warning went unheeded.",
+      "quote": "My talent for leadership, I imagined, would place me at the head of vast enterprises"
+    },
+    {
+      "covers": [
+        "2.1"
+      ],
+      "prompt": "How did the writer answer his wife’s worries about his drinking?",
+      "options": [
+        "He promised to stop once his law course was finished",
+        "He claimed men of genius did their best work when drunk",
+        "He agreed that drinking was getting in the way of his studies"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says he would calm her fears by telling her that men of genius conceived their best projects when drunk.",
+      "quote": "men of genius conceived their best projects when drunk"
+    },
+    {
+      "covers": [
+        "2.2"
+      ],
+      "prompt": "What does the writer say his mix of drink and speculation would one day do to him?",
+      "options": [
+        "Come back on him and very nearly destroy him",
+        "Make him one of the heroes of Wall Street",
+        "Win over the brokers who had doubted his plan"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that out of drink and speculation he began to forge a weapon that would one day turn like a boomerang and all but cut him to ribbons.",
+      "quote": "the weapon that one day would turn in its flight like a boomerang and all but cut me to ribbons"
+    },
+    {
+      "covers": [
+        "2.3"
+      ],
+      "prompt": "What came of the year the writer and his wife spent on the road?",
+      "options": [
+        "It used up their savings and sent them home defeated",
+        "It turned him from the market toward farm work",
+        "It brought him a Wall Street position and a profit"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that at the end of the year his reports to Wall Street procured him a position there, and the year closed with a profit.",
+      "quote": "my reports to Wall Street procured me a position there and the use of a large expense account"
+    },
+    {
+      "covers": [
+        "3.1"
+      ],
+      "prompt": "In the years of money and applause, what part did drink take in the writer’s life?",
+      "options": [
+        "An important and exciting part",
+        "A small part, kept away from business",
+        "A troubling part he was trying to end"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that while fortune threw money and applause his way, drink was taking an important and exhilarating part in his life.",
+      "quote": "Drink was taking an important and exhilarating part in my life."
+    },
+    {
+      "covers": [
+        "3.2"
+      ],
+      "prompt": "What happened when the writer’s friends objected to his drinking?",
+      "options": [
+        "He took their advice and cut back for a time",
+        "It ended in a quarrel, and he became a lone wolf",
+        "They stopped objecting and went on drinking with him"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says his friends’ objections ended in a row and he became a lone wolf, while his drinking went on all day and almost every night.",
+      "quote": "The remonstrances of my friends terminated in a row and I became a lone wolf."
+    },
+    {
+      "covers": [
+        "3.3"
+      ],
+      "prompt": "What effect did taking up golf have on the writer’s drinking?",
+      "options": [
+        "It kept him sober through the daylight hours",
+        "It took the place of liquor as his main thrill",
+        "It allowed him to drink every day and every night"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says liquor caught up with him much faster than he gained on the golfer he set out to overtake, and that golf permitted drinking every day and every night.",
+      "quote": "Golf permitted drinking every day and every night."
+    },
+    {
+      "covers": [
+        "4.1"
+      ],
+      "prompt": "How did the writer respond on the night the crash left him finished?",
+      "options": [
+        "He returned to the bar and resolved to win again",
+        "He swore off drinking so that he could start over",
+        "He gave way to despair and gave up on the market"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says news of other men’s despair disgusted him. He went back to the bar, and as he drank, the old fierce determination to win came back.",
+      "quote": "As I drank, the old fierce determination to win came back."
+    },
+    {
+      "covers": [
+        "4.2"
+      ],
+      "prompt": "What ended the comeback the writer made with a friend’s help?",
+      "options": [
+        "His friend’s money was lost when the market fell again",
+        "He chose to leave and try his luck on Wall Street again",
+        "Drinking caught up with him, and his friend let him go"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says drinking caught up with him again, his generous friend had to let him go, and this time he and his wife stayed broke.",
+      "quote": "But drinking caught up with me again and my generous friend had to let me go."
+    },
+    {
+      "covers": [
+        "4.3"
+      ],
+      "prompt": "What did life look like for the writer and his wife after they went broke?",
+      "options": [
+        "He held a steady job while she kept house for her parents",
+        "She worked in a store and came home to find him drunk",
+        "She left him and moved back in with her parents"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says they moved in with her parents, he lost the job he found, and his wife came home exhausted from work to find him drunk.",
+      "quote": "My wife began to work in a department store, coming home exhausted to find me drunk."
+    },
+    {
+      "covers": [
+        "5.1"
+      ],
+      "prompt": "With liquor now a necessity, how did the writer see his own situation?",
+      "options": [
+        "As something he could still control",
+        "As something beyond anyone’s help",
+        "As something only a hospital could treat"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph describes morning shakes and gin before breakfast, then says he still thought he could control the situation.",
+      "quote": "Nevertheless, I still thought I could control the situation"
+    },
+    {
+      "covers": [
+        "5.2",
+        "5.3"
+      ],
+      "prompt": "What became of the promising business opportunity the writer describes?",
+      "options": [
+        "It failed when stocks fell to a new low",
+        "It vanished when he went on a great bender",
+        "It paid off and saved the family’s house"
+      ],
+      "answer": 1,
+      "explanation": "The text says he had formed a group to buy stocks and was to share in the profits, then went on a prodigious bender and the chance vanished.",
+      "quote": "Then I went on a prodigious bender, and that chance vanished."
+    },
+    {
+      "covers": [
+        "5.4"
+      ],
+      "prompt": "What made this decision to stop different from the writer’s earlier promises?",
+      "options": [
+        "He put the promise in writing for his wife for the first time",
+        "He agreed to it only because his wife demanded it",
+        "He meant it, and saw he could not take even one drink"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says he saw he could not take so much as one drink. He had written sweet promises before, and his wife saw that this time he meant business.",
+      "quote": "Before then, I had written lots of sweet promises, but my wife happily observed that this time I meant business."
+    },
+    {
+      "covers": [
+        "5.5"
+      ],
+      "prompt": "Why did the writer begin to wonder whether he was crazy?",
+      "options": [
+        "He had fought the urge for hours and still lost",
+        "He took the drink without a thought of his resolve",
+        "He had decided ahead of time that one drink would be safe"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says there had been no fight. Someone pushed a drink his way and he took it, and his high resolve had not even come to mind.",
+      "quote": "It hadn’t even come to mind."
+    },
+    {
+      "covers": [
+        "5.6"
+      ],
+      "prompt": "What was the writer’s state of mind shortly before he drank again?",
+      "options": [
+        "He was cocksure, certain he now had what it takes",
+        "He was worn out from fighting a constant craving",
+        "He was planning to try a little controlled drinking"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says his confidence turned to cock-sureness and he could laugh at the gin mills. Then he walked into a cafe to telephone and was soon drinking at the bar.",
+      "quote": "confidence began to be replaced by cock-sureness"
+    },
+    {
+      "covers": [
+        "6.1"
+      ],
+      "prompt": "Reading that the market had fallen again, what did the writer conclude about himself?",
+      "options": [
+        "That he would come back, just as the market would",
+        "That the market’s fall was the cause of his drinking",
+        "That the market would recover, but he would not"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the market had fallen again and so had he: the market would recover, but he would not. He then drank himself into oblivion.",
+      "quote": "The market would recover, but I wouldn’t."
+    },
+    {
+      "covers": [
+        "6.2"
+      ],
+      "prompt": "What became of the writer during the two more years he describes?",
+      "options": [
+        "A doctor’s sedative finally brought his drinking to an end",
+        "Trips to the country gave him and his wife some relief",
+        "He sank so far that he and others feared for his sanity"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph describes two more years of agony: stealing from his wife’s purse, nights of terror, and a decline so steep that people feared for his sanity. So did he.",
+      "quote": "People feared for my sanity. So did I."
+    },
+    {
+      "covers": [
+        "7.1"
+      ],
+      "prompt": "What did the kind doctor at the hospital explain to the writer?",
+      "options": [
+        "That he had been seriously ill in body and mind",
+        "That his trouble was only selfishness and folly",
+        "That a firm enough will would keep him from drinking"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the doctor explained that, though certainly selfish and foolish, he had been seriously ill, bodily and mentally.",
+      "quote": "I had been seriously ill, bodily and mentally"
+    },
+    {
+      "covers": [
+        "7.2"
+      ],
+      "prompt": "On leaving the hospital, what did the writer believe would keep him from drinking?",
+      "options": [
+        "Staying out of town and away from business",
+        "Understanding himself and his condition",
+        "Trusting a Power greater than himself"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says that, understanding himself now, he went out in high hope, sure that self-knowledge was the answer.",
+      "quote": "Surely this was the answer—self-knowledge."
+    },
+    {
+      "covers": [
+        "7.3"
+      ],
+      "prompt": "What was the writer’s wife told when he returned to the hospital?",
+      "options": [
+        "That a longer stay would bring a full recovery",
+        "That self-knowledge would keep him sober this time",
+        "That he would soon die or be given over to an asylum"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says his wife was informed it would end with heart failure or a wet brain, so she would soon give him over to the undertaker or the asylum.",
+      "quote": "She would soon have to give me over to the undertaker or the asylum."
+    },
+    {
+      "covers": [
+        "7.4"
+      ],
+      "prompt": "Why does the writer call his situation a devastating blow to his pride?",
+      "options": [
+        "He had thought he could overcome any obstacle",
+        "He had trusted the doctors to cure him in time",
+        "He had never believed his drinking was serious"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he had thought so well of himself and his capacity to surmount obstacles, and now he was cornered at last.",
+      "quote": "I, who had thought so well of myself and my abilities, of my capacity to surmount obstacles, was cornered at last."
+    },
+    {
+      "covers": [
+        "8.1",
+        "8.2"
+      ],
+      "prompt": "Looking back, how does the writer describe the drinking that began after he left the hospital?",
+      "options": [
+        "As a bout that his fear soon brought to an end",
+        "As the start of his last spree, with a new life near",
+        "As the point when his family had him shut away"
+      ],
+      "answer": 1,
+      "explanation": "The text says fear sobered him only for a bit and he was off again. Looking back, he calls this the beginning of his last debauch, with happiness and peace soon to come.",
+      "quote": "In reality that was the beginning of my last debauch."
+    },
+    {
+      "covers": [
+        "8.3"
+      ],
+      "prompt": "What was on the writer’s mind as he sat drinking in his kitchen?",
+      "options": [
+        "The gin he had hidden to last him the night",
+        "A plan to stop before his wife came home from work",
+        "A wish to telephone an old friend for help"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he reflected with satisfaction that enough gin was hidden about the house, and wondered about keeping a bottle near the bed because he would need it before daylight.",
+      "quote": "there was enough gin concealed about the house to carry me through that night and the next day"
+    },
+    {
+      "covers": [
+        "8.4"
+      ],
+      "prompt": "Why did the writer welcome the visit from his old school friend?",
+      "options": [
+        "He hoped to keep his friend sober through the evening",
+        "He wanted his friend to show him how to get sober",
+        "He hoped to drink openly with him as in earlier days"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that although his friend was sober, he thought only of drinking openly with him and recapturing the spirit of other days, unmindful of his friend’s welfare.",
+      "quote": "Unmindful of his welfare, I thought only of recapturing the spirit of other days."
+    },
+    {
+      "covers": [
+        "9.1",
+        "9.2"
+      ],
+      "prompt": "How did the writer react when his friend refused the drink?",
+      "options": [
+        "He was relieved, having hoped his friend would stay sober",
+        "He was disappointed, but curious about the change",
+        "He was angry, and pressed him to take it"
+      ],
+      "answer": 1,
+      "explanation": "The text says his friend looked inexplicably different and refused the drink, leaving the writer disappointed but curious about what had got into him.",
+      "quote": "Disappointed but curious, I wondered what had got into the fellow."
+    },
+    {
+      "covers": [
+        "9.3",
+        "9.4",
+        "9.5"
+      ],
+      "prompt": "How did the writer take his friend’s words, “I’ve got religion”?",
+      "options": [
+        "He was aghast and thought his friend a little cracked",
+        "He was pleased and asked at once to hear the whole story",
+        "He was offended and refused to hear any more"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he was aghast and suspected his friend was a little cracked about religion, but decided to let him talk, since his gin would outlast the preaching.",
+      "quote": "now, I suspected, a little cracked about religion"
+    },
+    {
+      "covers": [
+        "9.6"
+      ],
+      "prompt": "The writer expected his friend to rant. What did the friend do?",
+      "options": [
+        "He urged the writer to come along to his church",
+        "He scolded the writer for the gin on the table",
+        "He told plainly what had happened and that it worked"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says he did no ranting. In a matter of fact way he told how two men had helped him, and the result was self-evident.",
+      "quote": "In a matter of fact way he told how two men had appeared in court"
+    },
+    {
+      "covers": [
+        "9.7",
+        "10.1"
+      ],
+      "prompt": "Why does the writer say he was interested in what his friend had come to pass along?",
+      "options": [
+        "Because his own case had become hopeless",
+        "Because he had always been a churchgoing man",
+        "Because he wanted to be polite to an old friend"
+      ],
+      "answer": 0,
+      "explanation": "The text says his friend had come to pass his experience along if he cared to have it, and that he had to be interested, for he was hopeless.",
+      "quote": "I had to be, for I was hopeless."
+    },
+    {
+      "covers": [
+        "10.2",
+        "10.3"
+      ],
+      "prompt": "What does the writer say he had always believed?",
+      "options": [
+        "That the universe came from nothing and goes nowhere",
+        "That there was a Power greater than himself",
+        "That a personal God was directing his daily life"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says he had always believed in a Power greater than himself and did not count himself an atheist, but that was as far as he had gone.",
+      "quote": "I had always believed in a Power greater than myself."
+    },
+    {
+      "covers": [
+        "10.4",
+        "11.1"
+      ],
+      "prompt": "At what point did the writer part ways with ministers and the world’s religions?",
+      "options": [
+        "When they praised the moral teaching of Christ",
+        "When they spoke of laws and forces behind the universe",
+        "When they talked of a God who was personal to him"
+      ],
+      "answer": 2,
+      "explanation": "The text says that when ministers talked of a God personal to him, he became irritated and his mind snapped shut. He found the moral teaching most excellent.",
+      "quote": "When they talked of a God personal to me"
+    },
+    {
+      "covers": [
+        "11.2"
+      ],
+      "prompt": "What did the writer conclude from the wars and cruelty tied to religious dispute?",
+      "options": [
+        "That there could be no Power greater than himself",
+        "That religions may have done no good on balance",
+        "That such troubles came from people leaving religion"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the wars and burnings tied to religious dispute made him sick, and he honestly doubted whether, on balance, the religions of mankind had done any good.",
+      "quote": "I honestly doubted whether, on balance, the religions of mankind had done any good."
+    },
+    {
+      "covers": [
+        "11.3"
+      ],
+      "prompt": "What did the writer’s friend declare had happened to him?",
+      "options": [
+        "God had done for him what he could not do for himself",
+        "His own will had at last proved strong enough",
+        "His doctors had at last found a treatment that cured him"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says his friend’s human will had failed and doctors had pronounced him incurable. His friend declared that God had done for him what he could not do for himself.",
+      "quote": "God had done for him what he could not do for himself"
+    },
+    {
+      "covers": [
+        "11.4",
+        "11.5"
+      ],
+      "prompt": "What made the writer revise his ideas about miracles?",
+      "options": [
+        "Reading again about the miracles of long ago",
+        "Hearing his friend’s careful arguments for religion",
+        "Seeing the change in the friend sitting before him"
+      ],
+      "answer": 2,
+      "explanation": "The writer reasons that the power had not originated in his friend. With what he calls a miracle sitting across the kitchen table, his ideas about miracles were drastically revised.",
+      "quote": "here sat a miracle directly across the kitchen table"
+    },
+    {
+      "covers": [
+        "11.6",
+        "12.1"
+      ],
+      "prompt": "Even with his friend’s example before him, what still held the writer back?",
+      "options": [
+        "His doubt that his friend was really sober",
+        "His old prejudice against the word God",
+        "His belief in nothing beyond the human mind"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says traces of his old prejudice remained: the word God still put him off, and the thought of a God personal to him made the feeling stronger.",
+      "quote": "Despite the living example of my friend there remained in me the vestiges of my old prejudice."
+    },
+    {
+      "covers": [
+        "12.2",
+        "12.3"
+      ],
+      "prompt": "What suggestion from his friend broke through the writer’s long resistance?",
+      "options": [
+        "To return to the faith of his childhood",
+        "To choose his own conception of God",
+        "To leave the question of God for later"
+      ],
+      "answer": 1,
+      "explanation": "The text says his friend asked why he did not choose his own conception of God, and that this melted the intellectual mountain he had lived under for years.",
+      "quote": "Why don’t you choose your own conception of God?"
+    },
+    {
+      "covers": [
+        "12.4"
+      ],
+      "prompt": "According to the writer, what was required of him to make his beginning?",
+      "options": [
+        "Only a willingness to believe in a Power greater than himself",
+        "A firm and settled faith in the God his friend described",
+        "A clear grasp of every idea his friend had explained"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says it was only a matter of being willing to believe in a Power greater than himself, and that nothing more was required to make his beginning.",
+      "quote": "It was only a matter of being willing to believe in a Power greater than myself."
+    },
+    {
+      "covers": [
+        "12.5"
+      ],
+      "prompt": "What does the writer say he became convinced of at this point?",
+      "options": [
+        "That God cares for all people, whether they seek Him or not",
+        "That God has very little part in human affairs",
+        "That God is concerned with people when they want Him enough"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says he was convinced that God is concerned with humans when they want Him enough, and that scales of pride and prejudice fell from his eyes.",
+      "quote": "Thus was I convinced that God is concerned with us humans when we want Him enough."
+    },
+    {
+      "covers": [
+        "12.6"
+      ],
+      "prompt": "According to the writer, what had blotted out the sense of presence he felt at the Cathedral?",
+      "options": [
+        "Worldly clamors, mostly those within himself",
+        "The horrors he went on to see in the war",
+        "The preaching of ministers he could not accept"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he had briefly needed and wanted God at the Cathedral, but the sense of presence was soon blotted out by worldly clamors, mostly those within himself.",
+      "quote": "But soon the sense of His presence had been blotted out by worldly clamors, mostly those within myself."
+    },
+    {
+      "covers": [
+        "13.1",
+        "13.2"
+      ],
+      "prompt": "At the hospital, how did the writer offer himself to God as he then understood Him?",
+      "options": [
+        "Cautiously, keeping some parts of his life to himself",
+        "Unreservedly, placing himself under His care and direction",
+        "Reluctantly, and only because his friend insisted"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says he humbly offered himself to God as he then understood Him, placed himself unreservedly under His care, and has not had a drink since.",
+      "quote": "I placed myself unreservedly under His care and direction."
+    },
+    {
+      "covers": [
+        "13.3"
+      ],
+      "prompt": "What was the writer willing to do about the people on the list he and his friend made?",
+      "options": [
+        "Tell each of them how they had wronged him",
+        "Stay away from them so that he could do no further harm",
+        "Go to them, admit his wrong, and set things right"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says he expressed his entire willingness to approach these individuals, admitting his wrong, and was never to be critical of them.",
+      "quote": "I expressed my entire willingness to approach these individuals, admitting my wrong."
+    },
+    {
+      "covers": [
+        "13.4"
+      ],
+      "prompt": "According to the paragraph, when could the writer pray for himself?",
+      "options": [
+        "When his requests bore on his usefulness to others",
+        "When his own comfort and success were at stake",
+        "When he had first set right every wrong on his list"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he was never to pray for himself, except as his requests bore on his usefulness to others.",
+      "quote": "Never was I to pray for myself, except as my requests bore on my usefulness to others."
+    },
+    {
+      "covers": [
+        "13.5"
+      ],
+      "prompt": "What does the paragraph name as the essential requirements for the new way of living?",
+      "options": [
+        "Strength of will, plus a firm promise never to drink",
+        "Knowledge of oneself, plus regular care from a doctor",
+        "Belief in God’s power, plus willingness, honesty and humility"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph gives his friend’s promise and names the essential requirements: belief in the power of God, plus enough willingness, honesty and humility to establish and maintain the new order.",
+      "quote": "Belief in the power of God, plus enough willingness, honesty and humility to establish and maintain the new order of things, were the essential requirements."
+    },
+    {
+      "covers": [
+        "14.1",
+        "14.2"
+      ],
+      "prompt": "What does the writer say happened the moment he fully accepted these proposals?",
+      "options": [
+        "Nothing at first, and the change came over many months",
+        "A sense of victory, then a peace he had never known",
+        "A wave of doubt, and a wish for more time to decide"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the effect was electric: a sense of victory, then peace and serenity. The writer adds that for most people this comes gradually, while for him it was sudden.",
+      "quote": "There was a sense of victory, followed by such a peace and serenity as I had never known."
+    },
+    {
+      "covers": [
+        "14.3",
+        "14.4"
+      ],
+      "prompt": "What was the doctor’s response when the writer described what had happened to him?",
+      "options": [
+        "He called it a symptom that would pass with more rest",
+        "He said he had seen it many times before",
+        "He did not understand it but said to hang on to it"
+      ],
+      "answer": 2,
+      "explanation": "The text says the doctor listened in wonder, said something had happened that he did not understand, and told the writer he had better hang on to it.",
+      "quote": "But you had better hang on to it."
+    },
+    {
+      "covers": [
+        "14.5"
+      ],
+      "prompt": "What thought came to the writer as he lay in the hospital?",
+      "options": [
+        "He might help some of the many hopeless alcoholics",
+        "He should keep his experience to himself for a while",
+        "He could now go back and rebuild his fortune"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says he thought of thousands of hopeless alcoholics who might be glad to have what he had been given, and that those he helped might work with others.",
+      "quote": "Perhaps I could help some of them."
+    },
+    {
+      "covers": [
+        "14.6"
+      ],
+      "prompt": "According to the paragraph, what lies ahead for an alcoholic who does not work for others?",
+      "options": [
+        "A sober life, though with less joy in it",
+        "A return to drinking when hard times come",
+        "A life carried by faith alone, with no works needed"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says an alcoholic who did not perfect and enlarge the spiritual life through work and self-sacrifice for others could not survive the low spots ahead and would surely drink again.",
+      "quote": "If he did not work, he would surely drink again, and if he drank, he would surely die."
+    },
+    {
+      "covers": [
+        "15.1"
+      ],
+      "prompt": "When self-pity and resentment nearly drove the writer back to drink, what did he find would help?",
+      "options": [
+        "Calling on his old business associates",
+        "Resting alone until the mood had passed",
+        "Turning to work with another alcoholic"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that when all other measures failed, work with another alcoholic would save the day, and that talking to a man at his old hospital lifted him up.",
+      "quote": "when all other measures failed, work with another alcoholic would save the day"
+    },
+    {
+      "covers": [
+        "15.2"
+      ],
+      "prompt": "What does the writer say he has seen happen among the people in this fellowship?",
+      "options": [
+        "Families and lives restored, even in the hardest cases",
+        "A few successes, with most people drifting away",
+        "Steady sobriety, though with little joy under pressure"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says a fellowship has grown up, and the writer has seen families set right, men leave asylums, and scarcely any form of trouble not overcome among them.",
+      "quote": "There is scarcely any form of trouble and misery which has not been overcome among us."
+    },
+    {
+      "covers": [
+        "16.1",
+        "16.2"
+      ],
+      "prompt": "How does the writer describe the mood among those doing this work?",
+      "options": [
+        "Grim and joyless, because so much is at stake",
+        "Full of fun, with deadly earnestness just underneath",
+        "Lighthearted, since the serious part is now behind them"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says there is a vast amount of fun about it all, but just underneath there is deadly earnestness, since faith has to work all day or they perish.",
+      "quote": "But just underneath there is deadly earnestness."
+    },
+    {
+      "covers": [
+        "16.3"
+      ],
+      "prompt": "Where does the writer say most of them have found their Utopia?",
+      "options": [
+        "In the life they have right here and now",
+        "In a future they are still working toward",
+        "In the comfort and standing they once had"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says most of them feel they need look no further for Utopia, because they have it with them right here and now.",
+      "quote": "We have it with us right here and now."
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "prompt": "What do the warnings of the writer’s people and the tombstone verse have in common on this page?",
+      "options": [
+        "Both taught him a caution that he carried home",
+        "Both made him doubt that he was fit to lead",
+        "Both warned about drink, and he heeded neither"
+      ],
+      "answer": 2,
+      "explanation": "The page says he forgot the strong warnings of his people concerning drink, and calls the tombstone verse an ominous warning which he failed to heed.",
+      "quote": "Ominous warning—which I failed to heed."
+    },
+    {
+      "page": 2,
+      "prompt": "Where does the writer’s drive for success lead him on this page?",
+      "options": [
+        "Into a settled career practicing law",
+        "Away from the law and into the stock market",
+        "Into hard study that left no room for drinking"
+      ],
+      "answer": 1,
+      "explanation": "The page says he knew the law was not for him and that Wall Street had him in its grip, even as drinking nearly cost him his law course.",
+      "quote": "The inviting maelstrom of Wall Street had me in its grip."
+    },
+    {
+      "page": 3,
+      "prompt": "How does the writer’s drinking change over this page, as his success grows?",
+      "options": [
+        "It grows from a thrill into all-day drinking",
+        "It fades as work takes more of his time",
+        "It stays an occasional pleasure with friends"
+      ],
+      "answer": 0,
+      "explanation": "The page moves from drink as an important and exhilarating part of his life to drinking that continued all day and almost every night, with morning jitters.",
+      "quote": "My drinking assumed more serious proportions, continuing all day and almost every night."
+    },
+    {
+      "page": 4,
+      "prompt": "The writer came back from the crash. What was different about his next fall on this page?",
+      "options": [
+        "It came from another crash, and he soon recovered",
+        "It came from bad advice, and his friend covered the loss",
+        "It came from his drinking, and they stayed broke"
+      ],
+      "answer": 2,
+      "explanation": "The page says he came back from the crash with a friend’s help, then drinking caught up with him again, his friend let him go, and this time they stayed broke.",
+      "quote": "This time we stayed broke."
+    },
+    {
+      "page": 5,
+      "prompt": "The writer says he still thought he could control the situation. What does the rest of the page show?",
+      "options": [
+        "He lost a chance to a bender and soon broke his resolve",
+        "He proved it by staying sober once his mind was made up",
+        "He kept his drinking small enough to hold on to steady work"
+      ],
+      "answer": 0,
+      "explanation": "The page says a prodigious bender cost him a promising opportunity, and that shortly after he swore off for good, he came home drunk.",
+      "quote": "Shortly afterward I came home drunk."
+    },
+    {
+      "page": 6,
+      "prompt": "How does the writer’s outlook change across this page?",
+      "options": [
+        "From hopelessness to a calm trust that he would recover",
+        "From cocksure confidence to hopelessness and fear",
+        "From fear of liquor to an easy control over it"
+      ],
+      "answer": 1,
+      "explanation": "The page opens with him sure he had what it takes, then describes the relapse, the hopelessness of the next morning, and two more years in which he and others feared for his sanity.",
+      "quote": "The remorse, horror and hopelessness of the next morning are unforgettable."
+    },
+    {
+      "page": 7,
+      "prompt": "On this page, what became of the writer’s hope that self-knowledge was the answer?",
+      "options": [
+        "It held, and he stayed sober from then on",
+        "It failed when he drank again and sank fast",
+        "It was never tested, since he stayed in the hospital"
+      ],
+      "answer": 1,
+      "explanation": "The page says he left the hospital understanding himself and sure self-knowledge was the answer. Then the frightful day came when he drank once more, and his health fell away.",
+      "quote": "But it was not, for the frightful day came when I drank once more."
+    },
+    {
+      "page": 8,
+      "prompt": "What does this page show about where the writer stood with alcohol?",
+      "options": [
+        "He had it under control for the first time",
+        "He could beat it whenever fear was strong enough",
+        "He was beaten, and alcohol had become his master"
+      ],
+      "answer": 2,
+      "explanation": "The page says he was cornered at last and had met his match. Fear sobered him only for a bit, and he was soon drinking in his kitchen again.",
+      "quote": "Alcohol was my master."
+    },
+    {
+      "page": 9,
+      "prompt": "How did the friend’s visit differ from what the writer expected?",
+      "options": [
+        "He expected to drink with him, and his friend refused",
+        "He expected a sober guest, and his friend arrived drunk",
+        "He expected a quiet dinner, and his friend lectured him"
+      ],
+      "answer": 0,
+      "explanation": "The page says he looked forward to drinking with his friend. His friend arrived sober and glowing, refused a drink, and told plainly what had worked for him.",
+      "quote": "I pushed a drink across the table. He refused it."
+    },
+    {
+      "page": 10,
+      "prompt": "What does this page show happening in the writer as his friend talks?",
+      "options": [
+        "He grows irritated with his friend and stops listening",
+        "He turns over old memories and his own beliefs",
+        "He decides on the spot to take up his friend’s religion"
+      ],
+      "answer": 1,
+      "explanation": "The page says childhood memories rose before him as his friend talked, and he went over what he had long believed and where he had parted with ministers.",
+      "quote": "Childhood memories rose before me."
+    },
+    {
+      "page": 11,
+      "prompt": "On this page, what challenges the writer’s old doubts about religion?",
+      "options": [
+        "New arguments from books he had been reading",
+        "A sudden memory of sermons from his childhood",
+        "The changed friend sitting at his kitchen table"
+      ],
+      "answer": 2,
+      "explanation": "The page first gives his doubts about what religion had done in the world. Then it turns to his friend, whose change he could see across the kitchen table.",
+      "quote": "But my friend sat before me"
+    },
+    {
+      "page": 12,
+      "prompt": "What carries the writer from his old prejudice to belief on this page?",
+      "options": [
+        "His own conception of God, plus willingness to believe",
+        "His friend’s religion, accepted whole and all at once",
+        "His own reasoning, which proved to him that God exists"
+      ],
+      "answer": 0,
+      "explanation": "The page says his old prejudice remained until his friend suggested he choose his own conception of God. He then saw that willingness to believe was all he needed to begin.",
+      "quote": "Upon a foundation of complete willingness I might build what I saw in my friend."
+    },
+    {
+      "page": 13,
+      "prompt": "What does this page show the writer doing with his new belief at the hospital?",
+      "options": [
+        "Keeping it to himself until he felt stronger",
+        "Putting it into action and facing his own wrongs",
+        "Arguing it over with his friend and the doctors"
+      ],
+      "answer": 1,
+      "explanation": "The page says he offered himself to God as he understood Him, went over his deficiencies with his friend, listed people he had hurt, and was to ask quietly for direction.",
+      "quote": "We made a list of people I had hurt or toward whom I felt resentment."
+    },
+    {
+      "page": 14,
+      "prompt": "This page says a price had to be paid. How does the end of the page fit that price?",
+      "options": [
+        "His thoughts turn to helping other alcoholics",
+        "His thoughts turn to regaining his place in business",
+        "His thoughts turn to guarding his own peace of mind"
+      ],
+      "answer": 0,
+      "explanation": "The page says the price meant destruction of self-centeredness. It ends with his thought that he might help other alcoholics, and his friend’s stress on working with others.",
+      "quote": "Particularly was it imperative to work with others as he had worked with me."
+    },
+    {
+      "page": 15,
+      "prompt": "The page says what an alcoholic must do to survive hard times. How does the writer’s own experience show this?",
+      "options": [
+        "Work in business kept his mind off drinking",
+        "Work with another alcoholic lifted him out of despair",
+        "Time spent alone restored him whenever resentment came"
+      ],
+      "answer": 1,
+      "explanation": "The page says an alcoholic who does not work for others will drink again, then tells how talking with a man at the hospital lifted the writer up when he was in despair.",
+      "quote": "On talking to a man there, I would be amazingly lifted up and set on my feet."
+    },
+    {
+      "page": 16,
+      "prompt": "On this final page, what does the writer trace the growing fellowship back to?",
+      "options": [
+        "The treatment he received at the hospital",
+        "His own strength of will after he took his last drink",
+        "His friend’s simple talk with him in the kitchen"
+      ],
+      "answer": 2,
+      "explanation": "The page says they are growing in numbers and power, and that each day his friend’s simple talk in the kitchen multiplies itself in a widening circle.",
+      "quote": "my friend’s simple talk in our kitchen multiplies itself in a widening circle"
+    }
+  ]
+}

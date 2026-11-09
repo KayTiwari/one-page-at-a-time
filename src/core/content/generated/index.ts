@@ -1,5 +1,6 @@
 // Written by scripts/build-content.ts. Do not edit.
 import section0 from './01-bills-story.json'
+import checks0 from '../../../../content/checks/bills-story.json'
 import section1 from './02-there-is-a-solution.json'
 import section2 from './03-more-about-alcoholism.json'
 import checks2 from '../../../../content/checks/more-about-alcoholism.json'
@@ -23,4 +24,4 @@ import type { CheckFile } from '../questions'
 import type { Section } from '../types'
 
 export const sections = [section0, section1, section2, section3, section4, section5, section6, section7, section8, section9, section10] as Section[]
-export const checkFiles = [checks2, checks3, checks4, checks5, checks6, checks7, checks8, checks9, checks10] as CheckFile[]
+export const checkFiles = [checks0, checks2, checks3, checks4, checks5, checks6, checks7, checks8, checks9, checks10] as CheckFile[]
