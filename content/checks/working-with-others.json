@@ -1,0 +1,820 @@
+{
+  "section": "working-with-others",
+  "paragraphs": [
+    {
+      "covers": [
+        "89.1"
+      ],
+      "prompt": "According to the writers, what does the most to keep a person from drinking again?",
+      "options": [
+        "Keeping busy with many other activities",
+        "Working intensively with other alcoholics",
+        "Staying well away from other alcoholics"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says practical experience shows nothing insures immunity from drinking as much as intensive work with other alcoholics, which works when other activities fail.",
+      "quote": "nothing will so much insure immunity from drinking as intensive work with other alcoholics"
+    },
+    {
+      "covers": [
+        "89.2"
+      ],
+      "prompt": "How does the paragraph describe the experience of watching people recover?",
+      "options": [
+        "As a lonely duty that must not be missed",
+        "As a way to win the respect of doctors and ministers",
+        "As new meaning in life, with fellowship and friends"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says life will take on new meaning: watching people recover, seeing loneliness vanish and a fellowship grow, and having a host of friends.",
+      "quote": "Life will take on new meaning."
+    },
+    {
+      "covers": [
+        "89.3"
+      ],
+      "prompt": "Why can people who have recovered be uniquely useful to other alcoholics, according to the paragraph?",
+      "options": [
+        "They have drinking experience of their own",
+        "They know more than ministers and doctors do",
+        "They come as evangelists and reformers"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph calls ministers and doctors competent, and says a person’s own drinking experience is what makes that person uniquely useful to other alcoholics.",
+      "quote": "because of your own drinking experience you can be uniquely useful to other alcoholics"
+    },
+    {
+      "covers": [
+        "90.1"
+      ],
+      "prompt": "Why do the writers advise against persuading a prospect who does not want to stop drinking?",
+      "options": [
+        "It may spoil a later opportunity to help him",
+        "It is useless, since such a man can never be helped",
+        "It is a task that belongs to his family"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says not to waste time persuading a man who does not want to stop, because it may spoil a later opportunity. The family gets the same advice.",
+      "quote": "You may spoil a later opportunity."
+    },
+    {
+      "covers": [
+        "90.2"
+      ],
+      "prompt": "What is the purpose of learning about the prospect’s background and problems?",
+      "options": [
+        "To decide whether he deserves to be helped",
+        "To put oneself in his place before approaching him",
+        "To gather facts that can be used to confront him"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says this information is needed to stand in the man’s place and see how the helper would want to be approached if the tables were turned.",
+      "quote": "You need this information to put yourself in his place"
+    },
+    {
+      "covers": [
+        "90.3"
+      ],
+      "prompt": "When do the writers suggest asking the man whether he wants to quit for good?",
+      "options": [
+        "While he is very drunk and less on his guard",
+        "After he has stayed sober for several weeks",
+        "At the end of a spree, or in a lucid interval"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says to wait for the end of the spree, or at least a lucid interval, and then let the family or a friend ask the man.",
+      "quote": "Wait for the end of the spree, or at least for a lucid interval."
+    },
+    {
+      "covers": [
+        "90.4"
+      ],
+      "prompt": "What do the writers advise if the man does not want to see the helper?",
+      "options": [
+        "The family should plead with him until he agrees",
+        "The helper should hold back, and the family should wait",
+        "The helper should call anyway, before he drinks again"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says never to force a visit on the man. The family is told to avoid pleading and to wait for the end of his next drinking bout.",
+      "quote": "If he does not want to see you, never force yourself upon him."
+    },
+    {
+      "covers": [
+        "91.1"
+      ],
+      "prompt": "How do the writers regard meeting a man through his family?",
+      "options": [
+        "It is best avoided in favor of a doctor or an institution",
+        "It is the surest way, since the family knows him best",
+        "It works well once the family has told the helper’s story"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says to avoid meeting a man through his family when possible, and that an approach through a doctor or an institution is a better bet.",
+      "quote": "When possible, avoid meeting a man through his family."
+    },
+    {
+      "covers": [
+        "91.2"
+      ],
+      "prompt": "Why is the family left out of the first discussion with the prospect?",
+      "options": [
+        "So the family is spared seeing him jittery and depressed",
+        "So the helper can speak frankly about the family",
+        "So the prospect can talk without feeling pushed"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that with the family left out, the prospect will see he is under no pressure and can deal with the helper without being nagged.",
+      "quote": "Under these conditions your prospect will see he is under no pressure."
+    },
+    {
+      "covers": [
+        "91.3"
+      ],
+      "prompt": "In the talk described here, what is the helper’s own drinking story meant to do?",
+      "options": [
+        "Warn the man where his drinking is leading",
+        "Encourage the man to speak of himself",
+        "Explain right away how the helper quit"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says to tell enough of the helper’s drinking habits and experiences to encourage the man to speak of himself, and to say nothing yet of how the helper quit.",
+      "quote": "Tell him enough about your drinking habits, symptoms, and experiences to encourage him to speak of himself."
+    },
+    {
+      "covers": [
+        "91.4"
+      ],
+      "prompt": "What do the writers expect when the helper describes the mental twist behind the first drink?",
+      "options": [
+        "A man who is alcoholic will recognize it in himself",
+        "A man who is alcoholic will need it explained many times",
+        "A man who is alcoholic will take offense at the comparison"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that if the man is alcoholic he will understand at once, and will match the helper’s mental inconsistencies with some of his own.",
+      "quote": "He will match your mental inconsistencies with some of his own."
+    },
+    {
+      "covers": [
+        "92.1"
+      ],
+      "prompt": "How is the man to learn whether he is an alcoholic, according to the paragraph?",
+      "options": [
+        "By being told so plainly by the helper",
+        "By being told so by his own family",
+        "By drawing the conclusion for himself"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph warns against branding the man as an alcoholic and says to let him draw his own conclusion.",
+      "quote": "Let him draw his own conclusion."
+    },
+    {
+      "covers": [
+        "92.2"
+      ],
+      "prompt": "What do the writers want made clear to a man who is agnostic or atheist?",
+      "options": [
+        "He need not agree with the helper’s conception of God",
+        "He must accept the helper’s conception of God first",
+        "He may leave out the spiritual side altogether"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the man can choose any conception that makes sense to him, and that the main thing is willingness to believe in a Power greater than himself and live by spiritual principles.",
+      "quote": "he does not have to agree with your conception of God"
+    },
+    {
+      "covers": [
+        "93.1"
+      ],
+      "prompt": "Why do the writers recommend everyday language for describing spiritual principles to such a person?",
+      "options": [
+        "Spiritual principles are a minor part of the program",
+        "Theological terms could arouse prejudice he may have",
+        "Plain words let the helper avoid the spiritual side"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says there is no use arousing any prejudice the man may have against theological terms and conceptions that may already confuse him.",
+      "quote": "There is no use arousing any prejudice he may have against certain theological terms"
+    },
+    {
+      "covers": [
+        "93.2"
+      ],
+      "prompt": "According to the paragraph, what may a religious prospect have been missing?",
+      "options": [
+        "A sound religious education and training",
+        "Membership in the right denomination",
+        "Unselfish action to go with his faith"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says faith alone is insufficient and must be accompanied by self sacrifice and unselfish, constructive action. The man may know the precepts well and still have failed to practice them.",
+      "quote": "To be vital, faith must be accompanied by self sacrifice and unselfish, constructive action."
+    },
+    {
+      "covers": [
+        "94.1"
+      ],
+      "prompt": "What do the writers want the prospect to realize about why the helper has come?",
+      "options": [
+        "The helper is placing him under an obligation",
+        "The helper will keep calling until he agrees",
+        "Passing this on aids the helper’s own recovery"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the attempt to pass this on plays a vital part in the helper’s own recovery, and that the prospect is under no obligation and no pressure.",
+      "quote": "your attempt to pass this on to him plays a vital part in your own recovery"
+    },
+    {
+      "covers": [
+        "94.2"
+      ],
+      "prompt": "How do the writers suggest answering a man who objects to parts of the program?",
+      "options": [
+        "Without contradicting him, tell of the helper’s own experience",
+        "Agree that those parts of the program can safely be passed over for now",
+        "Argue against each objection in turn until he finally gives way"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says not to contradict the man, and to tell him the helper once felt the same but doubts much progress would have come without taking action.",
+      "quote": "Tell him you once felt as he does, but you doubt whether you would have made much progress had you not taken action."
+    },
+    {
+      "covers": [
+        "95.1"
+      ],
+      "prompt": "How do the writers say the helper will be most successful with alcoholics?",
+      "options": [
+        "By speaking down from a moral or spiritual hilltop",
+        "By laying out the tools with no passion for reform",
+        "By hurrying a new man along while he is eager"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the helper will be most successful by showing no passion for crusade or reform. It says to simply lay out the kit of spiritual tools and show how they worked.",
+      "quote": "You will be most successful with alcoholics if you do not exhibit any passion for crusade or reform."
+    },
+    {
+      "covers": [
+        "95.2"
+      ],
+      "prompt": "What may the helper have to do with a man who has no interest in the solution?",
+      "options": [
+        "Step away until the man changes his mind",
+        "Act as his banker until he is on his feet",
+        "Nurse him through sprees until he tires of them"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says a man who is not interested in the solution may have to be dropped until he changes his mind, which may come after he gets hurt some more.",
+      "quote": "you may have to drop him until he changes his mind"
+    },
+    {
+      "covers": [
+        "95.3"
+      ],
+      "prompt": "Why do the writers say the man is not to be pushed or prodded?",
+      "options": [
+        "He has not yet had time to read the book",
+        "Pushing would send him to some other approach",
+        "The desire must come from within him"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the man must decide for himself, free of pushing or prodding by the helper, his wife, or his friends, because the desire must come from within.",
+      "quote": "If he is to find God, the desire must come from within."
+    },
+    {
+      "covers": [
+        "95.4"
+      ],
+      "prompt": "How do the writers say to treat a man who prefers some other spiritual approach?",
+      "options": [
+        "Tell him that only this approach has ever worked",
+        "Support his choice and offer to stay friendly",
+        "Let him go, since the two now have little in common"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says to encourage the man to follow his own conscience, since the writers claim no monopoly on God, and to stay friendly in any case.",
+      "quote": "encourage him to follow his own conscience"
+    },
+    {
+      "covers": [
+        "96.1"
+      ],
+      "prompt": "According to the writers, what is lost by chasing a man who cannot or will not respond?",
+      "options": [
+        "The man’s last chance of ever recovering",
+        "Some other alcoholic’s chance to recover",
+        "The helper’s courage to try with anyone else"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says spending too much time on any one situation denies some other alcoholic an opportunity to live and be happy.",
+      "quote": "To spend too much time on any one situation is to deny some other alcoholic an opportunity to live and be happy."
+    },
+    {
+      "covers": [
+        "96.2"
+      ],
+      "prompt": "What does the paragraph say about the man telling his story to the helper?",
+      "options": [
+        "The helper is available, but the man may choose someone else",
+        "The helper must hear it before the man can go any further",
+        "The helper should always send the man to someone else for it"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says to let the man know the helper is available if he wishes to make a decision and tell his story, without insisting if he prefers someone else.",
+      "quote": "do not insist upon it if he prefers to consult someone else"
+    },
+    {
+      "covers": [
+        "96.3"
+      ],
+      "prompt": "Why do the writers warn against letting a man impose on the helper for money or shelter?",
+      "options": [
+        "It breaks a firm rule against giving money or shelter",
+        "It proves that he never meant to recover",
+        "It harms him by letting him get by without sincerity"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph allows a little help given with discretion, and says that permitting a man to impose only harms him by making it possible for him to be insincere.",
+      "quote": "You will be making it possible for him to be insincere."
+    },
+    {
+      "covers": [
+        "97.1"
+      ],
+      "prompt": "What does the paragraph say helping others may demand of a person?",
+      "options": [
+        "No more than a kindly act once in a while",
+        "Daily effort if need be, even at real cost",
+        "Only what fits around home and business"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph calls helping others the foundation stone of recovery, says a kindly act once in a while isn’t enough, and lists the sleep, pleasures, and business it may cost.",
+      "quote": "You have to act the Good Samaritan every day, if need be."
+    },
+    {
+      "covers": [
+        "97.2",
+        "97.3"
+      ],
+      "prompt": "When an alcoholic does not respond, what do the writers say about his family?",
+      "options": [
+        "They should still be befriended and offered this way of life",
+        "They should be left alone until he is ready to accept help",
+        "They can gain nothing for themselves while he keeps drinking"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says to stay friendly with the family and offer them this way of life. It says that if they practice it, the man’s chances improve and their life grows more bearable.",
+      "quote": "there is no reason why you should neglect his family"
+    },
+    {
+      "covers": [
+        "97.4"
+      ],
+      "prompt": "How do the writers view men who cry for money and shelter before conquering alcohol?",
+      "options": [
+        "As men whose material needs must come first",
+        "As men who must never be given such things",
+        "As men who are going about it the wrong way"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says such men are on the wrong track, and that the writers still go to great extremes to provide these things when the action is warranted.",
+      "quote": "The men who cry for money and shelter before conquering alcohol, are on the wrong track."
+    },
+    {
+      "covers": [
+        "98.1"
+      ],
+      "prompt": "According to the paragraph, what keeps an alcoholic drinking, job or no job?",
+      "options": [
+        "Depending on other people ahead of God",
+        "Lacking the material help to get started",
+        "Accepting any help at all from others"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that, job or no job, the writers do not stop drinking so long as they place dependence on other people ahead of dependence on God.",
+      "quote": "we simply do not stop drinking so long as we place dependence upon other people ahead of dependence on God"
+    },
+    {
+      "covers": [
+        "98.2",
+        "98.3"
+      ],
+      "prompt": "At home, where do the writers say the prospect should put his attention?",
+      "options": [
+        "On the ways his family has been at fault",
+        "On living by his new principles himself",
+        "On winning the arguments that come up"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says that even where the family is at fault, the man should concentrate on his own spiritual demonstration and avoid argument and fault-finding.",
+      "quote": "He should concentrate on his own spiritual demonstration."
+    },
+    {
+      "covers": [
+        "99.1"
+      ],
+      "prompt": "What does the paragraph say may lead the family to want to go along?",
+      "options": [
+        "Hearing him promise to be sober and considerate",
+        "Being shown where they share the blame",
+        "Seeing real results for themselves"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the family will perhaps want to go along after seeing tangible results, provided the man keeps showing he can be sober, considerate, and helpful.",
+      "quote": "After they have seen tangible results, the family will perhaps want to go along."
+    },
+    {
+      "covers": [
+        "99.2"
+      ],
+      "prompt": "What do the writers say about a separated couple getting back together?",
+      "options": [
+        "It should happen quickly to steady the man",
+        "It should not be hurried, and needs a better basis",
+        "It should be ruled out, since it leads to slips"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says there should be no undue haste, that a resumed relationship must be on a better basis, and that no rule can be laid down.",
+      "quote": "there should be no undue haste for the couple to get together"
+    },
+    {
+      "covers": [
+        "99.3"
+      ],
+      "prompt": "According to the writers, what does the prospect’s recovery depend on?",
+      "options": [
+        "The return of his family",
+        "A clean break from his family",
+        "His relationship with God"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the man’s recovery depends on his relationship with God, and that the writers have seen men get well whose families never returned.",
+      "quote": "It is dependent upon his relationship with God."
+    },
+    {
+      "covers": [
+        "100.1"
+      ],
+      "prompt": "Looking back, what do the writers say came when they put themselves in God’s hands?",
+      "options": [
+        "Things better than they could have planned",
+        "Remarkable things they had carefully planned for",
+        "A wonderful world, once their circumstances improved"
+      ],
+      "answer": 0,
+      "explanation": "The writers say that, looking back, the things which came to them when they put themselves in God’s hands were better than anything they could have planned.",
+      "quote": "were better than anything we could have planned"
+    },
+    {
+      "covers": [
+        "100.2"
+      ],
+      "prompt": "What do the writers want the family to understand about the man’s defects of character?",
+      "options": [
+        "They should be gone, now that he is sober",
+        "They are reason enough for the family’s impatience",
+        "They will not disappear all at once"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says to point out that the man’s defects of character will not disappear overnight, and to show the family he has entered a period of growth.",
+      "quote": "his defects of character are not going to disappear over night"
+    },
+    {
+      "covers": [
+        "100.3"
+      ],
+      "prompt": "What do the writers say helps a newcomer’s family more than criticism would?",
+      "options": [
+        "The helper’s ruling on who was right in their quarrels",
+        "The helper’s story of settling troubles at home",
+        "The helper’s promise that the man will soon change"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says telling how the helper’s own domestic problems were solved sets the family on the right track, and is worth any amount of criticism.",
+      "quote": "The story of how you and your wife settled your difficulties is worth any amount of criticism."
+    },
+    {
+      "covers": [
+        "100.4"
+      ],
+      "prompt": "What do the writers say about the rules people set for keeping alcoholics away from liquor?",
+      "options": [
+        "They do not necessarily hold for those who are spiritually fit",
+        "They are the safeguards the writers still rely on",
+        "They no longer apply once a person has stopped drinking"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph lists what people say alcoholics must avoid, then says the writers’ experience shows this is not necessarily so, assuming they are spiritually fit.",
+      "quote": "Our experience shows that this is not necessarily so."
+    },
+    {
+      "covers": [
+        "101.1"
+      ],
+      "prompt": "What does the paragraph say about an alcoholic who cannot face being around liquor?",
+      "options": [
+        "He would be safe once he moved far from liquor",
+        "He still has trouble in his own mind and spirit",
+        "He needs a family that keeps liquor out of sight"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says such a man still has an alcoholic mind and something is the matter with his spiritual status. The Greenland example shows liquor can turn up anywhere.",
+      "quote": "An alcoholic who cannot meet them, still has an alcoholic mind; there is something the matter with his spiritual status."
+    },
+    {
+      "covers": [
+        "101.2"
+      ],
+      "prompt": "In the writers’ experience, what usually comes of an alcoholic shielding himself from temptation?",
+      "options": [
+        "Success for a time, then a bigger explosion",
+        "Lasting sobriety, so long as the shield holds",
+        "Failure at once, within the first few days"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says a man who shields himself may succeed for a time but usually winds up with a bigger explosion than ever.",
+      "quote": "he may succeed for a time, but he usually winds up with a bigger explosion than ever"
+    },
+    {
+      "covers": [
+        "101.3"
+      ],
+      "prompt": "What is the writers’ rule about places where there is drinking?",
+      "options": [
+        "They avoid them all, since going would tempt Providence",
+        "They go only to quiet ones, like weddings and receptions",
+        "They go when they have a legitimate reason to be there"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph gives the rule: the writers do not avoid a place where there is drinking if they have a legitimate reason for being there, bars and parties included.",
+      "quote": "if we have a legitimate reason for being there"
+    },
+    {
+      "covers": [
+        "101.4"
+      ],
+      "prompt": "Which motive for going where there is drinking does the paragraph warn against?",
+      "options": [
+        "Hoping to draw a little pleasure from the atmosphere",
+        "Having a matter of business to attend to there",
+        "Wanting to add to the pleasure of a friend’s occasion"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph asks whether there is a good social, business, or personal reason for going, or only a hope of stealing a little vicarious pleasure from the atmosphere.",
+      "quote": "am I expecting to steal a little vicarious pleasure from the atmosphere of such places"
+    },
+    {
+      "covers": [
+        "102.1"
+      ],
+      "prompt": "How does the paragraph describe the change from drinking to sobriety?",
+      "options": [
+        "From the good old days to sitting with a long face",
+        "From withdrawing from life to getting back into it",
+        "From enjoying parties to merely putting up with them"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says drinking meant withdrawing from life little by little, and that the sober person is now getting back into the social life of this world.",
+      "quote": "Now you are getting back into the social life of this world."
+    },
+    {
+      "covers": [
+        "102.2"
+      ],
+      "prompt": "According to the paragraph, when is there no need to hesitate about going anywhere?",
+      "options": [
+        "When the purpose is to test one’s own strength",
+        "When the purpose is to revisit the old days",
+        "When the purpose is to be helpful to others"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the job now is to be where one can be of maximum helpfulness, so there is no need to hesitate to go anywhere on such an errand.",
+      "quote": "never hesitate to go anywhere if you can be helpful"
+    },
+    {
+      "covers": [
+        "102.3"
+      ],
+      "prompt": "How do the writers handle their differences over serving liquor?",
+      "options": [
+        "They leave it to each family to decide",
+        "They rule that liquor is to be served to no one",
+        "They argue it out until all agree"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says some keep or serve liquor and some think they should serve it to no one. They never argue the question and leave it to each family.",
+      "quote": "each family, in the light of their own circumstances, ought to decide for themselves"
+    },
+    {
+      "covers": [
+        "103.1"
+      ],
+      "prompt": "Why are the writers careful never to show hatred of drinking as an institution?",
+      "options": [
+        "They have come to think that drinking does little real harm",
+        "They find intolerance helps no one and may repel alcoholics",
+        "They would prefer that alcohol never be discussed at all"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says such an attitude is not helpful to anyone, and that a spirit of intolerance might repel alcoholics whose lives could have been saved.",
+      "quote": "A spirit of intolerance might repel alcoholics whose lives could have been saved"
+    },
+    {
+      "covers": [
+        "103.2",
+        "103.3"
+      ],
+      "prompt": "What do the writers mean by saying “Bottles were only a symbol”?",
+      "options": [
+        "Liquor alone was the cause of their troubles",
+        "Their fight against liquor has to go on",
+        "The real trouble lay in themselves"
+      ],
+      "answer": 2,
+      "explanation": "The closing lines say the writers’ problems were of their own making and bottles were only a symbol, and that they have stopped fighting anybody or anything.",
+      "quote": "After all, our problems were of our own making."
+    }
+  ],
+  "pages": [
+    {
+      "page": 89,
+      "prompt": "Which statement best ties together what this page says about carrying the message?",
+      "options": [
+        "It is a duty that gives the helper little in return",
+        "It works best when the helper sets out to reform people",
+        "It helps other alcoholics and the helper as well"
+      ],
+      "answer": 2,
+      "explanation": "The page says this work insures immunity from drinking, gives life new meaning, and lets the helper reach alcoholics when no one else can.",
+      "quote": "Frequent contact with newcomers and with each other is the bright spot of our lives."
+    },
+    {
+      "page": 90,
+      "prompt": "What idea runs through this page’s advice on approaching a prospect?",
+      "options": [
+        "Wait for his own wish to stop, and never force him",
+        "Press him hard before he can change his mind",
+        "Approach while he is drunk and his guard is down"
+      ],
+      "answer": 0,
+      "explanation": "The page says not to persuade a man who does not want to stop, to wait for the end of a spree, and never to force a visit on him.",
+      "quote": "If he does not want to stop drinking, don’t waste time trying to persuade him."
+    },
+    {
+      "page": 91,
+      "prompt": "On this page, what are the arrangements for the first talk meant to do?",
+      "options": [
+        "Let the family take charge of the meeting",
+        "Keep pressure off the man so he talks freely",
+        "Bring the man to a quick promise to stop drinking"
+      ],
+      "answer": 1,
+      "explanation": "The page keeps pressure off the man: the family is left out of the first discussion, the helper sees him alone, and the talk avoids moralizing or lecturing.",
+      "quote": "He will feel he can deal with you without being nagged by his family."
+    },
+    {
+      "page": 92,
+      "prompt": "Across this page, how is the helper to describe alcoholism to the man?",
+      "options": [
+        "As a grave illness in which will power fails",
+        "As a bad habit that a firm decision can break",
+        "As a weakness of character to be ashamed of"
+      ],
+      "answer": 0,
+      "explanation": "The page has the helper describe learning of being sick, show how the mental condition around the first drink defeats will power, and speak of alcoholism as an illness, a fatal malady.",
+      "quote": "Continue to speak of alcoholism as an illness, a fatal malady."
+    },
+    {
+      "page": 93,
+      "prompt": "This page covers the agnostic and the religious prospect. What approach do the two cases share?",
+      "options": [
+        "The helper corrects the man’s beliefs before going on",
+        "The helper leaves out the spiritual side to avoid offense",
+        "The helper shares experience and does not argue religion"
+      ],
+      "answer": 2,
+      "explanation": "The page says the agnostic may choose his own conception of God, and that the helper is not there to instruct the religious man. In both cases the helper tells what happened.",
+      "quote": "Let him see that you are not there to instruct him in religion."
+    },
+    {
+      "page": 94,
+      "prompt": "On this page, where does the prospect stand with the helper?",
+      "options": [
+        "He is obliged to repay the helper for the visit",
+        "He is under no obligation and no pressure",
+        "He is expected to follow all of the program at once"
+      ],
+      "answer": 1,
+      "explanation": "The page says the man is under no obligation and no pressure, need not see the helper again, and is not to be contradicted when he objects.",
+      "quote": "Make it clear that he is not under pressure, that he needn’t see you again if he doesn’t want to."
+    },
+    {
+      "page": 95,
+      "prompt": "What stance does this page ask the helper to take toward the man’s choices?",
+      "options": [
+        "Offer help and friendship, then leave the choice to him",
+        "Keep pressing until he agrees to go on with the program",
+        "Take over his money troubles so that he can recover"
+      ],
+      "answer": 0,
+      "explanation": "The page says to give the man time, to offer friendship without crusading, to let him decide for himself, and to encourage him to follow his own conscience.",
+      "quote": "he must decide for himself whether he wants to go on"
+    },
+    {
+      "page": 96,
+      "prompt": "What do this page’s cautions about time, money, and shelter have in common?",
+      "options": [
+        "Help is to be given without limit to all who ask",
+        "Help is to be kept to talk, never money or shelter",
+        "Help is to be given with care, where it does good"
+      ],
+      "answer": 2,
+      "explanation": "The page says to stop chasing a man who will not work with the helper, so others get their chance, and to use discretion with money and shelter.",
+      "quote": "But be sure you use discretion."
+    },
+    {
+      "page": 97,
+      "prompt": "How does this page describe the work of helping others?",
+      "options": [
+        "As an occasional kindness, offered when convenient",
+        "As a demanding duty, taken on with care",
+        "As a duty to house any alcoholic for as long as needed"
+      ],
+      "answer": 1,
+      "explanation": "The page calls helping others the foundation stone of recovery and lists what it may cost, and it also says an alcoholic seldom lives long in the writers’ homes.",
+      "quote": "Never avoid these responsibilities, but be sure you are doing the right thing if you assume them."
+    },
+    {
+      "page": 98,
+      "prompt": "According to this page, what ties together its remarks on charity, jobs, and family faults?",
+      "options": [
+        "A man can get well once his material needs are met",
+        "A man can get well only after his family admits its faults",
+        "A man can get well regardless of anyone else"
+      ],
+      "answer": 2,
+      "explanation": "The page says a man keeps drinking while he depends on other people ahead of God, that he can get well regardless of anyone, and that he should concentrate on his own spiritual demonstration.",
+      "quote": "he can get well regardless of anyone"
+    },
+    {
+      "page": 99,
+      "prompt": "How does this page say a man’s family relations may be repaired?",
+      "options": [
+        "Gradually, as he keeps showing he can be sober and helpful",
+        "Quickly, as soon as the couple are back under one roof",
+        "Only if the family admits its own faults before he changes"
+      ],
+      "answer": 0,
+      "explanation": "The page says the family may see its own defects little by little, and that these things come naturally and in good time provided the man keeps showing he can be sober, considerate, and helpful.",
+      "quote": "These things will come to pass naturally and in good time provided, however, the alcoholic continues to demonstrate that he can be sober, considerate, and helpful"
+    },
+    {
+      "page": 100,
+      "prompt": "On this page, how is the helper to deal with the new man’s family?",
+      "options": [
+        "By settling their quarrels as a fair judge",
+        "By urging patience and sharing experience",
+        "By pointing out where each one is at fault"
+      ],
+      "answer": 1,
+      "explanation": "The page says to stay out of the family’s quarrels, ask them for patience with a man in a period of growth, and tell how the helper’s own domestic problems were solved.",
+      "quote": "In this way you can set them on the right track without becoming critical of them."
+    },
+    {
+      "page": 101,
+      "prompt": "What is this page’s answer to the idea that alcoholics must be kept away from liquor?",
+      "options": [
+        "Shielding works, provided the man moves far enough from liquor",
+        "Shielding is needed until every temptation has passed for good",
+        "Shielding fails, and the writers go where they have good reason"
+      ],
+      "answer": 2,
+      "explanation": "The page says schemes to shield an alcoholic from temptation have always failed, and gives the rule of going where there is drinking when the reason is legitimate.",
+      "quote": "These attempts to do the impossible have always failed."
+    },
+    {
+      "page": 102,
+      "prompt": "On this page, what thought is to guide a person in places where there is drinking?",
+      "options": [
+        "What can be gained from the atmosphere there",
+        "What can be brought to the people there",
+        "What others will think of someone not drinking"
+      ],
+      "answer": 1,
+      "explanation": "The page says to think of what one can bring to an occasion, to add to others’ pleasure, and to be where one can be of maximum helpfulness.",
+      "quote": "Think of what you can bring to it."
+    },
+    {
+      "page": 103,
+      "prompt": "What attitude toward drinking and drinkers runs through this page?",
+      "options": [
+        "Tolerance, with no hatred and no fighting",
+        "Hostility toward drinking as an institution",
+        "Indifference to how grave the problem is"
+      ],
+      "answer": 0,
+      "explanation": "The page says the writers never show intolerance or hatred of drinking, that bitterness or hostility would make them of little use, and that they have stopped fighting anybody or anything.",
+      "quote": "Besides, we have stopped fighting anybody or anything."
+    }
+  ]
+}
