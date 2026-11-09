@@ -906,15 +906,15 @@
     },
     {
       "page": 14,
-      "prompt": "This page says a price had to be paid. How does the end of the page fit that price?",
+      "prompt": "On this page, what follows once the writer fully accepts these proposals?",
       "options": [
-        "His thoughts turn to helping other alcoholics",
-        "His thoughts turn to regaining his place in business",
-        "His thoughts turn to guarding his own peace of mind"
+        "A sudden change in him, then a thought for other alcoholics",
+        "A slow change in him, then a return to his old business",
+        "A sudden change in him, then a wish to keep it to himself"
       ],
       "answer": 0,
-      "explanation": "The page says the price meant destruction of self-centeredness. It ends with his thought that he might help other alcoholics, and his friend’s stress on working with others.",
-      "quote": "Particularly was it imperative to work with others as he had worked with me."
+      "explanation": "The writer says the effect was electric and that God’s impact on him was sudden. Then, in the hospital, the thought came that he might help other hopeless alcoholics.",
+      "quote": "God comes to most men gradually, but His impact on me was sudden and profound."
     },
     {
       "page": 15,
