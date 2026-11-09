@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EDITION_ID, section } from './content/pages'
+import { blockById, EARLIER_EDITION_IDS, EDITION_ID } from './content/pages'
 import { decodeState, encodeState, initialState, isAnchor, type ReaderState } from './storage'
 
 /** Saved data as a build writes it, with any fields replaced or added. */
@@ -7,7 +7,7 @@ const saved = (patch: Record<string, unknown> = {}) => ({ ...JSON.parse(encodeSt
 const load = (patch: Record<string, unknown> = {}) => decodeState(JSON.stringify(saved(patch)))
 
 describe('private reading state', () => {
-  const block = section.blocks[0]
+  const block = blockById('58.1')!
   const anchor = { blockId: block.id, start: 0, end: 20, quote: block.text.slice(0, 20) }
   const annotation = { id: 'note-1', editionId: EDITION_ID, anchors: [anchor], quote: anchor.quote, note: 'My own thought', color: 'gold', createdAt: '2026-11-07T12:00:00Z' }
 
@@ -56,6 +56,12 @@ describe('private reading state', () => {
     expect(loaded.unreadable).toEqual([other, stale])
     const written = JSON.parse(encodeState({ ...loaded, page: 61, blockId: '60.8', offset: 430 }))
     expect(written.annotations).toEqual([annotation, other, stale])
+  })
+
+  it('keeps highlights saved by the build that held one chapter, under the current edition id', () => {
+    const loaded = load({ annotations: [{ ...annotation, editionId: EARLIER_EDITION_IDS[0] }] })
+    expect(loaded.annotations).toEqual([annotation])
+    expect(loaded.unreadable).toEqual([])
   })
 
   it('moves an anchor to its quote when the text around it shifted', () => {

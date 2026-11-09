@@ -2,50 +2,38 @@
 
 import { useId } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { pages, readableQuote, section } from '@/core/content/pages'
+import { blockIndex, book, lastPage, pageAt, pages, readableQuote } from '@/core/content/pages'
 import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type Theme } from '@/core/storage'
 import { useVoices } from './reader-store'
 
-// The first 164 pages. Only chapter 5 is in this preview.
-const CHAPTERS: [number, string, number][] = [
-  [1, 'Bill’s Story', 1], [2, 'There Is a Solution', 17], [3, 'More About Alcoholism', 30], [4, 'We Agnostics', 44],
-  [5, 'How It Works', 58], [6, 'Into Action', 72], [7, 'Working With Others', 89], [8, 'To Wives', 104],
-  [9, 'The Family Afterward', 122], [10, 'To Employers', 136], [11, 'A Vision for You', 151],
-]
-const IN_PREVIEW = 5
-
-/** The printed page an offset in a block falls on. */
-export function pageAt(blockId: string, offset: number) {
-  const block = section.blocks.find((b) => b.id === blockId)!
-  return [...block.pageBreaks].reverse().find((b) => b.at <= offset)?.page ?? block.page
-}
-
+/** Chapters with their first pages, and the page grid of the chapter being read. */
 export function Contents({ page, done, onPage, onSource, heading = true }: {
   page: number; done: Set<number>; onPage: (page: number) => void; onSource: () => void; heading?: boolean
 }) {
   const doneNote = useId()
-  const share = ((page - section.firstPage + 1) / pages.length) * 100
+  const at = pages.indexOf(page) + 1
   return <nav className="contents" aria-label="Contents">
     {heading && <p className="label">Contents</p>}
     <ol className="toc">
-      {CHAPTERS.map(([n, title, start]) => n === IN_PREVIEW
-        ? <li key={n} className="toc-current">
-          <div className="toc-row" aria-current="true"><span className="toc-num">{n}</span><span className="toc-title">{title}</span><span className="toc-page">{start}</span></div>
-          <div className="page-grid" role="group" aria-label={`Pages ${section.firstPage} to ${section.lastPage}`}>
-            {pages.map((p) => <button key={p} className="page-cell" aria-label={`Page ${p}`} aria-current={p === page ? 'page' : undefined}
-              aria-describedby={done.has(p) ? doneNote : undefined} onClick={() => onPage(p)}>
+      {book.map((section, i) => {
+        const current = page >= section.firstPage && page <= section.lastPage
+        const count = section.lastPage - section.firstPage + 1
+        return <li key={section.id} className={current ? 'toc-current' : undefined}>
+          <button className="toc-row" aria-current={current ? 'true' : undefined} onClick={() => onPage(section.firstPage)}>
+            <span className="toc-num">{i + 1}</span><span className="toc-title">{section.title}</span><span className="toc-page">{section.firstPage}</span>
+          </button>
+          {current && <div className="page-grid" role="group" aria-label={`Pages ${section.firstPage} to ${section.lastPage}`}>
+            {Array.from({ length: count }, (_, n) => section.firstPage + n).map((p) => <button key={p} className="page-cell" aria-label={`Page ${p}`}
+              aria-current={p === page ? 'page' : undefined} aria-describedby={done.has(p) ? doneNote : undefined} onClick={() => onPage(p)}>
               {p}{done.has(p) && <span className="page-done" aria-hidden="true" />}
             </button>)}
-          </div>
+          </div>}
         </li>
-        : <li key={n} className="toc-row is-off" title="Not in this preview">
-          <span className="toc-num">{n}</span><span className="toc-title">{title}<span className="sr-only">, not in this preview</span></span><span className="toc-page">{start}</span>
-        </li>)}
+      })}
     </ol>
-    <p className="toc-note">Other chapters are not in this preview.</p>
     <div className="progress">
-      <p>Page {page}, {page - section.firstPage + 1} of {pages.length}</p>
-      <div className="progress-bar" aria-hidden="true"><span style={{ width: `${share}%` }} /></div>
+      <p>Page {page} of {lastPage}</p>
+      <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(at / pages.length) * 100}%` }} /></div>
     </div>
     <button className="btn-text" onClick={onSource}>Source and edition</button>
     <span id={doneNote} hidden>Page question done</span>
@@ -123,11 +111,10 @@ export function NotesList({ annotations, unreadable, deleted, onGo, onEdit, onDe
   onGo: (annotation: Annotation) => void; onEdit: (annotation: Annotation) => void; onDelete: (annotation: Annotation) => void
   onUndo: (annotation: Annotation) => void
 }) {
-  const order = new Map(section.blocks.map((b, i) => [b.id, i]))
   const removed = new Set(deleted.map((d) => d.annotation.id))
   // A deleted item keeps its place, with Undo, until Notes closes.
   const items = [...annotations, ...deleted.map((d) => d.annotation)]
-    .sort((a, b) => order.get(a.anchors[0].blockId)! - order.get(b.anchors[0].blockId)! || a.anchors[0].start - b.anchors[0].start)
+    .sort((a, b) => blockIndex(a.anchors[0].blockId) - blockIndex(b.anchors[0].blockId) || a.anchors[0].start - b.anchors[0].start)
   const kind = (a: Annotation) => a.note ? 'Note' : 'Highlight'
   const last = deleted.at(-1)?.annotation
   const changed = changedNotes(unreadable)

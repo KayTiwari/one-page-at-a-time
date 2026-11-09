@@ -1,0 +1,26 @@
+[
+ {
+  "page": 7,
+  "find": "hope. For three for four months",
+  "replace": "hope. For three or four months",
+  "why": "1955 scan: \"explained. Understand- ing myself now, I fared forth in high hope. For three or four months the goose hung\""
+ },
+ {
+  "page": 9,
+  "find": "Come, what's this all about?\" I queried",
+  "replace": "Come, what's all this about?\" I queried",
+  "why": "1955 scan: \"himself. \"Come, what's all-this about?\" I queried. He looked straight at me. Simply, but smilingly, he said\""
+ },
+ {
+  "page": 11,
+  "find": "me at the minute; and this",
+  "replace": "me at that minute; and this",
+  "why": "1955 scan: \"not. There had been no more power in him than there was in me at that minute; and this was none at all.\""
+ },
+ {
+  "page": 16,
+  "find": "is, however a vast",
+  "replace": "is, however, a vast",
+  "why": "1955 scan: \"He could not, or would not, see our way of life. There is, however, a vast amount of fun about it all\""
+ }
+]

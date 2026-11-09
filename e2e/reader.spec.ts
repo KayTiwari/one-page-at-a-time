@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import section from '../src/core/content/section.json' with { type: 'json' }
+import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import { KEY, navigatePage, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode } from './helpers/reader'
 import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'

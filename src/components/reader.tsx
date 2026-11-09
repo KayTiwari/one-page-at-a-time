@@ -3,12 +3,12 @@
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, Pause, Play, Settings, SkipBack, SkipForward, X } from 'lucide-react'
 import { APP_NAME } from '@/core/brand'
-import { EDITION_ID, pages, readableQuote, section, slicesForPage, type PageSlice } from '@/core/content/pages'
-import { pageQuestion, paragraphQuestions, type Question } from '@/core/content/questions'
+import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, pageAt, pages, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
+import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
 import { RATES, type Anchor, type Annotation, type CheckMode, type Preferences } from '@/core/storage'
 import { checkDomId, CheckCard, Modal, NoteEditor, PassageText, type CheckView, type Spoken } from './reader-parts'
-import { Contents, NotesList, pageAt, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
+import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
 import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
 
 type Panel = 'contents' | 'notes' | 'settings' | 'source' | 'shortcuts'
@@ -25,7 +25,7 @@ const motion = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion:
 const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(Number(id.slice(5))) : paragraphQuestions[id.slice('paragraph:'.length)]
 /** Passage checks show only after each paragraph. Page checks show unless questions are off. */
 const shownIn = (mode: CheckMode, id: string) => id.startsWith('page:') ? mode !== 'quiet' : mode === 'guided'
-const blockText = (id: string) => section.blocks.find((b) => b.id === id)!.text
+const blockText = (id: string) => blockById(id)!.text
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 const makeAnnotation = (anchors: Anchor[]): Annotation => ({
   id: newId(), editionId: EDITION_ID, anchors, quote: anchors.map((a) => a.quote).join('\n\n'),
@@ -99,13 +99,15 @@ export default function Reader() {
   const articleRef = useRef<HTMLElement>(null)
 
   const { page, preferences: prefs } = state
-  const slices = useMemo(() => slicesForPage(section, page), [page])
+  const slices = useMemo(() => slicesForPage(page), [page])
+  const chapter = sectionOf(page)!
   const completed = useMemo(() => new Set(state.completed), [state.completed])
   const pagesDone = useMemo(() => new Set(pages.filter((p) => completed.has(`page:${p}`))), [completed])
   // The supporting line of every check that shows a result stays underlined, on whichever page it is printed.
   const quotes = useMemo(() => Object.keys(views).filter((id) => state.answers[id] !== undefined && shownIn(prefs.mode, id))
     .flatMap((id) => questionFor(id)?.quote ?? []), [views, state.answers, prefs.mode])
   const canPlay = hydrated && supported
+  const pageCheck = sectionsWithChecks.has(chapter.id) ? pageQuestion(page) : undefined
   // The saved place a ?page link replaced, offered until the reader moves to another page.
   const returnTo = hydrated && !moved ? readerStore.replacedPlace() : null
 
@@ -119,7 +121,7 @@ export default function Reader() {
     if (patch.voiceURI !== undefined && patch.voiceURI !== readerStore.get().preferences.voiceURI) setTracking(null)
     readerStore.update((s) => ({ ...s, preferences: { ...s.preferences, ...patch } }))
   }
-  const indexOf = (onPage: number, blockId: string) => Math.max(0, slicesForPage(section, onPage).findIndex((slice) => slice.block.id === blockId))
+  const indexOf = (onPage: number, blockId: string) => Math.max(0, slicesForPage(onPage).findIndex((slice) => slice.block.id === blockId))
   const currentIndex = () => indexOf(readerStore.get().page, readerStore.get().blockId)
 
   const stop = () => {
@@ -141,8 +143,8 @@ export default function Reader() {
 
   /** Reads slice `index` of `toPage` aloud from `offset`. Past the last slice, hands over to the end of the page. */
   const play = (toPage: number, index: number, offset?: number) => {
-    if (!pages.includes(toPage)) { stop(); setPending(null); setToast('End of this preview.'); return }
-    const list = slicesForPage(section, toPage)
+    if (!pages.includes(toPage)) { stop(); setPending(null); setToast('End of the book.'); return }
+    const list = slicesForPage(toPage)
     if (index >= list.length) { endOfPage(toPage); return }
     const slice = list[index]
     const { block } = slice
@@ -195,7 +197,7 @@ export default function Reader() {
    */
   const finish = (fromPage: number, index: number, readTo: number) => {
     const s = readerStore.get()
-    const slice = slicesForPage(section, fromPage)[index]
+    const slice = slicesForPage(fromPage)[index]
     const question = slice.endsParagraph ? paragraphQuestions[slice.block.id] : undefined
     if (s.preferences.mode === 'guided' && question && !s.completed.includes(question.id)) stopAt(question.id, { page: fromPage, index: index + 1 })
     // A passage that continues on the next page is the last one on this page.
@@ -203,12 +205,12 @@ export default function Reader() {
     else play(fromPage, index + 1)
   }
 
-  /** At the end of a page: stop for its page check unless questions are off, otherwise read on from `carry` on the next page. */
+  /** At the end of a page: stop for its page check, if it has one and questions are on, otherwise read on from `carry` on the next page. */
   const endOfPage = (fromPage: number, carry?: number) => {
     const s = readerStore.get()
     const id = `page:${fromPage}`
     const then = { page: fromPage + 1, index: 0, offset: carry }
-    if (s.preferences.mode !== 'quiet' && !s.completed.includes(id)) stopAt(id, then)
+    if (s.preferences.mode !== 'quiet' && pageQuestion(fromPage) && !s.completed.includes(id)) stopAt(id, then)
     else play(then.page, then.index, then.offset)
   }
 
@@ -239,19 +241,19 @@ export default function Reader() {
   /** Previous or next paragraph, crossing pages at either end. Reads aloud from there if narration is on. */
   const stepParagraph = (delta: -1 | 1) => {
     const s = readerStore.get()
-    const slice = slicesForPage(section, s.page)[currentIndex()]
-    const at = section.blocks.indexOf(slice.block)
+    const slice = slicesForPage(s.page)[currentIndex()]
+    const at = blockIndex(slice.block.id)
     // Previous restarts the current paragraph first, like a track in an audio player. A paragraph that began on the
     // previous page restarts there.
     const restart = delta < 0 && (slice.continued || s.offset > slice.start + 30)
-    const block = section.blocks[Math.max(0, restart ? at : at + delta)]
+    const block = blocks[Math.max(0, restart ? at : at + delta)]
     if (!block) return
     const index = indexOf(block.page, block.id)
     pausedAt.current = null
     if (playingRef.current) { listen(block.page, index); return }
     if (block.page !== s.page) { goTo(block.page, { blockId: block.id }); return }
     setPending(null)
-    setPosition(block.id, slicesForPage(section, block.page)[index].start)
+    setPosition(block.id, slicesForPage(block.page)[index].start)
     autoScroll()
     document.getElementById(`block-${block.id}`)?.scrollIntoView({ block: 'start', behavior: motion() })
   }
@@ -270,7 +272,7 @@ export default function Reader() {
     setSelection([])
     setMoved(true)
     changePanel(null)
-    const list = slicesForPage(section, toPage)
+    const list = slicesForPage(toPage)
     const slice = list.find((s) => s.block.id === blockId) ?? list[0]
     setPosition(slice.block.id, offset ?? slice.start, toPage)
     requestAnimationFrame(() => {
@@ -316,7 +318,7 @@ export default function Reader() {
         return
       }
       const next = Number(question.id.slice(5)) + 1
-      if (!pages.includes(next)) { setToast('End of this preview.'); return }
+      if (!pages.includes(next)) { setToast('End of the book.'); return }
       goTo(next, { focus: true })
       return
     }
@@ -397,7 +399,7 @@ export default function Reader() {
     const anchors: Anchor[] = []
     articleRef.current?.querySelectorAll<HTMLElement>('[data-passage]').forEach((element) => {
       if (!range.intersectsNode(element)) return
-      const block = section.blocks.find((b) => b.id === element.dataset.passage)!
+      const block = blockById(element.dataset.passage!)!
       const base = Number(element.dataset.start)
       const offsetOf = (node: Node, at: number) => {
         const prefix = document.createRange()
@@ -492,7 +494,7 @@ export default function Reader() {
       window.history.replaceState(null, '', url)
     }
     const { page: saved, blockId } = readerStore.get()
-    if (blockId !== slicesForPage(section, saved)[0].block.id) document.getElementById(`block-${blockId}`)?.scrollIntoView({ block: 'start' })
+    if (blockId !== slicesForPage(saved)[0].block.id) document.getElementById(`block-${blockId}`)?.scrollIntoView({ block: 'start' })
     // Set by the inline script in layout.tsx, which hides the default page until this one is in place.
     document.documentElement.removeAttribute('data-restoring')
   }, [hydrated])
@@ -645,8 +647,8 @@ export default function Reader() {
 
       <main id="reader" className="column" tabIndex={-1}>
         <header className="chapter-head">
-          <p className="label">{section.label}</p>
-          <h1 className="headline">{section.title}</h1>
+          <p className="label">{chapter.label}</p>
+          <h1 className="headline">{chapter.title}</h1>
         </header>
         {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
         {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}
@@ -686,13 +688,14 @@ export default function Reader() {
             </Fragment>
           })}
 
-          {prefs.mode === 'quiet'
-            ? <p className="checks-off">Questions are off. <button className="btn-text" onClick={questionsOn}>Turn questions on</button></p>
-            : <CheckCard {...checkProps(pageQuestion(page), true)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
+          {!pageCheck ? <p className="checks-off">Questions for this chapter are not written yet.</p>
+            : prefs.mode === 'quiet'
+              ? <p className="checks-off">Questions are off. <button className="btn-text" onClick={questionsOn}>Turn questions on</button></p>
+              : <CheckCard {...checkProps(pageCheck, true)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
 
           <nav className="page-nav" aria-label="Page">
-            <button className="btn-secondary" disabled={page === section.firstPage} onClick={() => turnPage(-1)}><ArrowLeft size={18} aria-hidden="true" />Previous page</button>
-            <button className="btn" id="next-page" disabled={page === section.lastPage} onClick={() => turnPage(1)}>Next page<ArrowRight size={18} aria-hidden="true" /></button>
+            <button className="btn-secondary" disabled={page === firstPage} onClick={() => turnPage(-1)}><ArrowLeft size={18} aria-hidden="true" />Previous page</button>
+            <button className="btn" id="next-page" disabled={page === lastPage} onClick={() => turnPage(1)}>Next page<ArrowRight size={18} aria-hidden="true" /></button>
           </nav>
         </article>
       </main>

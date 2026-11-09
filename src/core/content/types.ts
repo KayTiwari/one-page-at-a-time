@@ -1,4 +1,4 @@
-export type BlockKind = 'paragraph' | 'step' | 'item' | 'table'
+export type BlockKind = 'paragraph' | 'step' | 'item' | 'table' | 'verse'
 
 /** A half-open character range [start, end) inside a block's text. */
 export type Range = { start: number; end: number }
@@ -20,7 +20,7 @@ export type Block = {
   kind: BlockKind
   /** Printed page the block starts on. */
   page: number
-  /** Plain text. This is also exactly what narration speaks. */
+  /** Plain text. This is also exactly what narration speaks. Verse and table rows are separated by line breaks. */
   text: string
   /** Step number or item letter as printed, e.g. "1." or "(a)". */
   label?: string
@@ -32,6 +32,7 @@ export type Block = {
   cells?: TableCell[]
 }
 
+/** One chapter. Page numbers are unique across the book, so block ids are too. */
 export type Section = {
   id: string
   /** e.g. "Chapter 5" */

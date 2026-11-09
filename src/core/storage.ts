@@ -1,4 +1,4 @@
-import { EDITION_ID, pages, section, slicesForPage } from './content/pages'
+import { blockById, blocks, EARLIER_EDITION_IDS, EDITION_ID, firstPage, pages, slicesForPage } from './content/pages'
 
 export type Anchor = { blockId: string; start: number; end: number; quote: string }
 /** gold fills the passage over a gold line, ink draws a solid line under it, and dotted a dotted one. */
@@ -32,10 +32,11 @@ export const HIGHLIGHT_STYLES: HighlightStyle[] = ['gold', 'ink', 'dotted']
 const STYLE_MIGRATION = new Map<unknown, HighlightStyle>([
   ['sage', 'ink'], ['rose', 'dotted'], ['accent', 'dotted'], ['gold', 'gold'], ['ink', 'ink'], ['dotted', 'dotted'],
 ])
+const EDITIONS = new Set<unknown>([EDITION_ID, ...EARLIER_EDITION_IDS])
 const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', 'annotations', 'completed', 'answers'])
 
 export const initialState: ReaderState = {
-  version: 1, page: section.firstPage, blockId: section.blocks[0].id, offset: 0,
+  version: 1, page: firstPage, blockId: blocks[0].id, offset: 0,
   preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
@@ -43,7 +44,7 @@ export const initialState: ReaderState = {
 export function isAnchor(value: unknown): value is Anchor {
   if (!value || typeof value !== 'object') return false
   const a = value as Anchor
-  const block = section.blocks.find((b) => b.id === a.blockId)
+  const block = blockById(a.blockId)
   return !!block && Number.isInteger(a.start) && Number.isInteger(a.end) && a.start >= 0 &&
     a.end > a.start && a.end <= block.text.length && a.quote === block.text.slice(a.start, a.end)
 }
@@ -52,7 +53,7 @@ export function isAnchor(value: unknown): value is Anchor {
 function placeAnchor(value: unknown): Anchor | null {
   if (isAnchor(value)) return { blockId: value.blockId, start: value.start, end: value.end, quote: value.quote }
   const { blockId, quote } = (value ?? {}) as Partial<Anchor>
-  const text = section.blocks.find((b) => b.id === blockId)?.text
+  const text = blockId ? blockById(blockId)?.text : undefined
   if (!text || !blockId || typeof quote !== 'string' || !quote) return null
   const at = text.indexOf(quote)
   return at >= 0 && text.indexOf(quote, at + 1) < 0 ? { blockId, start: at, end: at + quote.length, quote } : null
@@ -61,7 +62,7 @@ function placeAnchor(value: unknown): Anchor | null {
 function decodeAnnotation(value: unknown): Annotation | null {
   const a = (value ?? {}) as Record<string, unknown>
   const color = STYLE_MIGRATION.get(a.color)
-  if (!color || a.editionId !== EDITION_ID || typeof a.id !== 'string' || !Array.isArray(a.anchors) || !a.anchors.length ||
+  if (!color || !EDITIONS.has(a.editionId) || typeof a.id !== 'string' || !Array.isArray(a.anchors) || !a.anchors.length ||
     typeof a.quote !== 'string' || typeof a.note !== 'string' || typeof a.createdAt !== 'string') return null
   const anchors = a.anchors.map(placeAnchor)
   if (!anchors.every((anchor): anchor is Anchor => anchor !== null)) return null
@@ -78,7 +79,7 @@ export function decodeState(raw: string | null): ReaderState {
   if (!value || value.version !== 1) throw new Error('Unrecognized saved reading data')
   const p = value.preferences ?? {}
   const page = pages.includes(value.page) ? value.page : initialState.page
-  const slices = slicesForPage(section, page)
+  const slices = slicesForPage(page)
   // The position must be a block printed on the saved page, and an offset inside that page's part of it.
   const slice = slices.find((s) => s.block.id === value.blockId)
   const offsetOk = slice && Number.isInteger(value.offset) && value.offset >= slice.start && value.offset < slice.end

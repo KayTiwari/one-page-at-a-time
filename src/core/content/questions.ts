@@ -1,5 +1,5 @@
-import data from '../../../content/checks/how-it-works.json'
-import { section } from './pages'
+import { checkFiles } from './generated'
+import { book } from './pages'
 import type { Block, Range, Section } from './types'
 
 /** A check as the reader shows it. */
@@ -52,17 +52,17 @@ function question(id: string, authored: Authored, where: string, places: { block
   return { id, prompt, options, answer, explanation, ...(quote ? { quote: findQuote(quote, places, where) } : {}) }
 }
 
-/** Validates authored checks against the parsed text. Throws on anything that would misplace a check. */
-export function loadChecks(book: Section, file: CheckFile): Checks {
-  if (file.section !== book.id) throw new Error(`Checks are for "${file.section}", text is "${book.id}"`)
-  const order = new Map(book.blocks.map((b, i) => [b.id, i]))
+/** Validates one section's authored checks against its parsed text. Throws on anything that would misplace a check. */
+export function loadChecks(section: Section, file: CheckFile): Checks {
+  if (file.section !== section.id) throw new Error(`Checks are for "${file.section}", text is "${section.id}"`)
+  const order = new Map(section.blocks.map((b, i) => [b.id, i]))
   const covered = new Set<string>()
   const paragraphs: Checks['paragraphs'] = {}
   for (const check of file.paragraphs) {
     const where = `Check covering ${check.covers?.join(', ')}`
     if (!check.covers?.length) throw new Error('A paragraph check covers no blocks')
     const blocks = check.covers.map((id) => {
-      const block = book.blocks.find((b) => b.id === id)
+      const block = section.blocks.find((b) => b.id === id)
       if (!block) throw new Error(`${where}: unknown block ${id}`)
       if (covered.has(id)) throw new Error(`${where}: block ${id} already has a check`)
       covered.add(id)
@@ -75,31 +75,40 @@ export function loadChecks(book: Section, file: CheckFile): Checks {
     paragraphs[after] = question(`paragraph:${after}`, check, where,
       blocks.map((block) => ({ block, range: { start: 0, end: block.text.length } })))
   }
-  const missing = book.blocks.filter((b) => !covered.has(b.id)).map((b) => b.id)
+  const missing = section.blocks.filter((b) => !covered.has(b.id)).map((b) => b.id)
   if (missing.length) throw new Error(`Blocks without a paragraph check: ${missing.join(', ')}`)
 
   const pages: Checks['pages'] = {}
   for (const check of file.pages) {
     const where = `Page ${check.page} check`
-    if (check.page < book.firstPage || check.page > book.lastPage) throw new Error(`${where}: page outside this section`)
+    if (check.page < section.firstPage || check.page > section.lastPage) throw new Error(`${where}: page outside this section`)
     if (pages[check.page]) throw new Error(`${where}: page has two checks`)
-    const places = book.blocks.flatMap((block) => {
+    const places = section.blocks.flatMap((block) => {
       const range = pageRange(block, check.page)
       return range ? [{ block, range }] : []
     })
     pages[check.page] = question(`page:${check.page}`, check, where, places)
   }
-  for (let page = book.firstPage; page <= book.lastPage; page++) {
+  for (let page = section.firstPage; page <= section.lastPage; page++) {
     if (!pages[page]) throw new Error(`Page ${page} has no page check`)
   }
   return { paragraphs, pages }
 }
 
-export const checks = loadChecks(section, data as CheckFile)
+const loaded = checkFiles.map((file) => {
+  const section = book.find((s) => s.id === file.section)
+  if (!section) throw new Error(`Checks are for "${file.section}", which is not a section of the book`)
+  return loadChecks(section, file)
+})
+
+/** Ids of the sections whose checks are written. */
+export const sectionsWithChecks = new Set(checkFiles.map((file) => file.section))
 
 /** Paragraph checks by the id of the block they follow. Blocks inside a longer passage have none. */
-export const paragraphQuestions = checks.paragraphs
+export const paragraphQuestions: Record<string, Question> = Object.assign({}, ...loaded.map((checks) => checks.paragraphs))
 
-export function pageQuestion(page: number): Question {
-  return checks.pages[page]
+const pageQuestions: Record<number, Question> = Object.assign({}, ...loaded.map((checks) => checks.pages))
+/** The check for a printed page, when its chapter has checks. */
+export function pageQuestion(page: number): Question | undefined {
+  return pageQuestions[page]
 }

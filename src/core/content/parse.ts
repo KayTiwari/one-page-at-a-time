@@ -8,14 +8,15 @@ export function parseSource(source: string): Section {
   let blockPage = 0
   let lines: string[] = []
   let breaks: PageBreak[] = []
-  let table = false
+  // Inside @table or @verse, lines keep their breaks and blank lines do not end the block.
+  let mode: 'text' | 'table' | 'verse' = 'text'
   let title = ''
   let label = ''
   let id = ''
 
   function flush() {
     if (!lines.length) return
-    const raw = lines.join(table ? '\n' : ' ')
+    const raw = lines.join(mode === 'text' ? ' ' : '\n')
     const emphasis: Range[] = []
     let text = ''
     let italicStart: number | null = null
@@ -29,7 +30,7 @@ export function parseSource(source: string): Section {
     const n = (counts.get(blockPage) ?? 0) + 1
     counts.set(blockPage, n)
     const cells: TableCell[] = []
-    if (table) {
+    if (mode === 'table') {
       let offset = 0
       text.split('\n').forEach((rowText, row) => {
         rowText.split('|').forEach((cell, col) => {
@@ -38,13 +39,13 @@ export function parseSource(source: string): Section {
         })
       })
     }
-    const step = text.match(/^(\d+\.)\s/)
-    const item = text.match(/^(\([a-z]\))\s/)
+    const step = mode === 'text' ? text.match(/^(\d+\.)\s/) : null
+    const item = mode === 'text' ? text.match(/^(\([a-z]\))\s/) : null
     blocks.push({
       id: `${blockPage}.${n}`, page: blockPage, text,
-      kind: table ? 'table' : step ? 'step' : item ? 'item' : 'paragraph',
+      kind: mode !== 'text' ? mode : step ? 'step' : item ? 'item' : 'paragraph',
       ...(step || item ? { label: (step || item)![1] } : {}),
-      emphasis, pageBreaks, ...(table ? { cells } : {}),
+      emphasis, pageBreaks, ...(mode === 'table' ? { cells } : {}),
     })
     lines = []
     breaks = []
@@ -59,11 +60,11 @@ export function parseSource(source: string): Section {
       page = Number(line.slice(6))
       if (!Number.isInteger(page) || page < 1) throw new Error(`Invalid page marker: ${line}`)
       if (lines.length) breaks.push({ at: lines.join(' ').length + 1, page })
-    } else if (line === '@table') { flush(); table = true }
-    else if (line === '@end') { flush(); table = false }
-    else if (!line.trim()) { if (!table) flush() }
+    } else if (line === '@table' || line === '@verse') { flush(); mode = line === '@table' ? 'table' : 'verse' }
+    else if (line === '@end') { flush(); mode = 'text' }
+    else if (!line.trim()) { if (mode === 'text') flush() }
     else {
-      if (!table && /^(?:\d+\.|\([a-z]\))\s/.test(line)) flush()
+      if (mode === 'text' && /^(?:\d+\.|\([a-z]\))\s/.test(line)) flush()
       if (!lines.length) blockPage = page
       lines.push(line.trim())
     }

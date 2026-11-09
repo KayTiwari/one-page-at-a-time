@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import data from '../../../content/checks/how-it-works.json'
-import { section } from './pages'
+import { checkFiles } from './generated'
+import { book } from './pages'
 import { loadChecks, type CheckFile } from './questions'
 import type { Section } from './types'
 
-const file = data as CheckFile
-const book: Section = {
+const sample: Section = {
   id: 'sample', label: 'Chapter 1', title: 'Sample', firstPage: 1, lastPage: 2,
   blocks: [
     { id: '1.1', kind: 'paragraph', page: 1, text: 'An honest beginning matters.', emphasis: [], pageBreaks: [{ at: 10, page: 2 }] },
@@ -22,14 +21,14 @@ const valid = (): CheckFile => ({
 
 describe('check validation', () => {
   it('places each check after its passage and locates quotes in the text', () => {
-    const checks = loadChecks(book, valid())
+    const checks = loadChecks(sample, valid())
     expect(Object.keys(checks.paragraphs)).toEqual(['1.1', '2.2'])
     expect(checks.paragraphs['2.2'].quote).toEqual({ blockId: '2.2', start: 3, end: 14 })
     expect(checks.pages[2].quote).toEqual({ blockId: '1.1', start: 10, end: 27 })
   })
 
   it('rejects checks that would land in the wrong place or quote the wrong words', () => {
-    const broken = (edit: (f: CheckFile) => void) => { const f = valid(); edit(f); return () => loadChecks(book, f) }
+    const broken = (edit: (f: CheckFile) => void) => { const f = valid(); edit(f); return () => loadChecks(sample, f) }
     expect(broken((f) => { f.paragraphs[0].covers = ['9.9'] })).toThrow(/unknown block/)
     expect(broken((f) => { f.paragraphs[1].covers = ['2.2', '2.1'] })).toThrow(/not consecutive/)
     expect(broken((f) => { f.paragraphs.pop() })).toThrow(/without a paragraph check/)
@@ -41,7 +40,8 @@ describe('check validation', () => {
   })
 })
 
-describe('authored checks for How It Works', () => {
+describe.each(checkFiles.map((file) => [file.section, file] as const))('authored checks for %s', (_, file) => {
+  const section = book.find((s) => s.id === file.section)!
   const all = [...file.paragraphs, ...file.pages]
   const words = (s: string) => s.trim().split(/\s+/).length
   const ours = (c: (typeof all)[number]) => [c.prompt, c.explanation, ...c.options]
@@ -64,7 +64,7 @@ describe('authored checks for How It Works', () => {
 
   it('follows the copy rules in everything written for the app', () => {
     for (const text of all.flatMap(ours)) {
-      expect(text, text).not.toMatch(/—/)
+      expect(text, text).not.toMatch(/\u2014/)
       expect(text, text).not.toMatch(/\bactually\b/i)
       expect(text, text).not.toMatch(/!/)
       expect(text, text).not.toMatch(/^(correct|wrong)\b/i)

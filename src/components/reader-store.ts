@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { pages, section, slicesForPage } from '@/core/content/pages'
+import { pages, slicesForPage } from '@/core/content/pages'
 import { rankVoices, WebSpeechNarrator } from '@/core/narration/web-speech'
 import { decodeState, encodeState, initialState, STORAGE_KEY, type ReaderState } from '@/core/storage'
 
@@ -44,7 +44,7 @@ function load(): Snapshot {
   if (pages.includes(linked) && linked !== state.page) {
     const moved = state.page !== initialState.page || state.blockId !== initialState.blockId || state.offset !== initialState.offset
     if (persist && lastSaved && moved) replaced = { page: state.page, blockId: state.blockId, offset: state.offset }
-    const first = slicesForPage(section, linked)[0]
+    const first = slicesForPage(linked)[0]
     state = { ...state, page: linked, blockId: first.block.id, offset: first.start }
   }
   return { state, saving: persist ? 'saved' : 'session' }

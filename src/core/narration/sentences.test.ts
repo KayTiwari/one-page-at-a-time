@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { pages, section, slicesForPage } from '../content/pages'
+import { blocks, book, pages, slicesForPage, slicesOf } from '../content/pages'
 import { sentenceAt, sentenceRanges, speechText, trimRange } from './sentences'
 
 const DASH = '\u2014'
+const section = book.find((s) => s.id === 'how-it-works')!
 const split = (text: string, maxLength?: number) => sentenceRanges(text, maxLength).map((range) => {
   const { start, end } = trimRange(text, range)
   return text.slice(start, end)
@@ -95,10 +96,10 @@ describe('sentence ranges', () => {
     expect(pieces[1]).toMatch(/^politicians and reformers/)
   })
 
-  it('covers every passage of the chapter with sentences short enough to speak', () => {
+  it('covers every passage of the book with sentences short enough to speak', () => {
     const texts = [
-      ...section.blocks.map((block) => block.text),
-      ...pages.flatMap((page) => slicesForPage(section, page).map((slice) => slice.block.text.slice(slice.start, slice.end))),
+      ...blocks.map((block) => block.text),
+      ...pages.flatMap((page) => slicesForPage(page).map((slice) => slice.block.text.slice(slice.start, slice.end))),
     ]
     for (const text of texts) {
       expectCoverage(text)
@@ -107,7 +108,7 @@ describe('sentence ranges', () => {
         expect(piece).not.toMatch(/^[\s|]|[\s|]$|\b(?:Mr|Mrs|Dr)\.$/)
       }
     }
-    for (const block of section.blocks.filter((b) => b.label)) expect(split(block.text)[0].startsWith(`${block.label} `)).toBe(true)
+    for (const block of blocks.filter((b) => b.label)) expect(split(block.text)[0].startsWith(`${block.label} `)).toBe(true)
   })
 })
 
@@ -121,7 +122,7 @@ describe('the sentence at an offset', () => {
   })
 
   it('finishes the sentences that a printed page break cuts, and leaves breaks between sentences alone', () => {
-    const cut = pages.flatMap((page) => slicesForPage(section, page)).filter((slice) => !slice.endsParagraph)
+    const cut = Array.from({ length: section.lastPage - section.firstPage + 1 }, (_, i) => slicesOf(section, section.firstPage + i)).flat().filter((slice) => !slice.endsParagraph)
     const finished = cut.map((slice) => {
       const end = sentenceAt(slice.block.text, slice.end - 1).end
       return end > slice.end ? `${slice.block.id}: ${slice.block.text.slice(slice.end, end)}` : `${slice.block.id}: at a sentence end`
