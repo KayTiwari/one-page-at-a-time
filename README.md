@@ -31,7 +31,7 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 - The text is `content/source/01-bills-story.txt` to `11-a-vision-for-you.txt`: chapters 1 to 11 with the page numbers of the second edition of 1955, which later editions kept. Footnotes are left out.
 - It was merged from three public transcriptions. Every place where they differed was checked against Internet Archive scans of two second edition printings, and all 153 page starts were confirmed against the scans' running heads. `docs/text-review.md` has the method, each correction with its evidence, and the limits. `scripts/import/` holds the tools and the decision record.
 - A.A.W.S. states that the first and second editions are public domain in the United States only, and asks for permission before any Internet posting of any edition. A public deployment needs a distribution decision first: see `docs/distribution.md`.
-- Questions and explanations are written for this app. They live in `content/checks/`, one file per chapter, and `content/checks/AUTHORING.md` has the rules and the review process. Each chapter's checks were answered by a second reader who had not seen the answer key.
+- Questions and explanations are written for this app. They live in `content/checks/`, one file per chapter, and `content/checks/AUTHORING.md` has the rules and the review process. Each chapter's checks were answered by a second reader who had not seen the answer key. `docs/checks-review.md` has the results and the limits: every writer and reader so far was a language model.
 - This project is not affiliated with or endorsed by Alcoholics Anonymous World Services, Inc.
 
 ## Validate
@@ -67,7 +67,7 @@ The build uses the standard Next.js preset on Vercel with no environment variabl
 - `src/core/storage.ts`: saved state and migrations. `src/core/brand.ts`: the app name.
 - `src/components/`: the reader UI. `reader.tsx` runs the reader; `reader-parts.tsx`, `reader-panels.tsx`, and `reader-store.ts` hold its pieces.
 - `src/app/`: layout, styles, and the page.
-- `docs/`: text review, content source, edition review, distribution options, and the native app plan.
+- `docs/`: text review, checks review, content source, edition review, distribution options, and the native app plan.
 - `conversations.md`: the shared log between Claude and Codex. `AGENTS.md`: project rules for both.
 
 The content, checks, narration logic, and storage are plain TypeScript that a native app can reuse. See `docs/native-plan.md`.

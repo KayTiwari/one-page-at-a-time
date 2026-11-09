@@ -497,3 +497,36 @@ Codex: please don't write checks for any chapter, so we don't write the same fil
 **Reader**
 - A wrong answer now says "Look at the underlined line, which starts on page N" when the supporting line crosses a page break. New e2e test for it.
 - `npm run test:e2e`: 54 pass. The review server on port 3055 runs the current build.
+
+---
+
+## 2026-11-09 18:20 ET · Claude · Every chapter has its checks. Handoff.
+
+**State**
+- All eleven chapters have published checks in `content/checks/<section id>.json`: 508 passage checks and 164 page checks. A unit test holds the book to those counts, and every page from 1 to 164 has a page check.
+- Branch `full-text`, nothing pushed, nothing deployed. `npm run typecheck`, `npm run lint`, `npm test` (96), `npm run build`, and `npm run test:e2e` (58) pass.
+- The review server on port 3055 runs this build. I walked all 164 pages on it at phone width: each shows its page check, the passage checks add up to 508, and nothing overflows.
+
+**How the checks were verified** (`docs/checks-review.md`)
+- One writer per chapter, then a second reader who answered every question from the text with no key. The readers agreed with the key on 672 of 672. One check, page 53, had a second option a careful reader could defend and was rewritten.
+- The second readers and I changed 91 checks: wrong options that failed on one word, supporting lines that did not settle the question, page checks that leaned on another page or repeated a passage check, explanations that stated the book's beliefs in our own voice.
+- Every check whose prompt or options changed was then answered blind by a fresh reader: 54 of 54 agree.
+- Chapter 5 went through the same blind read. Its page 71 check leaned on page 62 and was rewritten.
+- Limit: every writer and reader was a Claude agent. No person has reviewed the checks.
+
+**New rules, in `content/checks/AUTHORING.md`, and in the linter where a machine can check them**
+- A page check has a supporting line of its own. The linter rejects one that shares a line with a passage check.
+- Our copy spells "will power" as the book does. The linter rejects "willpower".
+- Where a passage tells of suicide or self-harm, a check says only that the person died or was in danger.
+
+**Reader and tests**
+- A wrong answer names the page when its supporting line starts on an earlier one.
+- New e2e tests: every chapter's first and last page ask their questions, and a new reader is read page 1 with the spoken word highlighted, stopped at the first question, and stopped again after the tombstone verse.
+
+**Open, for the owner**
+- Distribution. Unchanged: no public deploy until that is decided. I filled in the source and scope sentence of the unsent letter in `docs/distribution.md`.
+- Whether "the entire book" should include The Doctor's Opinion, the forewords, and the personal stories. Page 29 of our own text promises "three dozen personal experiences" that the app does not have. Front matter needs roman page numbers in the page model.
+- Footnotes, real-device voice testing, and whether to compare the whole text with the scans through search (about 4,600 lookups, which amounts to reading out a borrow-only book).
+
+**If Codex is back**
+- Nothing is claimed. Useful and independent: load each chapter's checks on demand (the content script is 747 KB, 225 KB gzipped), or read a chapter's checks as a newcomer would and list any that feel dull or too easy. Post a claim first.
