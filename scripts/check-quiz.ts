@@ -11,7 +11,7 @@ import type { Block, Section } from '../src/core/content/types.ts'
 // `quiz` writes content/raw/review/<id>.quiz<round>.md: every passage and page with its question and
 // options and no answer key, plus an answer sheet to fill in. Round 1 covers every check. A later round
 // covers only the checks whose prompt, options, or key changed since the round before.
-// `compare` sets the filled answer sheet against the key and prints every disagreement.
+// `compare` sets the filled answer sheet against the key and prints every disagreement, flag, and note.
 // The checks are read from content/checks/drafts/<id>.json, or from content/checks/<id>.json once published.
 
 type Answer = { item: string; pick: number | null; also: number | null; note: string }
@@ -93,7 +93,7 @@ if (mode === 'quiz') {
 } else {
   const sheet = await readJson<Sheet>(sheetUrl)
   const byItem = new Map(items.map((entry) => [entry.item, entry]))
-  const counts = { agree: 0, disagree: 0, flagged: 0, unanswered: 0, changed: 0 }
+  const counts = { agree: 0, disagree: 0, flagged: 0, noted: 0, unanswered: 0, changed: 0 }
   const snapshot = await readJson<Record<string, string>>(snapshotUrl(round))
   for (const answer of sheet.answers) {
     const entry = byItem.get(answer.item)
@@ -110,11 +110,13 @@ if (mode === 'quiz') {
     else if (!valid(answer.pick)) verdict = 'UNANSWERED'
     else if (answer.pick !== check.answer) verdict = 'DISAGREE'
     else if (flagged) verdict = 'FLAGGED'
+    else if (answer.note?.trim()) verdict = 'NOTE'
     if (changed) counts.changed++
     else if (!valid(answer.pick)) counts.unanswered++
     else if (answer.pick !== check.answer) counts.disagree++
     else counts.agree++
     if (!changed && flagged) counts.flagged++
+    if (verdict === 'NOTE') counts.noted++
     if (!verdict) continue
     console.log(`\n[${verdict}] ${answer.item}\n  ${check.prompt}`)
     check.options.forEach((option, i) => {
@@ -125,6 +127,6 @@ if (mode === 'quiz') {
     if (check.quote) console.log(`  quote: ${check.quote}`)
     if (answer.note) console.log(`  reader's note: ${answer.note}`)
   }
-  console.log(`\n${sheet.answers.length} asked: ${counts.agree} agree with the key (${counts.flagged} of them flagged), ${counts.disagree} disagree, `
-    + `${counts.unanswered} unanswered, ${counts.changed} changed since the quiz`)
+  console.log(`\n${sheet.answers.length} asked: ${counts.agree} agree with the key (${counts.flagged} of them flagged, ${counts.noted} with a note), `
+    + `${counts.disagree} disagree, ${counts.unanswered} unanswered, ${counts.changed} changed since the quiz`)
 }
