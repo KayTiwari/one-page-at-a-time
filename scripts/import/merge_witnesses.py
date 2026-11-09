@@ -556,10 +556,11 @@ def merge(chapter, patches, accepted, b_lines, report):
         return k
 
     def marks_before(offset):
-        """How many punctuation marks B prints between the previous letter and a marker."""
+        """How many punctuation marks B prints between the previous letter and a marker, and all the marks in that gap."""
         j = b.letter_after(offset)
-        before = b.text[(b.pos[j - 1] + 1 if j else 0):offset]
-        return len(re.sub(r'\s', '', canon(before, 'B').replace(SOFT, '')))
+        start = b.pos[j - 1] + 1 if j else 0
+        bare = lambda text: re.sub(r'\s', '', canon(text, 'B').replace(SOFT, ''))
+        return len(bare(b.text[start:offset])), bare(b.text[start:(b.pos[j] if j < len(b.pos) else len(b.text))])
 
     para_b, display_b, page_b, marks = set(), set(), {}, {}
     for offset, ch in enumerate(b.text):
@@ -627,7 +628,9 @@ def merge(chapter, patches, accepted, b_lines, report):
             gap = gaps[k - 1]
             para, page, line = k in para_b, page_start.get(k), k in display_b and k not in para_b
             if para or page or line:
-                left, right = split_gap(gap, marks.get(k))
+                # B says where the break falls among the marks, as long as it prints the same marks.
+                count, printed = marks.get(k, (None, None))
+                left, right = split_gap(gap, count if printed == gap.replace(' ', '') else None)
                 buf.append(left)
                 if in_italic and para:
                     buf.append('_')

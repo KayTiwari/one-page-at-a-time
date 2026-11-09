@@ -8,6 +8,7 @@ A's reading and B's reading in what comes back.
 
     python3 scripts/import/referee.py            # query, then print verdicts
     python3 scripts/import/referee.py --apply    # also record clear verdicts in patches.json and accepted.json
+    python3 scripts/import/referee.py --pages    # check where each printed page starts, from content/source/
 
 Run merge_witnesses.py first, and again after --apply. Answers are cached in content/raw/ia-cache.json.
 """
@@ -105,7 +106,62 @@ def overlap(x, y):
     return any(' '.join(words[i:i + 3]) in y for i in range(max(1, len(words) - 2)))
 
 
+def page_starts():
+    """Checks each page start in content/source/ against the running heads in the scans.
+
+    The scanned text runs straight through the page tops, so a search for a page's first words
+    comes back with the running head and page number just before them.
+    """
+    results = {}
+    for path in sorted((ROOT / 'content' / 'source').glob('*.txt')):
+        text = path.read_text(encoding='utf-8')
+        title = re.search(r'^# [^|]*\| (.+)$', text, re.M).group(1)
+        starts = [(int(m.group(1)), m.end()) for m in re.finditer(r'^@page (\d+)$', text, re.M)]
+        for page, offset in starts[1:]:  # a chapter's first page has no running head
+            body = re.sub(r'^@.*$', ' ', text[offset:offset + 900], flags=re.M).replace('_', '')
+            tokens = body.split()[:14]
+            bare = [re.sub(r'^[^A-Za-z]+|[^A-Za-z]+$', '', token) for token in tokens]
+            phrase = None
+            for skip in range(6):
+                run = []
+                for word in bare[skip:]:
+                    if not word.isalpha():
+                        break
+                    run.append(word)
+                if len(run) >= 4:
+                    phrase = ' '.join(run[:6])
+                    break
+            ours = ''.join(ch for ch in ' '.join(tokens).lower() if ch.isalnum())
+            outcome, shown = 'no phrase', ''
+            for scan in SCANS if phrase else []:
+                for fragment in fragments(scan, phrase):
+                    before, _, rest = fragment.partition('{{{')
+                    head = re.search(rf'\b{page}\s+ALCOHOLICS\s+ANONYMOUS\b|[A-Z][A-Z\u2019\' ]{{5,}}\s+{page}\b', before)
+                    shown = shown or tidy(fragment)
+                    if not head:
+                        outcome = outcome if outcome == 'confirmed' else 'head not seen'
+                        continue
+                    after = ''.join(ch for ch in tidy(before[head.end():] + rest).lower() if ch.isalnum())
+                    extra = after.find(ours[:24])
+                    outcome, shown = ('confirmed' if 0 <= extra <= 14 else 'words differ'), tidy(fragment)
+                    break
+                if outcome == 'confirmed':
+                    break
+            results[page] = dict(chapter=title, phrase=phrase, outcome=outcome, scan=shown)
+    (RAW / 'page-starts.json').write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
+    counts = {}
+    for item in results.values():
+        counts[item['outcome']] = counts.get(item['outcome'], 0) + 1
+    print(f'page starts checked: {len(results)}  ' + '  '.join(f'{k}: {v}' for k, v in sorted(counts.items())))
+    for page, item in results.items():
+        if item['outcome'] != 'confirmed':
+            print(f"  p{page} {item['outcome']}: {item['phrase']!r} -> {item['scan'][:150]}")
+
+
 def main(argv):
+    if '--pages' in argv:
+        page_starts()
+        return
     apply = '--apply' in argv
     report = json.loads((RAW / 'merge-report.json').read_text(encoding='utf-8'))
     patches = json.loads((HERE / 'patches.json').read_text(encoding='utf-8')) if (HERE / 'patches.json').exists() else []

@@ -224,7 +224,12 @@
    "page": 60,
    "text": "Being convinced, we were at Step Three, which is that we decided to turn our will and our life over to God as we understood Him. Just what do we mean by that, and just what do we do?",
    "kind": "paragraph",
-   "emphasis": [],
+   "emphasis": [
+    {
+     "start": 17,
+     "end": 38
+    }
+   ],
    "pageBreaks": []
   },
   {
@@ -298,7 +303,12 @@
    "page": 63,
    "text": "We were now at Step Three. Many of us said to our Maker, as we understood Him: “God, I offer myself to Thee—to build with me and to do with me as Thou wilt. Relieve me of the bondage of self, that I may better do Thy will. Take away my difficulties, that victory over them may bear witness to those I would help of Thy Power, Thy Love, and Thy Way of life. May I do Thy will always!” We thought well before taking this step making sure we were ready; that we could at last abandon ourselves utterly to Him.",
    "kind": "paragraph",
-   "emphasis": [],
+   "emphasis": [
+    {
+     "start": 57,
+     "end": 77
+    }
+   ],
    "pageBreaks": []
   },
   {
@@ -327,7 +337,12 @@
    "page": 64,
    "text": "Therefore, we started upon a personal inventory. This was Step Four. A business which takes no regular inventory usually goes broke. Taking a commercial inventory is a fact-finding and a fact-facing process. It is an effort to discover the truth about the stock-in-trade. One object is to disclose damaged or unsalable goods, to get rid of them promptly and without regret. If the owner of the business is to be successful, he cannot fool himself about values.",
    "kind": "paragraph",
-   "emphasis": [],
+   "emphasis": [
+    {
+     "start": 49,
+     "end": 67
+    }
+   ],
    "pageBreaks": []
   },
   {
@@ -508,7 +523,12 @@
    "page": 65,
    "text": "We went back through our lives. Nothing counted but thoroughness and honesty. When we were finished we considered it carefully. The first thing apparent was that this world and its people were often quite wrong. To conclude that others were wrong was as far as most of us ever got. The usual outcome was that people continued to wrong us and we stayed sore. Sometimes it was remorse and then we were sore at ourselves. But the more we fought and tried to have our own way, the worse matters got. As in war, the victor only seemed to win. Our moments of triumph were short-lived.",
    "kind": "paragraph",
-   "emphasis": [],
+   "emphasis": [
+    {
+     "start": 523,
+     "end": 529
+    }
+   ],
    "pageBreaks": [
     {
      "at": 153,

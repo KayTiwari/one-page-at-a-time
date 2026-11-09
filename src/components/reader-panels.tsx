@@ -179,7 +179,8 @@ export function ShortcutsPanel({ enabled }: { enabled: boolean }) {
 
 export function SourcePanel() {
   return <div className="source">
-    <p>The text is How It Works, pages 58 to 71, from a transcription of <cite>Alcoholics Anonymous</cite>, first published in 1939. The page numbers appear to follow the second edition of 1955, which later editions kept. The exact printing is still being verified against a scan.</p>
+    <p>The text is chapters 1 to 11 of <cite>Alcoholics Anonymous</cite>, pages 1 to 164, with the page numbers of the second edition of 1955, which later editions kept.</p>
+    <p>It was put together from three public transcriptions. Every place where they differed was checked against scans of second edition printings held by the Internet Archive. Footnotes are left out.</p>
     <p>Alcoholics Anonymous World Services, Inc. (A.A.W.S.) states that the first and second editions of the book are in the public domain in the United States only.</p>
     <p>The questions and explanations are written for this app.</p>
     <p>This app is not affiliated with or endorsed by Alcoholics Anonymous World Services, Inc.</p>
