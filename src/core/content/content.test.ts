@@ -64,6 +64,12 @@ describe('book content and original page references', () => {
     }
   })
 
+  it('asks a question after every passage and on every page of the book', () => {
+    expect([...sectionsWithChecks].sort()).toEqual(book.map((section) => section.id).sort())
+    expect(Object.keys(paragraphQuestions)).toHaveLength(508)
+    expect(pages.filter((page) => pageQuestion(page))).toHaveLength(164)
+  })
+
   it('shows table quotes without their raw cell separators', () => {
     const table = blocks.find((block) => block.kind === 'table')!.text
     const quote = (from: string, to: string) => readableQuote(table.slice(table.indexOf(from), table.indexOf(to) + to.length))

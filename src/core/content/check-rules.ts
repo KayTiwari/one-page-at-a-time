@@ -1,5 +1,5 @@
 import { passagesOf } from './passages'
-import { loadChecks, type CheckFile } from './questions'
+import { loadChecks, type CheckFile, type Checks } from './questions'
 import type { Section } from './types'
 
 const count = (text: string) => text.trim().split(/\s+/).length
@@ -13,8 +13,9 @@ const HAND_GROUPED = new Set(['how-it-works'])
  * Empty when the file is ready to publish. It cannot judge whether an answer is right: a reviewer does that.
  */
 export function lintChecks(section: Section, file: CheckFile): string[] {
+  let loaded: Checks
   try {
-    loadChecks(section, file)
+    loaded = loadChecks(section, file)
   } catch (error) {
     return [(error as Error).message]
   }
@@ -44,12 +45,19 @@ export function lintChecks(section: Section, file: CheckFile): string[] {
       if (text.includes('!')) problems.push(`${where}: ${name} has an exclamation mark.`)
       if (/["']/.test(text)) problems.push(`${where}: ${name} has a straight quote or apostrophe. Use “ ” and ’.`)
       if (/\s{2}|^\s|\s$/.test(text)) problems.push(`${where}: ${name} has stray spaces.`)
+      if (/willpower/i.test(text)) problems.push(`${where}: ${name} should spell “will power” as the book prints it.`)
     }
     for (const [name, text] of [['prompt', prompt], ['explanation', explanation]]) {
       if (/,\s+not\s|\brather than\b/i.test(text)) problems.push(`${where}: ${name} sets one thing against another ("X, not Y"). State the point directly.`)
     }
     if (/^(correct|wrong|right|yes|no)\b/i.test(explanation)) problems.push(`${where}: explanation opens with a verdict. It shows after any answer.`)
     if (!/[.?]$/.test(explanation)) problems.push(`${where}: explanation should end with a period.`)
+  }
+  // A page check underlines a line of its own, so answering it shows the reader something new.
+  for (const [page, { quote }] of Object.entries(loaded.pages)) {
+    const shared = quote && Object.entries(loaded.paragraphs)
+      .find(([, other]) => other.quote?.blockId === quote.blockId && other.quote.start < quote.end && other.quote.end > quote.start)
+    if (shared) problems.push(`Page ${page} check: its quote is also underlined by the check after ${shared[0]}. Pick another line.`)
   }
   // The rules below look at the set as a whole, so a handful of checks cannot break them.
   if (all.length < 12) return problems

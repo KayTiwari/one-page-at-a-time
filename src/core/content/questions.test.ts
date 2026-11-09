@@ -78,7 +78,7 @@ describe('check rules', () => {
     blocks: [{ id: '1.1', kind: 'paragraph', page: 1, text, emphasis: [], pageBreaks: [] }] }
   const good = { prompt: 'What does the paragraph say matters?', options: ['A beginning', 'A long ending', 'A middle'], answer: 1,
     explanation: 'The paragraph says an honest beginning matters.' }
-  const file = (edit: Partial<typeof good> = {}, page: Partial<typeof good> = {}): CheckFile => ({
+  const file = (edit: Partial<typeof good> = {}, page: Partial<typeof good> & { quote?: string } = {}): CheckFile => ({
     section: 'sample', paragraphs: [{ covers: ['1.1'], ...good, answer: 0, quote: 'honest beginning', ...edit }], pages: [{ page: 1, ...good, ...page }] })
 
   it('passes a file that follows the rules', () => {
@@ -97,13 +97,16 @@ describe('check rules', () => {
     expect(lint({ prompt: Array(21).fill('word').join(' ') + '?' })).toMatch(/prompt is 21 words/)
     expect(lint({ quote: undefined })).toMatch(/needs a quote/)
     expect(lint({ quote: 'not in the text' })).toMatch(/quote not found/)
+    expect(lint({ explanation: 'The paragraph says willpower matters.' })).toMatch(/spell “will power”/)
+    expect(lintChecks(section, file({}, { quote: 'An honest beginning matters' })).join(' | ')).toMatch(/Page 1 check: its quote is also underlined by the check after 1\.1/)
+    expect(lintChecks(section, file({}, { quote: 'every reader who starts here' }))).toEqual([])
   })
 
   it('looks at a full set for answer positions, giveaway lengths, and repeated openings', () => {
     const filler = Array(45).fill('word').join(' ') + '.'
     const big: Section = { ...section, blocks: Array.from({ length: 12 }, (_, i) => ({ ...section.blocks[0], id: `1.${i + 1}`, text: `Block ${i + 1} ${filler}` })) }
     const set = (answerOf: (i: number) => number, optionsOf: (i: number) => string[], promptOf: (i: number) => string): CheckFile => ({
-      section: 'sample', pages: [{ page: 1, ...good, prompt: 'Which idea ties this page together?', quote: 'Block 1' }],
+      section: 'sample', pages: [{ page: 1, ...good, prompt: 'Which idea ties this page together?', quote: 'word word word.' }],
       paragraphs: big.blocks.map((block, i) => ({ covers: [block.id], ...good, answer: answerOf(i), options: optionsOf(i), prompt: promptOf(i), quote: `Block ${i + 1} word` })),
     })
     const even = (i: number) => i % 3

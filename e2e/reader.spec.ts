@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
+import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode } from './helpers/reader'
 import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'
 
@@ -9,6 +11,9 @@ const checkSelector = (id: string) => `[data-check="${id}"]`
 const EDITION_ID = 'basic-text-v1'
 const paragraphQuestions = Object.fromEntries(checks.paragraphs.map((q) => [q.covers.at(-1)!, { ...q, id: `paragraph:${q.covers.at(-1)}` }]))
 const pageQuestion = (number: number) => checks.pages.find((q) => q.page === number)!
+const generated = new URL('../src/core/content/generated/', import.meta.url)
+const chapters = readdirSync(generated).filter((name) => name.endsWith('.json')).sort()
+  .map((name) => JSON.parse(readFileSync(new URL(name, generated), 'utf8')) as typeof section)
 
 test('reader navigation fits desktop and phones and restores the chosen page', async ({ page }) => {
   await openReader(page)
@@ -505,4 +510,42 @@ test('a highlight saved by the one-chapter build still shows', async ({ page }) 
   await page.getByRole('dialog', { name: 'Notes', exact: true }).getByRole('button', { name: 'Close', exact: true }).click()
   await paragraphAction(page, 'Highlight paragraph 2')
   expect((await savedState(page)).annotations.map((annotation) => annotation.editionId)).toEqual([EDITION_ID, EDITION_ID])
+})
+
+test('every chapter asks its questions on its first and last page', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  for (const chapter of chapters) {
+    for (const number of [chapter.firstPage, chapter.lastPage]) {
+      await page.goto(`/?page=${number}`)
+      await ready(page)
+      await expect(page.getByRole('article', { name: `Page ${number}`, exact: true })).toBeVisible()
+      await expect(page.locator(checkSelector(`page:${number}`))).toBeVisible()
+      await expect(page.locator('.checks-off')).toHaveCount(0)
+    }
+    // A chapter's last passage ends on its last page, so its check is there too.
+    await expect(page.locator(checkSelector(`paragraph:${chapter.blocks.at(-1)!.id}`))).toBeVisible()
+  }
+})
+
+test('a new reader is read page 1 and stopped at each of its questions', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  const first = firstChapterChecks.paragraphs[0]
+  const second = firstChapterChecks.paragraphs[1]
+  expect(first.covers).toEqual(['1.1'])
+  expect(second.covers).toEqual(['1.2', '1.3'])
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page))[0].text).toMatch(/^War fever ran high/)
+  await drainVoice(page)
+  const card = page.locator(checkSelector('paragraph:1.1'))
+  await expect(card).toBeFocused()
+  await expect(page.locator('.dock-status')).toHaveText('Stopped for a question')
+  await card.locator('.option').nth(first.answer).click()
+  await expect(card.locator('.check-verdict')).toHaveText('Right.')
+  await card.getByRole('button', { name: 'Continue', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)?.text).toBe('We landed in England.')
+  // The tombstone verse shares a question with the sentence that introduces it.
+  await drainVoice(page)
+  await expect(page.locator(checkSelector('paragraph:1.2'))).toHaveCount(0)
+  await expect(page.locator(checkSelector('paragraph:1.3'))).toBeFocused()
+  expect((await voiceHistory(page)).at(-1)?.text).toBe('Or by pot.”')
 })
