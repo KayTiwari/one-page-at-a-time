@@ -88,7 +88,8 @@ def a_page(page, patches):
         count = len(pattern.findall(text))
         if count != 1:
             raise SystemExit(f'patch for page {page} must match once, matched {count} times: {patch["find"]!r}')
-        text = pattern.sub(lambda _: patch['replace'], text)
+        # A patch can also mark italics that neither B nor C carries, as <i>...</i>.
+        text = pattern.sub(lambda _: patch['replace'].replace('<i>', ION).replace('</i>', IOFF), text)
         patch['applied'] = True
     return text
 
@@ -124,8 +125,8 @@ def b_page(page, lines, footnotes):
     for row in body:
         indent = len(row) - len(row.lstrip(' '))
         content = row.strip().replace('*', '')  # footnote markers
-        if indent == 0:
-            state = 'text'
+        if indent <= 1:
+            state = 'text'  # one stray space is a slip; paragraphs are indented two
         elif indent <= 5 or LIST_ITEM.match(row):
             out.append(PARA)
             state = 'item' if LIST_ITEM.match(row) else 'text'
@@ -253,10 +254,11 @@ def canon(gap, witness):
     for mark in MARKS + '\n':
         gap = gap.replace(mark, '\x00')
     gap = gap.replace('“', '"').replace('”', '"').replace('‘', "'").replace('’', "'").replace('`', "'")
-    gap = re.sub(r'-{2,}', DASH, gap.replace(DASH, '--').replace('–', '--'))
+    gap = re.sub(r'-{3,}', '\x02', gap.replace(DASH, '--').replace('\u2013', '--'))  # a name left out: "Mr. B----"
+    gap = re.sub(r'-{2}', DASH, gap)
     if witness != 'B':
         gap = re.sub(r'[ \x00]+-[ \x00]+', DASH, gap)
-    gap = re.sub(r'[ \x00]*' + DASH + r'[ \x00]*', DASH, gap)
+    gap = re.sub(r'[ \x00]*' + DASH + r'[ \x00]*', DASH, gap).replace('\x02', DASH)
     gap = gap.replace('\x00', MAYBE if witness == 'A' else ' ')
     gap = re.sub(MAYBE + r'* +' + MAYBE + '*', ' ', gap)
     return re.sub(MAYBE + '+', MAYBE, re.sub(r' +', ' ', gap))
@@ -315,8 +317,8 @@ def smart_quotes(text, review):
             follows = after.lstrip("'")[:1]
             opening = follows.isalnum() and not (prev.isalnum() or (prev and prev in '.,;:!?'))
             out.append('“' if opening else '”')
-        elif prev.isalnum() and nxt.isalnum():
-            out.append('’')
+        elif (prev.isalnum() and nxt.isalnum()) or (prev == DASH and re.match(r's\b', after)):
+            out.append('\u2019')
         elif nxt.isalnum() and not prev.isalnum() and not (prev and prev in '.,;:!?'):
             word = re.match(r"[A-Za-z0-9']+", after).group(0)
             if word.lower() in ('em', 'til', 'tis', 'twas', 'round', 'cause'):
@@ -510,15 +512,9 @@ def merge(chapter, patches, accepted, b_lines, report):
         k0, k1 = atoms[index]
         word_b = ''.join(b.letter(ab[k]) if ab[k] >= 0 else a.letter(k) for k in range(k0, k1))
         conflict('case', index - 1, index + 1, a.word(index), word_b, [(a.pos[k0], a.pos[k1 - 1] + 1, word_b)])
-    italic_start = {atoms[s][0] for s, _ in runs}
-    italic_end = {atoms[e][1] - 1 for _, e in runs}
-    in_b = set()
-    for s, e in runs:
-        in_b.update(range(atoms[s][0], atoms[e][1]))
-    stats['italic_runs'] = len(runs)
-
-    # C's italics and paragraphs, placed on A's letters, to compare with B's.
-    para_c, flags, on, cursor = set(), {}, False, 0
+    # Italics: B sets them in capitals but skips single words, and C marks them with tags. A lost them, but its
+    # leftover line breaks show where a run began or ended, which settles the places where B and C differ.
+    c_flag, para_c, on, cursor = {}, set(), False, 0
     for ch in c.text:
         if ch == ION:
             on = True
@@ -527,22 +523,56 @@ def merge(chapter, patches, accepted, b_lines, report):
         elif ch == PARA:
             para_c.add(cursor)
         elif ch.isalnum():
-            flags[cursor] = on
+            c_flag[cursor] = on
             cursor += 1
     para_c = {back_c[j] for j in para_c if j in back_c}
-    differ = [k for k in range(n) if ac[k] >= 0 and a.letter(k).isalpha() and flags.get(ac[k], False) != (k in in_b)]
-    spans = []
-    for k in differ:
-        if spans and a.atom_of[k] - a.atom_of[spans[-1][1]] <= 1:
-            spans[-1][1] = k
-        else:
-            spans.append([k, k])
-    for k0, k1 in spans:
-        w0, w1 = a.atom_of[k0], a.atom_of[k1]
-        if w0 <= 1 and opening:
-            continue  # C italicises nothing here; the opening small capitals are B's
-        conflict('italic', w0 - 1, w1 + 1, text_a(w0, w1), f'italic in {"B" if k0 in in_b else "C"} only')
+    in_b = {i for s, e in runs for i in range(s, e + 1)}
+    in_c = {i for i, (k0, k1) in enumerate(atoms)
+            if any(ac[k] >= 0 for k in range(k0, k1)) and all(c_flag.get(ac[k], False) for k in range(k0, k1) if ac[k] >= 0)}
+    if opening:
+        in_c -= set(range(opening[0][1] + 1))
 
+    def broke(i):
+        """True when A breaks the line after atom i."""
+        return 0 <= i < len(atoms) - 1 and bool(re.search(r'[\n\u2029]', a.gap(atoms[i][1] - 1)))
+
+    def spans(indexes):
+        out = []
+        for i in sorted(indexes):
+            if out and i == out[-1][1] + 1:
+                out[-1][1] = i
+            else:
+                out.append([i, i])
+        return out
+
+    italic = in_b | in_c
+    for s0, e0 in spans(in_b - in_c):
+        # A and C agree the italics start after, or stop before, these words: B capitalised a whole line.
+        if (e0 + 1 in in_c and broke(e0)) or (s0 - 1 in in_c and broke(s0 - 1)):
+            italic -= set(range(s0, e0 + 1))
+        elif not c_missing:
+            conflict('italic', s0 - 1, e0 + 1, text_a(s0, e0), 'italic in B only')
+    for s0, e0 in spans(in_c - in_b):
+        if not (broke(s0 - 1) or broke(e0)):
+            conflict('italic', s0 - 1, e0 + 1, text_a(s0, e0), 'italic in C only')
+    # Italics marked by hand in a patch.
+    on = False
+    marked = set()
+    for offset, ch in enumerate(a.text):
+        if ch in (ION, IOFF):
+            on = ch == ION
+        elif on and ch.isalnum():
+            marked.add(a.atom_of[a.letter_after(offset)])
+    italic |= marked
+    # For review only: short stretches that A sets off with line breaks, away from any italics. A lost its
+    # italics but kept these breaks, so a stretch like this can be an italic passage that B and C both missed.
+    edges = [i for i in range(len(atoms) - 1) if broke(i)]
+    stats['set_off'] = []
+    for left, right in zip(edges, edges[1:]):
+        inside = set(range(left + 1, right + 1))
+        around = a.text[a.pos[atoms[left][1] - 1]:a.pos[atoms[min(right + 1, len(atoms) - 1)][0]]]
+        if 0 < len(inside) <= 8 and not (inside | {left, right + 1}) & italic and PARA not in around and PAGE not in around:
+            stats['set_off'].append(f'p. {a.page_at(atoms[left + 1][0])}: {text_a(left + 1, right)}')
     # Structure from B, placed on A's letters.
     def on_a(j):
         while j < len(b.pos) and j not in back:
@@ -605,6 +635,19 @@ def merge(chapter, patches, accepted, b_lines, report):
             conflict('page', a.atom_of[lo] - 1, a.atom_of[hi], f'page {page} starts {"earlier" if ka < kb else "later"} in A',
                      text_a(a.atom_of[lo], a.atom_of[hi] - 1))
     page_start = {k: page for page, k in start_b.items()}
+
+    # Italic runs, each kept inside one paragraph so its marks close before the paragraph's last punctuation.
+    runs = []
+    for s0, e0 in spans(italic):
+        start = s0
+        for i in range(s0 + 1, e0 + 1):
+            if atoms[i][0] in para_b:
+                runs.append((start, i - 1))
+                start = i
+        runs.append((start, e0))
+    italic_start = {atoms[s][0] for s, _ in runs}
+    italic_end = {atoms[e][1] - 1 for _, e in runs}
+    stats['italic_runs'] = len(runs)
 
     # Assemble: a list of blocks, each a list of ('text', str) and ('page', n) parts.
     blocks, parts, buf, in_italic = [], [], [], False

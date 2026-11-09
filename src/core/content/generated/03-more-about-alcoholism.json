@@ -26,7 +26,12 @@
    "page": 30,
    "text": "We alcoholics are men and women who have lost the ability to control our drinking. We know that no real alcoholic ever recovers control. All of us felt at times that we were regaining control, but such intervals—usually brief—were inevitably followed by still less control, which led in time to pitiful and incomprehensible demoralization. We are convinced to a man that alcoholics of our type are in the grip of a progressive illness. Over any considerable period we get worse, never better.",
    "kind": "paragraph",
-   "emphasis": [],
+   "emphasis": [
+    {
+     "start": 114,
+     "end": 118
+    }
+   ],
    "pageBreaks": []
   },
   {
@@ -45,7 +50,7 @@
   {
    "id": "31.1",
    "page": 31,
-   "text": "Despite all we can say, many who are real alcoholics are not going to believe they are in that class. By every form of self-deception and experimentation, they will try to prove themselves exceptions to the rule, therefore nonalcoholic. If anyone who is showing inability to control his drinking can do the right- about-face and drink like a gentleman, our hats are off to him. Heaven knows, we have tried hard enough and long enough to drink like other people!",
+   "text": "Despite all we can say, many who are real alcoholics are not going to believe they are in that class. By every form of self-deception and experimentation, they will try to prove themselves exceptions to the rule, therefore nonalcoholic. If anyone who is showing inability to control his drinking can do the right-about-face and drink like a gentleman, our hats are off to him. Heaven knows, we have tried hard enough and long enough to drink like other people!",
    "kind": "paragraph",
    "emphasis": [],
    "pageBreaks": []
@@ -337,7 +342,7 @@
   {
    "id": "41.1",
    "page": 41,
-   "text": "“I went to my hotel and leisurely dressed for dinner. As I crossed the threshold of the dining room, the thought came to mind that it would be nice to have a couple of cocktails with dinner. That was all. Nothing more. I ordered a cocktail and my meal. Then I ordered another cocktail. After dinner I decided to take a walk. When I returned to the hotel it struck me a highball would be fine before going to bed, so I stepped into the bar and had one. I remember having several more that night and plenty next morning. I have a shadowy recollection of being in an airplane bound for New York and of finding a friendly taxicab driver at the landing field instead of my wife. The driver escorted me about for several days. I know little of where I went or what I said and did. Then came the hospital with unbearable mental and physical suffering.",
+   "text": "“I went to my hotel and leisurely dressed for dinner. As I crossed the threshold of the dining room, the thought came to mind that it would be nice to have a couple of cocktails with dinner. That was all. Nothing more. I ordered a cocktail and my meal. Then I ordered another cocktail. After dinner I decided to take a walk. When I returned to the hotel it struck me a highball would be fine before going to bed, so I stepped into the bar and had one. I remember having several more that night and plenty next morning. I have a shadowy recollection of being in an airplane bound for New York, and of finding a friendly taxicab driver at the landing field instead of my wife. The driver escorted me about for several days. I know little of where I went or what I said and did. Then came the hospital with unbearable mental and physical suffering.",
    "kind": "paragraph",
    "emphasis": [
     {
