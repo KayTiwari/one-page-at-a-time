@@ -1,0 +1,757 @@
+{
+  "section": "we-agnostics",
+  "paragraphs": [
+    {
+      "covers": [
+        "44.1"
+      ],
+      "prompt": "What do the writers say may be the only thing that will conquer the illness they describe?",
+      "options": [
+        "An honest decision to quit",
+        "A spiritual experience",
+        "Control over the amount taken"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says someone who cannot quit entirely or control the amount may be suffering from an illness which only a spiritual experience will conquer.",
+      "quote": "you may be suffering from an illness which only a spiritual experience will conquer"
+    },
+    {
+      "covers": [
+        "44.2"
+      ],
+      "prompt": "Which two alternatives does the paragraph say are not always easy to face?",
+      "options": [
+        "An alcoholic death, or a life on a spiritual basis",
+        "A life of controlled drinking, or a life on a spiritual basis",
+        "An alcoholic death, or a life guided by a better philosophy"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph names the alternatives: to be doomed to an alcoholic death or to live on a spiritual basis. It says a spiritual experience seems impossible to one who feels atheist or agnostic.",
+      "quote": "To be doomed to an alcoholic death or to live on a spiritual basis are not always easy alternatives to face."
+    },
+    {
+      "covers": [
+        "44.3"
+      ],
+      "prompt": "Why do the writers tell a reader who doubts to “cheer up”?",
+      "options": [
+        "Most of them turned out not to be true alcoholics after all",
+        "Many of them recovered without any spiritual basis at all",
+        "About half of them once thought they were atheists or agnostics"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says something like half of the writers thought they were atheists or agnostics, and that their experience shows the reader need not be disconcerted.",
+      "quote": "But cheer up, something like half of us thought we were atheists or agnostics."
+    },
+    {
+      "covers": [
+        "44.4"
+      ],
+      "prompt": "According to the writers, what was missing when they tried to live by moral codes and philosophies?",
+      "options": [
+        "The wish to be moral",
+        "A good enough philosophy",
+        "The needed power"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers could will these things with all their might, but the needed power was missing and their human resources failed utterly.",
+      "quote": "we could will these things with all our might, but the needed power wasn’t there"
+    },
+    {
+      "covers": [
+        "45.1",
+        "45.2"
+      ],
+      "prompt": "The writers call lack of power their dilemma. What do they say is the book’s main object?",
+      "options": [
+        "To explain the fellowship to people who are new to it",
+        "To offer a moral code that is strong enough to live by",
+        "To help the reader find a Power greater than themselves"
+      ],
+      "answer": 2,
+      "explanation": "The passage says the book’s main object is to enable the reader to find a Power greater than themselves which will solve their problem.",
+      "quote": "Its main object is to enable you to find a Power greater than yourself which will solve your problem."
+    },
+    {
+      "covers": [
+        "45.3"
+      ],
+      "prompt": "Why do the writers list so many of their own past objections to faith here?",
+      "options": [
+        "To show those objections still seem sound to them",
+        "To show they know how a doubting newcomer feels",
+        "To show that few of them ever had such doubts"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph opens with “We know how he feels” and says the writers shared the newcomer’s honest doubt and prejudice, then lists objections they once held.",
+      "quote": "We have shared his honest doubt and prejudice."
+    },
+    {
+      "covers": [
+        "46.1"
+      ],
+      "prompt": "According to the writers, what was enough for them to begin getting results?",
+      "options": [
+        "Laying aside prejudice and being willing to believe",
+        "Reaching a full understanding of the Power they sought",
+        "Holding a firm belief with no doubt remaining"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says results began as soon as the writers laid aside prejudice and expressed even a willingness to believe, though none could fully define or comprehend that Power.",
+      "quote": "express even a willingness to believe in a Power greater than ourselves, we commenced to get results"
+    },
+    {
+      "covers": [
+        "46.2"
+      ],
+      "prompt": "What do the writers say they were relieved to discover about conceptions of God?",
+      "options": [
+        "They had to adopt the conception held by those who helped them",
+        "They could begin with their own conception, however inadequate",
+        "They had to agree on a single conception before going further"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the writers did not need to consider another’s conception of God, and that their own, however inadequate, was sufficient to make the approach.",
+      "quote": "Our own conception, however inadequate, was sufficient to make the approach and to effect a contact with Him."
+    },
+    {
+      "covers": [
+        "47.1"
+      ],
+      "prompt": "How do the writers ask the reader to treat spiritual terms found in the text?",
+      "options": [
+        "By asking honestly what the terms mean to the reader",
+        "By accepting the meanings the writers give to each term",
+        "By passing over the terms until belief has come"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that by God the writers mean the reader’s own conception, and asks that prejudice against spiritual terms not stop the reader from honestly asking what they mean.",
+      "quote": "Do not let any prejudice you may have against spiritual terms deter you from honestly asking yourself what they mean to you."
+    },
+    {
+      "covers": [
+        "47.2"
+      ],
+      "prompt": "What answer to their one short question do the writers call a cornerstone?",
+      "options": [
+        "That one believes fully, with no doubt of any kind remaining",
+        "That one believes, or is at least willing to believe",
+        "That one has worked out exactly what the Power is"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says a person who can say they believe, or are willing to believe, has the simple cornerstone on which an effective spiritual structure can be built.",
+      "quote": "As soon as a man can say that he does believe, or is willing to believe"
+    },
+    {
+      "covers": [
+        "47.3"
+      ],
+      "prompt": "Why was it “great news” to the writers that they could begin at a simpler level?",
+      "options": [
+        "They had assumed spiritual principles were of no use to anyone",
+        "They had assumed belief would come easily once they tried",
+        "They had assumed they must first accept many things on faith"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers had assumed they could not use spiritual principles unless they accepted many things on faith that seemed difficult to believe.",
+      "quote": "we had assumed we could not make use of spiritual principles unless we accepted many things on faith which seemed difficult to believe"
+    },
+    {
+      "covers": [
+        "47.4"
+      ],
+      "prompt": "In what sense do the writers call alcohol “a great persuader”?",
+      "options": [
+        "It showed them their objections to faith had been sound",
+        "It beat them into being open minded on spiritual matters",
+        "It left them too worn down to consider such questions"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says that, faced with alcoholic destruction, the writers soon became open minded on spiritual matters, and that alcohol finally beat them into a state of reasonableness.",
+      "quote": "Faced with alcoholic destruction, we soon became as open minded on spiritual matters as we had tried to be on other questions."
+    },
+    {
+      "covers": [
+        "48.1",
+        "48.2"
+      ],
+      "prompt": "According to the writers, why do people accept theories about electricity without a murmur of doubt?",
+      "options": [
+        "Without some assumption, what people see and use cannot be explained",
+        "Each of those theories has been fully proved by what the eye can see",
+        "Practical people of today take little interest in facts and results"
+      ],
+      "answer": 0,
+      "explanation": "The passage says such theories are accepted because it is impossible to explain what people see, feel, direct, and use without a reasonable assumption as a starting point.",
+      "quote": "it is impossible to explain what we see, feel, direct, and use, without a reasonable assumption as a starting point"
+    },
+    {
+      "covers": [
+        "48.3"
+      ],
+      "prompt": "What point do the writers make about “perfect visual proof”?",
+      "options": [
+        "People should hold off believing in anything until they have it",
+        "People have it for nearly everything that they believe",
+        "People already believe many things on good evidence without it"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says everybody believes in scores of assumptions that have good evidence but no perfect visual proof, and that outward appearances are not inward reality.",
+      "quote": "believes in scores of assumptions for which there is good evidence, but no perfect visual proof"
+    },
+    {
+      "covers": [
+        "48.4"
+      ],
+      "prompt": "What contrast do the writers draw using the example of the steel girder?",
+      "options": [
+        "They doubted both science on the girder and the idea of a Creative Intelligence",
+        "They doubted science on the girder but welcomed the idea of a Creative Intelligence",
+        "They accepted science on the girder but resisted the idea of a Creative Intelligence"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers had no reason to doubt science about the girder, yet set out to convince themselves that the suggestion of a Creative Intelligence was untrue.",
+      "quote": "right there our perverse streak comes to the surface and we laboriously set out to convince ourselves it isn’t so"
+    },
+    {
+      "covers": [
+        "49.1"
+      ],
+      "prompt": "What belief of their own do the writers look back on as “rather vain”?",
+      "options": [
+        "That human intelligence was the last word",
+        "That they were agents of an advancing Creation",
+        "That their conception of God was better than anyone else’s"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the writers chose to believe their human intelligence was the last word, the beginning and end of all, and they call that rather vain of themselves.",
+      "quote": "chose to believe that our human intelligence was the last word"
+    },
+    {
+      "covers": [
+        "49.2"
+      ],
+      "prompt": "What do the writers say they have learned about the various faiths?",
+      "options": [
+        "Their human frailties have kept them from giving people much of value",
+        "Despite human frailties, they have given purpose and direction to millions",
+        "Their freedom from human frailties has given direction to millions"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph asks the reader to lay aside prejudice, even against organized religion, and says that whatever their human frailties, faiths have given purpose and direction to millions.",
+      "quote": "whatever the human frailties of various faiths may be, those faiths have given purpose and direction to millions"
+    },
+    {
+      "covers": [
+        "50.1"
+      ],
+      "prompt": "What do the writers mean when they say they missed the forest for some of its trees?",
+      "options": [
+        "The good in some people kept them from seeing the flaws in spiritual life",
+        "The number of different faiths kept them from choosing any one",
+        "The flaws of some people kept them from seeing the good in spiritual life"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers looked at the human defects of these people, sometimes condemned them wholesale, and never gave the spiritual side of life a fair hearing.",
+      "quote": "We missed the reality and the beauty of the forest because we were diverted by the ugliness of some of its trees."
+    },
+    {
+      "covers": [
+        "50.2"
+      ],
+      "prompt": "How do the writers treat the wide variation in how each storyteller conceives of the Power?",
+      "options": [
+        "As a disagreement to be resolved before anyone can be helped",
+        "As a sign that some of the storytellers are mistaken",
+        "As a matter for each individual to settle for themselves"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says whether the writers agree with a particular approach or conception seems to make little difference, and that these are questions for each individual to settle.",
+      "quote": "They are questions for each individual to settle for himself."
+    },
+    {
+      "covers": [
+        "50.3"
+      ],
+      "prompt": "On what one point do the writers say the storytellers are “strikingly agreed”?",
+      "options": [
+        "Each believes in a Power greater than themselves",
+        "Each holds the same conception of what that Power is",
+        "Each recovered mainly through their own determination"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that on one proposition these men and women agree: every one of them has gained access to, and believes in, a Power greater than themselves.",
+      "quote": "Every one of them has gained access to, and believes in, a Power greater than himself."
+    },
+    {
+      "covers": [
+        "50.4"
+      ],
+      "prompt": "What do the writers offer in this paragraph as “a powerful reason why one should have faith”?",
+      "options": [
+        "The theories of science about how the material world works",
+        "The word of many people who say their lives changed",
+        "The teachings of the faiths that have guided millions"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says thousands declare a revolutionary change, and that when many hundreds can say the consciousness of the Presence of God is the most important fact of their lives, they present a powerful reason.",
+      "quote": "When many hundreds of people are able to say that the consciousness of the Presence of God is today the most important fact of their lives"
+    },
+    {
+      "covers": [
+        "51.1"
+      ],
+      "prompt": "According to the paragraph, what held back material progress in ancient times?",
+      "options": [
+        "Minds fettered by superstition, tradition, and fixed ideas",
+        "Intellect that fell well short of the best of today",
+        "A shortage of the tools and materials progress requires"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says ancient intellect was equal to the best of today, yet progress was slow because minds were fettered by superstition, tradition, and all sorts of fixed ideas.",
+      "quote": "men’s minds were fettered by superstition, tradition, and all sorts of fixed ideas"
+    },
+    {
+      "covers": [
+        "51.2"
+      ],
+      "prompt": "What does the example of the Wright brothers’ flight show, according to the writers?",
+      "options": [
+        "What the best minds had proved was later confirmed by events",
+        "What ordinary people hoped for turned out to be impossible",
+        "What the best minds called impossible soon became ordinary"
+      ],
+      "answer": 2,
+      "explanation": "The writers ask if some of them were as biased about the spirit as the ancients about the material. They recall that flight was held impossible, yet soon air travel was in full swing.",
+      "quote": "Only thirty years later the conquest of the air was almost an old story and airplane travel was in full swing."
+    },
+    {
+      "covers": [
+        "52.1"
+      ],
+      "prompt": "Why do the writers quote a longshoreman saying of a moon rocket, “I bet they do it”?",
+      "options": [
+        "To show how slowly people of the time gave up old ideas",
+        "To show how readily people of the time took up new ideas",
+        "To show how firmly people of the time doubted unproved things"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the writers’ generation has seen its thinking freed in most fields, and readily throws away a theory or gadget that does not work for something new that does.",
+      "quote": "Is not our age characterized by the ease with which we discard old ideas for new"
+    },
+    {
+      "covers": [
+        "52.2"
+      ],
+      "prompt": "What did the writers ask themselves about their troubles with relationships, fear, and unhappiness?",
+      "options": [
+        "Why not apply the same readiness to change their point of view",
+        "Why not wait for science to find a solution to them in good time",
+        "Why not accept such troubles as a normal part of anyone’s life"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the writers had to ask why they should not apply to their human problems the same readiness to change their point of view.",
+      "quote": "why we shouldn’t apply to our human problems this same readiness to change our point of view"
+    },
+    {
+      "covers": [
+        "52.3",
+        "52.4"
+      ],
+      "prompt": "According to the writers, what made them feel like those who insisted the Wrights would never fly?",
+      "options": [
+        "Seeing that “God-sufficiency” worked for other people",
+        "Seeing that self-sufficiency worked for other people",
+        "Seeing that nothing had worked for other people either"
+      ],
+      "answer": 0,
+      "explanation": "The passage says the writers were sticking to the idea that self-sufficiency would solve their problems, and felt like the Wrights’ doubters once others showed that “God-sufficiency” worked with them.",
+      "quote": "When others showed us that “God-sufficiency” worked with them, we began to feel like those who had insisted the Wrights would never fly."
+    },
+    {
+      "covers": [
+        "53.1"
+      ],
+      "prompt": "How do the writers describe their attitude toward logic now that they have faith?",
+      "options": [
+        "They once valued it but gave it up when they came to believe",
+        "They still value it and want to show their faith is reasonable",
+        "They never trusted it much, even before they came to believe"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the writers liked logic and still like it, so they take pains to tell why they think their present faith is reasonable.",
+      "quote": "Hence we are at pains to tell why we think our present faith is reasonable"
+    },
+    {
+      "covers": [
+        "53.2"
+      ],
+      "prompt": "What proposition do the writers say their crisis made them face?",
+      "options": [
+        "That God is either everything or else He is nothing",
+        "That God matters in some parts of life but not in others",
+        "That the question of God could wait until the crisis had passed"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that, crushed by a crisis they could not postpone or evade, the writers had to face the proposition that either God is everything or else He is nothing.",
+      "quote": "we had to fearlessly face the proposition that either God is everything or else He is nothing"
+    },
+    {
+      "covers": [
+        "53.3"
+      ],
+      "prompt": "In the Bridge of Reason image, what do the writers suggest kept them from stepping ashore?",
+      "options": [
+        "They had concluded that Reason pointed away from faith",
+        "They found no one waiting on the far side to welcome them",
+        "They had leaned heavily on Reason and did not want to lose it"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says Reason had brought the writers far toward faith, and suggests they had perhaps leaned too heavily on Reason and did not like to lose that support.",
+      "quote": "Perhaps we had been leaning too heavily on Reason that last mile and we did not like to lose our support."
+    },
+    {
+      "covers": [
+        "53.4"
+      ],
+      "prompt": "Looking more closely, what do the writers say they had put their faith in all along?",
+      "options": [
+        "The beliefs they were taught as children",
+        "Their own reasoning and ability to think",
+        "The word of others who had found faith"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the writers believed in their own reasoning and had confidence in their ability to think, and it calls that a sort of faith.",
+      "quote": "Did we not have confidence in our ability to think? What was that but a sort of faith?"
+    },
+    {
+      "covers": [
+        "54.1"
+      ],
+      "prompt": "According to the writers, what part had their loves and worships played in their lives?",
+      "options": [
+        "They shaped their lives and had little to do with pure reason",
+        "They counted for much less in their lives than pure reason did",
+        "They came and went without changing the course of their lives"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says these feelings had little or nothing to do with pure reason, and suggests they were the tissue of the writers’ lives and determined the course of their existence.",
+      "quote": "Did not these feelings, after all, determine the course of our existence?"
+    },
+    {
+      "covers": [
+        "54.2"
+      ],
+      "prompt": "How do the writers compare believing in life with proving a point in geometry?",
+      "options": [
+        "They doubted life because it cannot be proved that way",
+        "They believed in life because it can be proved that way",
+        "They believed in life though it cannot be proved that way"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers believed in life, though they could not prove it the way a straight line can be proved the shortest distance between two points.",
+      "quote": "We could not prove life in the sense that you can prove a straight line is the shortest distance between two points, yet, there it was."
+    },
+    {
+      "covers": [
+        "54.3",
+        "55.1"
+      ],
+      "prompt": "What do the writers conclude about reason, pointing to those who proved man could never fly?",
+      "options": [
+        "Reason is of no real use and is best set aside",
+        "Reason is not everything, and it is not entirely dependable",
+        "Reason is fully dependable when it comes from the best minds"
+      ],
+      "answer": 1,
+      "explanation": "The passage says reason isn’t everything and, as most people use it, is not entirely dependable, even from the best minds. It points to those who proved man could never fly.",
+      "quote": "Neither is reason, as most of us use it, entirely dependable, though it emanate from our best minds."
+    },
+    {
+      "covers": [
+        "55.2"
+      ],
+      "prompt": "What do the writers say about the “fundamental idea of God”?",
+      "options": [
+        "It is present only in people who were taught it as children",
+        "It is in everyone in some form, though it may be obscured",
+        "It is so plain in every person that nothing can ever obscure it"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the fundamental idea of God is deep down in every man, woman, and child, and that it may be obscured but is there in some form.",
+      "quote": "It may be obscured by calamity, by pomp, by worship of other things, but in some form or other it is there."
+    },
+    {
+      "covers": [
+        "55.3"
+      ],
+      "prompt": "Where do the writers say they found what they call “the Great Reality”?",
+      "options": [
+        "In proofs worked out by reasoning",
+        "In the teachings of one faith",
+        "Deep down within themselves"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the writers saw faith as part of their make-up, and that they found the Great Reality deep down within them.",
+      "quote": "We found the Great Reality deep down within us."
+    },
+    {
+      "covers": [
+        "55.4"
+      ],
+      "prompt": "What do the writers say their testimony can do for a reader?",
+      "options": [
+        "Help sweep away prejudice and encourage an honest search within",
+        "Settle the question so fully that no further search is needed",
+        "Give the reader a finished set of beliefs to adopt as their own"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the writers can only clear the ground a bit: their testimony may help sweep away prejudice, enable honest thinking, and encourage a diligent search within.",
+      "quote": "If our testimony helps sweep away prejudice, enables you to think honestly, encourages you to search diligently within yourself"
+    },
+    {
+      "covers": [
+        "55.5",
+        "56.1"
+      ],
+      "prompt": "What did years of calamity and drinking do to the man who thought he was an atheist?",
+      "options": [
+        "They turned him back toward the religious teaching of his youth",
+        "They convinced him early on to seek help for his drinking",
+        "They left him embittered, depressed, and near collapse"
+      ],
+      "answer": 2,
+      "explanation": "The passage says calamities in the man’s family embittered and depressed him, and that worsening alcoholism and impending collapse brought him to a desperate point.",
+      "quote": "these calamities in his immediate family embittered and depressed him"
+    },
+    {
+      "covers": [
+        "56.2"
+      ],
+      "prompt": "After his bitter reply to the visitor, what did the man ask himself alone in his room?",
+      "options": [
+        "Whether the calamities in his family had been his own doing",
+        "Whether he had ever been a true alcoholic in the first place",
+        "Whether all the religious people he had known could be wrong"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the man first cried out bitterly, then later, alone in his room, asked himself whether all the religious people he had known could be wrong.",
+      "quote": "Is it possible that all the religious people I have known are wrong?"
+    },
+    {
+      "covers": [
+        "56.3",
+        "56.4"
+      ],
+      "prompt": "According to the man’s account, what happened seconds after the great thought came to him?",
+      "options": [
+        "He reasoned his way, point by point, to a new belief",
+        "He was overwhelmed by a conviction of the Presence of God",
+        "He felt a brief sense of awe that soon faded"
+      ],
+      "answer": 1,
+      "explanation": "The passage says the man recounts tumbling out of bed to his knees and, within a few seconds, being overwhelmed by a conviction of the Presence of God.",
+      "quote": "In a few seconds he was overwhelmed by a conviction of the Presence of God."
+    },
+    {
+      "covers": [
+        "56.5"
+      ],
+      "prompt": "What does the paragraph say became of the man’s alcoholic problem?",
+      "options": [
+        "It eased little by little over years of steady effort",
+        "It left him that night and has hardly troubled him since",
+        "It came back many times, and he fought it off each time"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the man’s alcoholic problem disappeared that very night, and that save for a few brief moments of temptation the thought of drink has never returned.",
+      "quote": "Save for a few brief moments of temptation the thought of drink has never returned"
+    },
+    {
+      "covers": [
+        "57.1",
+        "57.2",
+        "57.3"
+      ],
+      "prompt": "How do the writers compare the man’s experience with their own?",
+      "options": [
+        "For the man it was sudden, and it must be sudden for everyone",
+        "For the man it was slow, and for most of them it was sudden",
+        "For the man it was sudden, and for some of them it came more slowly"
+      ],
+      "answer": 2,
+      "explanation": "The passage says the revelation was sudden for this man, and that some of the writers grow into it more slowly.",
+      "quote": "To this man, the revelation was sudden. Some of us grow into it more slowly."
+    }
+  ],
+  "pages": [
+    {
+      "page": 44,
+      "prompt": "Taken together, what does this page say to a reader who feels they are an atheist or agnostic?",
+      "options": [
+        "A spiritual basis may be needed, and about half the writers once doubted too",
+        "A spiritual basis can be left aside by any reader who doubts",
+        "A spiritual basis may be needed, and those who doubt will find it very hard"
+      ],
+      "answer": 0,
+      "explanation": "The page says the illness may be one only a spiritual experience will conquer, then adds that about half the original fellowship thought they were atheists or agnostics.",
+      "quote": "Our experience shows that you need not be disconcerted."
+    },
+    {
+      "page": 45,
+      "prompt": "Which statement best sums up the line of thought on this page?",
+      "options": [
+        "Human resources failed, a greater Power was needed, so the writers speak of God",
+        "Human resources failed, a stricter code was needed, so the writers set out rules",
+        "Human resources worked for most, so the writers speak of God only as comfort"
+      ],
+      "answer": 0,
+      "explanation": "The page says codes, philosophies, and will power failed, names lack of power as the dilemma, and says finding a Power greater than oneself means talking about God.",
+      "quote": "Lack of power, that was our dilemma."
+    },
+    {
+      "page": 46,
+      "prompt": "According to this page, who do the writers believe the “Realm of Spirit” is open to?",
+      "options": [
+        "Those who have accepted one agreed conception of God",
+        "Those who have never felt doubt or prejudice",
+        "All who earnestly seek, including those who once doubted"
+      ],
+      "answer": 2,
+      "explanation": "The page describes the writers’ own doubts, then says the Realm of Spirit is never exclusive or forbidding to those who earnestly seek, and is open, they believe, to all.",
+      "quote": "It is open, we believe, to all men."
+    },
+    {
+      "page": 47,
+      "prompt": "How does this page relate a simple beginning in belief to what may come later?",
+      "options": [
+        "A simple beginning counts for little until fuller belief arrives",
+        "A simple beginning is enough to start, and more can grow from it",
+        "A simple beginning is complete in itself, with nothing more to follow"
+      ],
+      "answer": 1,
+      "explanation": "The page says the writers began with their own limited conception and later accepted much more, and calls willingness to believe a cornerstone on which a spiritual structure can be built.",
+      "quote": "That was growth, but if we wished to grow we had to begin somewhere."
+    },
+    {
+      "page": 48,
+      "prompt": "After describing how the writers’ prejudice gave way, what question does this page take up?",
+      "options": [
+        "Why a reader should believe in a greater Power at all",
+        "Whether a reader who drinks heavily is a true alcoholic",
+        "Which of the many conceptions of God a reader should adopt"
+      ],
+      "answer": 0,
+      "explanation": "The page says a reader may still ask why they should believe in a Power greater than themselves. The writers say they think there are good reasons and begin to give them.",
+      "quote": "The reader may still ask why he should believe in a Power greater than himself."
+    },
+    {
+      "page": 49,
+      "prompt": "How do the writers on this page look back on their own former thinking about God?",
+      "options": [
+        "As fair and careful thinking that they were right to hold",
+        "As vain and prejudiced thinking that they no longer hold",
+        "As harmless thinking that made little difference to how they lived"
+      ],
+      "answer": 1,
+      "explanation": "On this page the writers call their resistance a perverse streak and “rather vain,” then beg the reader to lay aside prejudice, even against organized religion.",
+      "quote": "We, who have traveled this dubious path, beg you to lay aside prejudice, even against organized religion."
+    },
+    {
+      "page": 50,
+      "prompt": "How does this page contrast the writers’ past and present attitudes toward other people’s beliefs?",
+      "options": [
+        "Once intolerant, they now leave conceptions for each person to settle",
+        "Once tolerant, they now ask that everyone hold the same conception",
+        "Once indifferent, they now judge each conception by its defects"
+      ],
+      "answer": 0,
+      "explanation": "The page says the writers talked of intolerance while intolerant themselves, and that they now see differing conceptions as questions for each individual to settle.",
+      "quote": "We talked of intolerance, while we were intolerant ourselves."
+    },
+    {
+      "page": 51,
+      "prompt": "What comparison does this page draw between people of ancient times and some of the writers?",
+      "options": [
+        "Both gave up old ideas as soon as better ones appeared",
+        "Both lacked the intellect to understand what they were shown",
+        "Both were biased by fixed ideas, each in a different realm"
+      ],
+      "answer": 2,
+      "explanation": "The page says ancient minds were fettered by fixed ideas about the material, then asks whether some of the writers were just as biased about the realm of the spirit.",
+      "quote": "Are not some of us just as biased and unreasonable about the realm of the spirit as were the ancients about the realm of the material?"
+    },
+    {
+      "page": 52,
+      "prompt": "What test do the writers apply on this page to gadgets, theories, and their own ideas?",
+      "options": [
+        "Whether it is long established",
+        "Whether it works in practice",
+        "Whether experts approve of it"
+      ],
+      "answer": 1,
+      "explanation": "The page describes an age that throws away what does not work for something that does, then says the writers’ own ideas did not work but the God idea did.",
+      "quote": "Our ideas did not work. But the God idea did."
+    },
+    {
+      "page": 53,
+      "prompt": "What part does reason play in the writers’ approach to faith on this page?",
+      "options": [
+        "They relied on it, and it brought them all the way to faith",
+        "They gave it up early, as an obstacle to reaching faith",
+        "They relied on it, yet it did not bring them all the way"
+      ],
+      "answer": 2,
+      "explanation": "The page says the writers still like logic and were grateful that Reason had brought them so far, but that somehow they could not quite step ashore.",
+      "quote": "We were grateful that Reason had brought us so far. But somehow, we couldn’t quite step ashore."
+    },
+    {
+      "page": 54,
+      "prompt": "This page lists trust in reasoning, love, and worship. What do the writers conclude from them?",
+      "options": [
+        "They had been living by faith of some kind all along",
+        "They had been living by pure reason and little else",
+        "They had been living with no capacity for faith or worship"
+      ],
+      "answer": 0,
+      "explanation": "The page says belief in their own reasoning was a sort of faith, and that in one form or another the writers had been living by faith and little else.",
+      "quote": "In one form or another we had been living by faith and little else."
+    },
+    {
+      "page": 55,
+      "prompt": "What change in the writers’ own view does this page trace?",
+      "options": [
+        "From trusting what other people said to trusting only their own reasoning",
+        "From smiling at others’ spiritual release to finding faith within",
+        "From a settled faith held since childhood to a lasting adult doubt"
+      ],
+      "answer": 1,
+      "explanation": "The page says the writers only smiled at spiritual release and were fooling themselves, then finally saw faith as part of their make-up and found what they call the Great Reality deep down within.",
+      "quote": "We had seen spiritual release, but liked to tell ourselves it wasn’t true."
+    },
+    {
+      "page": 56,
+      "prompt": "On this page, what does the thought “Who are you to say there is no God?” challenge?",
+      "options": [
+        "The man’s own right to say there is no God",
+        "The visitor’s account of a spiritual experience",
+        "The man’s memory of his religious schooling"
+      ],
+      "answer": 0,
+      "explanation": "The page shows the man crying out that God, if there was one, had done nothing for him, then asking if every religious person he knew was wrong. The thought turns the question on him.",
+      "quote": "Who are you to say there is no God?"
+    },
+    {
+      "page": 57,
+      "prompt": "What does this page name as the simple elements of the man’s experience?",
+      "options": [
+        "He answered each of his objections by careful reasoning",
+        "He became willing to believe and humbly offered himself",
+        "He resolved never to drink and held to it by will"
+      ],
+      "answer": 1,
+      "explanation": "The page says the elements are simple: circumstances made the man willing to believe, and he humbly offered himself to his Maker.",
+      "quote": "Circumstances made him willing to believe."
+    }
+  ]
+}
