@@ -15,6 +15,12 @@ patches = json.loads((HERE / 'patches.json').read_text(encoding='utf-8'))
 accepted = json.loads((HERE / 'accepted.json').read_text(encoding='utf-8'))
 pages_path = RAW / 'page-starts.json'
 page_starts = json.loads(pages_path.read_text(encoding='utf-8')) if pages_path.exists() else {}
+audit_path = RAW / 'scan-audit.json'
+audit = json.loads(audit_path.read_text(encoding='utf-8')) if audit_path.exists() else None
+
+# Differences the audit lists that are the scan text's own slips, keyed by page and the letters the scan has.
+MISREAD = {(34, 'hen'): 'character recognition, for "it!"', (54, 'P'): 'character recognition, for "?"',
+           (143, 'S'): 'character recognition, or the earlier printing', (92, 'e'): 'see above'}
 
 KINDS = {'word': 'wording', 'punct': 'punctuation', 'space': 'spacing', 'dash': 'dashes', 'case': 'capitals',
          'para': 'paragraph breaks', 'italic': 'italics', 'page': 'page starts'}
@@ -41,7 +47,7 @@ lines = [
     '| A | sobrietyclock.com/origins, one web page per printed page | Words, capitals, paragraphs, page ends. Dashes are often typed as hyphens and italics are lost. |',
     '| B | 12step.org/docs/BigBook.pdf, a digital reconstruction made in 2000 | Printed lines, page breaks, paragraph indents, dashes, and italics set as capitals. It has many typing slips, and its footnotes come from a 1993 printing. |',
     '| C | anonpress.org/bb, one web page per printed page | Italics, paragraphs, and a third reading. |',
-    '| Scans | Internet Archive items `alcoholicsanonym1955vari` and `alcoholicsanonym0000vari_x2p4`, both catalogued as the 1955 second edition | The printed wording. The scans can only be borrowed, but full-text search returns the words around any phrase. |',
+    '| Scans | Internet Archive items `alcoholicsanonym1955vari` and `alcoholicsanonym0000vari_x2p4`, both catalogued as the 1955 second edition | The printed wording. The scans can only be borrowed, but full-text search returns the words around any phrase. They turned out to be two different printings. |',
     '',
     '## Method',
     '',
@@ -50,6 +56,7 @@ lines = [
     '3. Where the scan sides with B, A is corrected by an entry in `scripts/import/patches.json`. Where it sides with A, the reading is recorded in `scripts/import/accepted.json`. Both keep the scan wording as evidence.',
     '4. Conflicts the scans could not settle, and disagreements about paragraphs and italics, were decided by hand. Those entries say how.',
     '5. `referee.py --pages` searches for the first words of each printed page and looks for the running head and page number in front of them.',
+    '6. `audit_scans.py` lines up all the scanned text those lookups brought back with the finished text, to see what the scans print in places nobody questioned.',
     '',
     'Chapter 5 was transcribed by hand before this process existed. It was then compared with the merged result: the paragraphs matched, four italic passages were added, and its conflicts went through the same referee.',
     '',
@@ -109,16 +116,48 @@ if page_starts:
         lines += [f"- p. {page}: {item['outcome']}. Searched for \"{item['phrase']}\". Scan: {item['scan'][:160] or 'nothing found'}" for page, item in rest.items()]
         lines.append('')
 
+if audit:
+    share = lambda count: f"{100 * count / audit['letters']:.0f}%"
+    decided = audit['decisions']
+    by_scan = sum(count for outcome, count in decided.items() if outcome != 'decided by hand')
+    lines += ['## What the scans show beyond the conflicts', '',
+              f"Each lookup brought back about ninety characters of scanned text, and most of those words were never in question. "
+              f"`audit_scans.py` lines all of it up with the finished text. It covers {share(audit['either'])} of the text in at least one scan "
+              f"and {share(audit['both'])} in both.", '',
+              f"- **Decisions.** {decided.get('both scans print the reading', 0)} of the {by_scan} readings settled by a scan are printed that way in both scans. "
+              f"{decided.get('a scan differs here', 0)} more sit beside one of the differences below. "
+              f"The other {decided.get('in the Steps list or the table, which the scan text scrambles', 0)} are in the Steps list and the table on pages 59 and 65, "
+              'where the scan text runs the columns together.',
+              '- **Two printings.** The scans differ from each other, so they are two printings of the second edition. `alcoholicsanonym1955vari` is the earlier. '
+              'It prints "a power greater than myself" (page 10), "a Program of Recovery" (page 59), "as the result of those steps" (page 60), '
+              '"the Fellowship" (page 153), and step names in lower case ("step four", "steps eight and nine"). '
+              '`alcoholicsanonym0000vari_x2p4` prints "Power", "program of recovery", "these steps", "fellowship", and "Step Four", '
+              'as the three transcriptions and current printings do. The text follows the later printing wherever the two are known to differ.',
+              '- **One difference from both scans.** Page 92 reads "protegé" in both, and "protégé" here and in all three transcriptions. '
+              'Character recognition often drops accents, so the scans may not show what is printed. The standard spelling stays because a voice reads it correctly.',
+              f"- **The rest.** {audit['noise']} short differences are digits, stray marks, single misread letters, and the table on page 65. "
+              'The longer ones are in the table below with the ones named above. Running heads were removed before comparing.', '',
+              '| Page | Text | Scan | Which scan | Read as |', '| --- | --- | --- | --- | --- |']
+    for row in audit['differences']:
+        earlier = row['seen_in'] == ['alcoholicsanonym1955vari']
+        which = 'both' if row['verdict'] == 'both scans' else ('earlier' if earlier else 'later')
+        if row['verdict'] == 'one scan, and the other was not seen here':
+            which += ', other not seen'
+        reading = MISREAD.get((row['page'], row['scan'])) or ('the earlier printing' if earlier and row['verdict'].endswith('agrees with the text') else 'not settled')
+        lines.append(f"| {row['page']} | {cell(row['our_context'])} | {cell(row['scan_context'])} | {which} | {reading} |")
+    lines.append('')
+
 notes = [note for entry in report for note in entry['footnotes']]
 lines += ['## Left out', '',
           f'B prints {len(notes)} footnotes, on pages {", ".join(str(page) for page, _ in notes)}. They are editorial notes that changed from printing to printing, '
           'and B takes them from a 1993 printing, so they are not in the reader. The asterisks that point to them are removed.', '',
           'B also prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.', '',
           '## Limits', '',
-          '- The scans were consulted only where A and B differ. Where both agree with each other, the text was not compared with the scans. '
-          'One known case: page 10 reads "a Power greater than myself" in A and B, and the scan prints "power" in lower case.',
+          '- The scans were consulted where A and B differ and at page starts. The rest of the text was compared with them only where a lookup '
+          'happened to bring it back, which is about a sixth of the book. A full comparison would mean reading each scan out whole through search, '
+          'and that was not done.',
           '- The scan text comes from character recognition. A verdict was taken only when exactly one of the two readings appeared in it.',
-          '- The scans are catalogued as 1955. Their exact printing within the second edition was not established.',
+          '- The scans are catalogued as 1955 and are two different printings. Which printings they are was not established.',
           '']
 (ROOT / 'docs' / 'text-review.md').write_text('\n'.join(lines), encoding='utf-8')
 print(f'wrote docs/text-review.md: {len(patches)} corrections, {len(accepted)} kept readings, {len(open_items)} undecided')
