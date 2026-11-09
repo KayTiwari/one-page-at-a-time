@@ -42,6 +42,17 @@ test('page links apply once and offer the saved passage without overwriting it',
   expect(new URL(page.url()).searchParams.has('page')).toBe(false)
 })
 
+test('a wrong answer names the page when the supporting line starts on an earlier one', async ({ page }) => {
+  // The line for 69.4 begins at the foot of page 69 and ends on page 70, where the check is shown.
+  await openReader(page, { path: '/?page=70' })
+  const question = paragraphQuestions['69.4']
+  const card = page.locator(checkSelector(question.id))
+  await card.locator('.option').nth((question.answer + 1) % question.options.length).click()
+  await expect(card.locator('.check-verdict')).toContainText('Look at the underlined line, which starts on page 69.')
+  // "Counsel with" is on page 69, so the underline on this page begins at the next word.
+  await expect(page.locator('.check-quote').first()).toHaveText('persons')
+})
+
 test('checks show evidence, retain the chosen answer, and persist page completion', async ({ page }) => {
   await openReader(page)
   const question = paragraphQuestions['58.1']

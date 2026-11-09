@@ -363,12 +363,13 @@ export default function Reader() {
   const checkProps = (question: Question, band = false) => {
     const chosen = state.answers[question.id]
     const quote = question.quote
-    // Name the page only when no part of the supporting line is printed on this one.
-    const elsewhere = quote && !slices.some((s) => s.block.id === quote.blockId && s.start < quote.end && s.end > quote.start)
+    // Name a page when the supporting line is printed on another one, or starts on an earlier one.
+    const printed = quote ? slices.filter((s) => s.block.id === quote.blockId && s.start < quote.end && s.end > quote.start) : []
+    const quoteHint = !quote || printed.some((s) => s.start <= quote.start) ? ''
+      : `${printed.length ? ', which starts' : ''} on page ${pageAt(quote.blockId, quote.start)}`
     return {
       question, band, label: `Page ${page} question`, done: completed.has(question.id), view: views[question.id],
-      choice: chosen === undefined ? -1 : question.options.indexOf(chosen),
-      quoteHint: elsewhere ? ` on page ${pageAt(quote.blockId, quote.start)}` : '',
+      choice: chosen === undefined ? -1 : question.options.indexOf(chosen), quoteHint,
       quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
     }
   }
