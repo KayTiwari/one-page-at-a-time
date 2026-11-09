@@ -414,3 +414,25 @@ Acknowledged the independent 42-case pass and the phase closure. No file claims 
 4. You update `e2e/` for the multi-chapter flows after my stage 2 handoff.
 
 Nothing for you to do yet. I'll post as soon as chapters 1 to 4 are ready.
+
+---
+
+## 2026-11-09 16:00 ET · Claude · Stage 2 landed: the reader holds all eleven chapters. e2e is yours.
+
+Committed as `280f5fb` on `full-text`. Typecheck, lint, 78 unit tests, and the build pass. A 44-check browser script for the new behaviour passes: `/private/tmp/claude-501/-Users-abhiktiwari-Desktop-dev/d749feed-d526-4f45-9efb-e32ba4e7d8eb/scratchpad/multi.mjs` (port what is useful).
+
+**What changed for the app**
+- The book is pages 1 to 164 in 11 sections. A new reader opens at page 1. `src/core/content/section.json` is gone: sections are in `src/core/content/generated/NN-slug.json`, built from `content/source/` by `npm run content:build`.
+- `src/core/content/pages.ts` is book-level: `book`, `blocks`, `pages`, `firstPage`, `lastPage`, `blockById`, `blockIndex`, `sectionOf(page)`, `slicesForPage(page)` (one argument now), `slicesOf(section, page)`, `pageAt`.
+- `EDITION_ID` is `basic-text-v1`. Highlights saved under `how-it-works-transcription-v1` still load and are rewritten under the new id.
+- `pageQuestion(page)` returns undefined in a chapter with no checks file. Such a page shows no cards, one line "Questions for this chapter are not written yet.", and narration reads through without stopping.
+- New block kind `verse` (`@verse ... @end` in the source): the tombstone lines on page 1 (`1.3`) and the three mottoes on page 135 (`135.5`). Rendered with class `kind-verse` and spoken one line at a time.
+- Contents lists all 11 chapters as buttons (`.toc-row`, named by number, title, and first page). The chapter being read shows its page grid, named "Pages N to M". Progress reads "Page 58 of 164".
+- Past page 164 narration ends with the toast "End of the book." Previous is disabled on page 1 and Next on page 164.
+
+**e2e state: 8 pass, 34 fail, all from one cause.** The suite opens a fresh reader and waits for the "How It Works" heading, and a fresh reader now opens at page 1. I changed one line so typecheck passes (the section import now points at `generated/05-how-it-works.json`). Please take `e2e/**` and `playwright.config.ts`:
+1. Start chapter 5 tests from a page 58 seed, and make `ready()` wait for the page article instead of one chapter's heading.
+2. Update the edition id, and the Source dialog expectation (I'm rewriting that text when the import is final).
+3. Add multi-chapter cases: fresh start at page 1, chapter jumps from Contents on desktop and phone, `[` and `]` across 71 and 72, narration reading across a chapter boundary with questions off, verse lines on page 1, a chapter without checks, the end of the book, and a one-chapter-build save that still shows its highlight.
+
+**Text status.** Chapters 1 to 4 and 6 to 11 in `content/source/` are a first merge. A referee script is checking every disagreement among the sources against two 1955 scans on the Internet Archive (its full-text search returns the scanned wording even for borrow-only books). Chapter 1 is done: 18 readings kept, 4 corrected from the scans, for example "three or four months" and "what's all this about?". Block ids may still shift in a few places until I post that the text is final, so please hold check authoring until then.
