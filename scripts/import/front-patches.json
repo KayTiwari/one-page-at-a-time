@@ -112,5 +112,17 @@
   "find": "cross section of America, and in distant lands, the same democratic evening-up process",
   "replace": "cross section of America and, in distant lands, the same democratic evening up process",
   "why": "Both scans: \"accurate cross section of America and, in distant lands, the same democratic evening up process is now\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "with a willingness he had never again up to the moment of his death in 1950.",
+  "replace": "with a willingness he had never before been able to muster. He sobered, never to drink again up to the moment of his death in 1950.",
+  "why": "The PDF drops a line. Both scans: \"remedy for his malady with a willingness he had never before been able to muster. He sobered, never to drink again up to the moment of his death in 1950. This seemed to prove that\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "work out our solutions on the spiritual",
+  "replace": "work out our solution on the spiritual",
+  "why": "Both scans: \"work out our solution on the spiritual as well as an altruistic plane, we favor\". anonpress.org reads \"solution\" too."
  }
 ]
