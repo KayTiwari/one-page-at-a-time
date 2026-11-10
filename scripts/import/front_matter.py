@@ -9,10 +9,11 @@ Witnesses:
 The text is B's, corrected wherever the scans print something else. Each correction is an entry in
 front-patches.json: the page, the words to find, the words to put, and the scan wording as evidence.
 
-    python3 scripts/import/front_matter.py           # write the four files
-    python3 scripts/import/front_matter.py --show    # print them without writing
+    python3 scripts/import/front_matter.py             # write the four files to content/raw/front/
+    python3 scripts/import/front_matter.py --publish   # write them to content/source/, once the text is settled
+    python3 scripts/import/front_matter.py --show      # print them without writing
 
-Then: sweep_scans.py --files 00, audit_scans.py, and read what differs.
+Then: sweep_scans.py --source content/raw/front, audit_scans.py --source content/raw/front --marks, and read what differs.
 """
 import json
 import pathlib
@@ -176,7 +177,9 @@ def main():
             print(text)
             print('=' * 80)
         else:
-            (SOURCE / f'{prefix}-{slug}.txt').write_text(text, encoding='utf-8')
+            folder = SOURCE if '--publish' in sys.argv else RAW / 'front'
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f'{prefix}-{slug}.txt').write_text(text, encoding='utf-8')
             print(f'{prefix}-{slug}: {len(text.split())} words, {text.count("@page")} pages' + (f', to check by eye: {review}' if review else ''))
     for patch in patches:
         if not patch.get('applied'):

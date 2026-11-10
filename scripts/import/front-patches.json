@@ -1,0 +1,56 @@
+[
+ {
+  "section": "foreword-to-first-edition",
+  "find": "hundred men and woman who",
+  "replace": "hundred men and women who",
+  "why": "anonpress.org/bb/foreword.htm reads \"women\"."
+ },
+ {
+  "section": "foreword-to-first-edition",
+  "find": "particularly form those",
+  "replace": "particularly from those",
+  "why": "anonpress.org/bb/foreword.htm reads \"from\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "W ould there be",
+  "replace": "Would there be",
+  "why": "A stray space in the PDF. The same site’s HTML page reads \"Would\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "treatment if alcoholism",
+  "replace": "treatment of alcoholism",
+  "why": "anonpress.org/bb/docsopin.htm reads \"of\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "If any fell that",
+  "replace": "If any feel that",
+  "why": "anonpress.org/bb/docsopin.htm reads \"feel\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "many years if experience",
+  "replace": "many years of experience",
+  "why": "anonpress.org/bb/docsopin.htm reads \"of\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "rather then continue",
+  "replace": "rather than continue",
+  "why": "anonpress.org/bb/docsopin.htm reads \"than\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "seemed to a case",
+  "replace": "seemed to be a case",
+  "why": "anonpress.org/bb/docsopin.htm reads \"to be a case\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "He has lost everything",
+  "replace": "He had lost everything",
+  "why": "anonpress.org/bb/docsopin.htm reads \"had\"."
+ }
+]

@@ -17,6 +17,7 @@ Answers go to content/raw/ia-sweep/*.jsonl, one line per lookup. It can be stopp
 lookups already answered there or in ia-cache.json are skipped. Run audit_scans.py afterwards.
 """
 import json
+import os
 import pathlib
 import queue
 import re
@@ -141,7 +142,8 @@ def ask(scan, phrase):
 
 
 def worker(number, tasks, counts, lock):
-    with (SWEEP / f'worker-{number}.jsonl').open('a', encoding='utf-8') as out:
+    # One file per worker of each run, so two sweeps at once never write to the same file.
+    with (SWEEP / f'run-{os.getpid()}-{number}.jsonl').open('a', encoding='utf-8') as out:
         while True:
             try:
                 scan, page, phrase = tasks.get_nowait()
