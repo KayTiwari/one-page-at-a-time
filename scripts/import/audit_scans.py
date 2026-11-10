@@ -219,8 +219,24 @@ for number, reading, why in decisions:
     if outcome != 'both scans print the reading':
         loose.append((number, outcome, reading))
 
+# Stretches a scan was not seen to print, with some text either side, for sweep_scans.py --gaps to ask about again.
+gaps = []
+for scan in scans:
+    spot = 0
+    while spot < len(TEXT):
+        if spot in covered[scan] or spot in tabled:
+            spot += 1
+            continue
+        end = spot
+        while end < len(TEXT) and end not in covered[scan] and end not in tabled:
+            end += 1
+        if end - spot >= 12:
+            around = full[where[max(0, spot - 30)]:where[min(len(where) - 1, end + 30)] + 1]
+            gaps.append(dict(scan=scan, page=pages[spot], letters=end - spot, text=re.sub(r'\x00\d+\x00|[\x01\x02]', ' ', around)))
+        spot = end
+
 summary = dict(fragments=fragments, unplaced=unplaced, letters=len(TEXT), covered={scan: len(spots) for scan, spots in covered.items()},
-               either=len(either), both=len(both), noise=len(rows) - len(differences), differences=differences, decisions=dict(tally))
+               either=len(either), both=len(both), noise=len(rows) - len(differences), differences=differences, decisions=dict(tally), gaps=gaps)
 (RAW / 'scan-audit.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
 
 print(f'{fragments} fragments, {unplaced} not placed. The text has {len(TEXT):,} letters and digits.')

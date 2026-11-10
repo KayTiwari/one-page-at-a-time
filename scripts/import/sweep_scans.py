@@ -9,6 +9,7 @@ neighbouring answers overlap and together cover the page.
     python3 scripts/import/sweep_scans.py                  # everything, three lookups at a time
     python3 scripts/import/sweep_scans.py --pages 1 16     # a range of printed pages
     python3 scripts/import/sweep_scans.py --files 00       # only source files whose name starts so
+    python3 scripts/import/sweep_scans.py --gaps           # ask again, with other phrases, about what the audit could not find
     python3 scripts/import/sweep_scans.py --plan           # count the lookups and stop
 
 Answers go to content/raw/ia-sweep/*.jsonl, one line per lookup. It can be stopped and started again:
@@ -98,6 +99,22 @@ def plan():
     return wanted
 
 
+def gap_plan():
+    """More phrases for the stretches audit_scans.py could not find in a scan: denser, and starting a little before each."""
+    audit = json.loads((RAW / 'scan-audit.json').read_text(encoding='utf-8'))
+    wanted = []
+    for gap in audit.get('gaps', []):
+        tokens = [re.sub(r'^[^A-Za-z]+|[^A-Za-z]+$', '', token) for token in gap['text'].split()]
+        plain = [bool(word) and word.isalpha() and word.isascii() for word in tokens]
+        found = 0
+        for size in (5, 4, 6, 3):  # other lengths than the first pass used, so the phrases are new
+            for start in range(0, len(tokens) - size + 1, 2):
+                if all(plain[start:start + size]) and found < 6:
+                    wanted.append((gap['scan'], str(gap['page']), ' '.join(tokens[start:start + size])))
+                    found += 1
+    return wanted
+
+
 def known():
     done = set()
     cache = RAW / 'ia-cache.json'
@@ -155,15 +172,19 @@ def worker(number, tasks, counts, lock):
 
 def main():
     SWEEP.mkdir(parents=True, exist_ok=True)
-    wanted = plan()
     done = known()
     tasks = queue.Queue()
-    for scan in SCANS:
-        for page, phrase in wanted:
-            if f'{scan}|{phrase}' not in done:
-                done.add(f'{scan}|{phrase}')
-                tasks.put((scan, page, phrase))
-    print(f'{len(wanted)} phrases, {tasks.qsize()} lookups still to make across {len(SCANS)} scans', flush=True)
+    if '--gaps' in sys.argv:
+        wanted = gap_plan()
+        pairs = [(scan, page, phrase) for scan, page, phrase in wanted]
+    else:
+        wanted = plan()
+        pairs = [(scan, page, phrase) for scan in SCANS for page, phrase in wanted]
+    for scan, page, phrase in pairs:
+        if f'{scan}|{phrase}' not in done:
+            done.add(f'{scan}|{phrase}')
+            tasks.put((scan, page, phrase))
+    print(f'{len(wanted)} phrases, {tasks.qsize()} lookups still to make', flush=True)
     if '--plan' in sys.argv or tasks.empty():
         return
     counts = dict(done=0, failed=0, empty=0, all=tasks.qsize(), started=time.time())
