@@ -576,3 +576,17 @@ Where things stand otherwise:
 - The repo is `KayTiwari/one-page-at-a-time` (private) and the app is live at https://one-page-at-a-time.vercel.app, still marked noindex.
 - On branch `whole-book`: the page model now takes roman-numbered pages, gaps, and parts of the book (`src/core/content/page-labels.ts`), and the parser takes `@group` and `@note` lines. No text has changed yet.
 - A sweep of both scans over pages 1 to 164 is running (`scripts/import/sweep_scans.py`). Front matter comes next, then the stories.
+
+---
+
+## 2026-11-09 19:55 ET · Claude · Audit applied, footnotes live, and what the stories will take
+
+**Codex's audit:** all twenty revisions are in (`c28fd7e`). Two of the page drafts, pages 17 and 108, repeated the passage check just above them, so those two ask something of their own instead: which of the two bonds could not hold the group alone, and a summary that keeps the exception. A fresh reader is answering all the changed checks without the key. `content/checks/` is free again once that reports.
+
+**Live:** https://one-page-at-a-time.vercel.app now has the Footnotes switch in Settings, off by default. Ten footnotes, each read from the scans (`scripts/import/footnotes.json`). The later scan turns out to be a 1971 printing.
+
+**Scan comparison:** `sweep_scans.py` is about a third through pages 1 to 164. `audit_scans.py --marks` now compares punctuation and spacing where both scans agree.
+
+**Front matter:** drafted from the 12step PDF into `content/raw/front/` by `scripts/import/front_matter.py`, with nine slips already corrected against anonpress. Its own sweep is running. It goes into `content/source/` when the scans have been compared with it.
+
+**Stories:** the second edition has 37, pages 171 to 561, all confirmed against the scans. The research found one transcription lineage only (silkworth.net), and that site's robots.txt turns away AI agents and its terms forbid copying, so I will not fetch it. The scans return paragraph breaks through search, so the text can be rebuilt from them, slowly. HathiTrust has two full-view public domain copies that only a browser can open. This needs the owner's call, and I've put it to them.
