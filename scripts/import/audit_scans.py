@@ -82,6 +82,15 @@ def stream(text):
     return ''.join(ch for ch, _ in kept), [k for _, k in kept]
 
 
+def marks(gap):
+    """What stands between two letters, with quotes, dashes, and spaces written one way so two readings can be compared."""
+    gap = re.sub(r'\x00\d+\x00|[\x01\x02_|]', ' ', gap)
+    gap = gap.replace('“', '"').replace('”', '"').replace('‘', "'").replace('’', "'").replace('`', "'").replace("''", '"')
+    gap = re.sub(r'\s*(?:—|–|--|- -)\s*', '—', gap)
+    return re.sub(r'\s+', ' ', gap)
+
+
+between = collections.defaultdict(lambda: collections.defaultdict(set))  # letter position -> scan -> what follows that letter
 cache = json.loads((RAW / 'ia-cache.json').read_text(encoding='utf-8'))
 for sweep in sorted((RAW / 'ia-sweep').glob('*.jsonl')):  # written by sweep_scans.py
     for line in sweep.read_text(encoding='utf-8').split('\n'):
@@ -125,6 +134,9 @@ for key, answers in cache.items():
         covered[scan].update(range(low + b0, low + b1))
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, theirs[a0:a1], region[b0:b1], autojunk=False).get_opcodes():
             if tag == 'equal':
+                # Between two letters that match, the scan and the text each have some marks and spaces. Keep the scan's.
+                for k in range(i2 - i1 - 1):
+                    between[low + b0 + j1 + k][scan].add(marks(text[at[a0 + i1 + k] + 1:at[a0 + i1 + k + 1]]))
                 continue
             spot = low + b0 + j1
             shown = text[max(0, at[a0 + i1] - 32):at[min(len(at) - 1, a0 + i2)] + 32]
@@ -231,6 +243,26 @@ for row in (rows if EVERYTHING else differences):
     kind = 'capital, ' if row['capital'] else ''
     print(f"p{row['page']} [{kind}{row['verdict']}] text {row['ours']!r} / scan {row['scan']!r}  ({', '.join(row['seen_in'])})")
     print(f"     scan: {row['scan_context']!r}\n     text: {row['our_context']!r}")
+if '--marks' in sys.argv:
+    # Punctuation and spacing: listed only where both scans were seen, both print the same thing, and the text has another.
+    # A hyphen at a line end in the scan could be either a split word or a real hyphen, so those places are left out.
+    print('\nPunctuation and spacing where both scans agree against the text:')
+    shown = 0
+    for spot in sorted(between):
+        seen = between[spot]
+        if len(seen) < len(scans) or spot + 1 >= len(where) or pages[spot] != pages[spot + 1] or spot in tabled:
+            continue
+        ours = marks(full[where[spot] + 1:where[spot + 1]])
+        readings = [reading for scan in scans for reading in seen[scan]]
+        if len(set(readings)) != 1 or readings[0] == ours:
+            continue
+        theirs_marks = readings[0]
+        if re.fullmatch(r'-\s*', theirs_marks) and ours in ('', '-') or re.search(r'[0-9A-Za-z]', theirs_marks):
+            continue
+        shown += 1
+        print(f"p{pages[spot]} text {ours!r} / scans {theirs_marks!r}: ...{full[max(0, where[spot] - 40):where[spot + 1] + 30]!r}")
+    print(f'{shown} places')
+
 print('\nDecisions:')
 for outcome, count in tally.most_common():
     print(f'  {count:4d}  {outcome}')
