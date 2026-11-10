@@ -10,7 +10,11 @@ export type Annotation = {
 export type Theme = 'system' | 'light' | 'dark'
 /** guided: after each paragraph and page. page: at the end of each page. quiet: off. */
 export type CheckMode = 'guided' | 'page' | 'quiet'
-export type Preferences = { fontSize: number; theme: Theme; rate: number; mode: CheckMode; voiceURI: string; shortcuts: boolean }
+export type Preferences = {
+  fontSize: number; theme: Theme; rate: number; mode: CheckMode; voiceURI: string; shortcuts: boolean
+  /** Show the notes the book prints at the foot of a few pages. */
+  footnotes: boolean
+}
 export type ReaderState = {
   version: 1; page: number; blockId: string; offset: number;
   preferences: Preferences; annotations: Annotation[];
@@ -37,7 +41,7 @@ const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', '
 
 export const initialState: ReaderState = {
   version: 1, page: startPage, blockId: slicesForPage(startPage)[0].block.id, offset: 0,
-  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true },
+  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
 
@@ -104,6 +108,7 @@ export function decodeState(raw: string | null): ReaderState {
       mode: ['guided', 'page', 'quiet'].includes(p.mode) ? p.mode : 'guided',
       voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',
       shortcuts: typeof p.shortcuts === 'boolean' ? p.shortcuts : true,
+      footnotes: p.footnotes === true,
     },
     completed: !legacy && Array.isArray(value.completed) ? [...new Set<string>(value.completed.filter((s: unknown) => typeof s === 'string'))] : [],
     answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => typeof v === 'string')) as Record<string, string>,

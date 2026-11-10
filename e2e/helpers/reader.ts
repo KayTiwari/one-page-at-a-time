@@ -7,7 +7,7 @@ export type Saved = Omit<ReaderState, 'unreadable' | 'extra'> & Record<string, u
 
 export const seedState = (patch: Record<string, unknown> = {}, preferences: Partial<Preferences> = {}): Saved => ({
   version: 1, page: 58, blockId: '58.1', offset: 0, annotations: [], completed: [], answers: {}, ...patch,
-  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, ...preferences },
+  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false, ...preferences },
 })
 
 export const savedState = (page: Page): Promise<Saved> => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), KEY)

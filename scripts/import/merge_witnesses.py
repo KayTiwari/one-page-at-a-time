@@ -10,7 +10,8 @@ The witnesses are aligned letter by letter. Letters and capitals come from A. Pa
 breaks, dashes, and italics come from B. Every disagreement in wording or punctuation is a
 conflict. referee.py checks each one against scans of the 1955 printing, and the outcome is
 recorded as a patch to A (patches.json) or as an accepted reading (accepted.json), each with
-its evidence. Footnotes are left out: see docs/text-review.md.
+its evidence. The footnotes of the second edition are listed in footnotes.json, each with the
+words its asterisk follows, and are written out as @note lines.
 
     python3 scripts/import/merge_witnesses.py            # all chapters
     python3 scripts/import/merge_witnesses.py 1 2        # chapters 1 and 2
@@ -733,17 +734,30 @@ def load(name, default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 
+def with_notes(text, notes):
+    """Sets each footnote on a line of its own under the paragraph its asterisk is printed in."""
+    paragraphs = text.split('\n\n')
+    for note in notes:
+        spots = [i for i, paragraph in enumerate(paragraphs)
+                 if note['after'] in re.sub(r'\n@page \S+\n', ' ', paragraph).replace('_', '')]
+        if len(spots) != 1:
+            raise SystemExit(f"footnote on page {note['page']}: {len(spots)} paragraphs contain {note['after']!r}")
+        paragraphs[spots[0]] = paragraphs[spots[0]].rstrip('\n') + f"\n@note {note['after']} | {note['text']}"
+    return '\n\n'.join(paragraphs)
+
+
 def main(argv):
     strict = '--strict' in argv
     wanted = {int(arg) for arg in argv if arg.isdigit()}
     patches, accepted = load('patches.json', []), load('accepted.json', {})
+    notes = load('footnotes.json', [])
     b_lines = b_layout()
     report = []
     for chapter in CHAPTERS:
         number, slug = chapter[0], chapter[1]
         if wanted and number not in wanted:
             continue
-        text = merge(chapter, patches, accepted, b_lines, report)
+        text = with_notes(merge(chapter, patches, accepted, b_lines, report), [note for note in notes if chapter[3] <= note['page'] <= chapter[4]])
         folder = RAW / 'candidates' if number in HAND_EDITED else SOURCE
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f'{number:02d}-{slug}.txt').write_text(text, encoding='utf-8')

@@ -109,6 +109,13 @@ describe('book content and original page references', () => {
     expect(parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\nText.\n').group).toBe('Chapters')
   })
 
+  it('places the second edition footnotes on the pages that print them', () => {
+    const notes = blocks.flatMap((block) => (block.notes ?? []).map((note) => ({ page: pageLabel(pageAt(block.id, note.at - 1)), text: note.text })))
+    expect(notes.map((note) => note.page)).toEqual(['25', '27', '34', '47', '150', '155', '156', '161', '162', '164'])
+    expect(notes[0].text).toBe('Fully explained—Appendix II.')
+    for (const block of blocks.filter((b) => b.notes)) expect(block.text).not.toContain('*')
+  })
+
   it('keeps a footnote beside its paragraph and out of the text', () => {
     const section = parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\nNearly all have _recovered_. They have solved the problem.\n@note have recovered. | Fully explained in Appendix II.\n\nNext.\n')
     expect(section.blocks[0].text).toBe('Nearly all have recovered. They have solved the problem.')

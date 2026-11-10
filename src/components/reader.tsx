@@ -7,7 +7,7 @@ import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, nextPag
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
 import { RATES, type Anchor, type Annotation, type CheckMode, type Preferences } from '@/core/storage'
-import { checkDomId, CheckCard, Modal, NoteEditor, PassageText, type CheckView, type Spoken } from './reader-parts'
+import { checkDomId, CheckCard, Modal, NoteEditor, notesIn, PassageText, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
 import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
 
@@ -110,6 +110,7 @@ export default function Reader() {
   const quotes = useMemo(() => Object.keys(views).filter((id) => state.answers[id] !== undefined && shownIn(prefs.mode, id))
     .flatMap((id) => questionFor(id)?.quote ?? []), [views, state.answers, prefs.mode])
   const canPlay = hydrated && supported
+  const footnotes = useMemo(() => slices.flatMap(notesIn), [slices])
   const pageCheck = sectionsWithChecks.has(chapter.id) ? pageQuestion(page) : undefined
   // The saved place a ?page link replaced, offered until the reader moves to another page.
   const returnTo = hydrated && !moved ? readerStore.replacedPlace() : null
@@ -681,7 +682,7 @@ export default function Reader() {
                 {slice.continued && <p className="continuation">Continued from page {pageLabel(prevPage(page)!)}</p>}
                 <p className={`passage kind-${slice.block.kind}`} data-passage={slice.block.id} data-start={slice.start} data-end={slice.end}
                   role={table ? 'table' : undefined} aria-label={table ? 'Resentment inventory' : undefined}>
-                  <PassageText slice={slice} annotations={state.annotations} spoken={spoken} quotes={quotes} />
+                  <PassageText slice={slice} annotations={state.annotations} spoken={spoken} quotes={quotes} footnotes={prefs.footnotes} />
                 </p>
                 {selectionEnd === slice.block.id && selectionBar}
                 <div className="passage-foot">
@@ -696,6 +697,10 @@ export default function Reader() {
               {question && <CheckCard {...checkProps(question)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
             </Fragment>
           })}
+
+          {prefs.footnotes && footnotes.length > 0 && <aside className="footnotes" aria-label="Footnotes">
+            {footnotes.map((note) => <p key={note.at} className="footnote"><span aria-hidden="true">* </span>{note.text}</p>)}
+          </aside>}
 
           {!pageCheck ? <p className="checks-off">Questions for this chapter are not written yet.</p>
             : prefs.mode === 'quiet'

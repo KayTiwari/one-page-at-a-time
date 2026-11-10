@@ -336,6 +336,11 @@ html[data-restoring] .page { visibility: hidden; }
 }
 .check-line .btn-text { margin-left: 4px; }
 .checks-off { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+/* Footnotes, when Settings turns them on: an asterisk in the text and the note at the foot of the page. */
+.note-mark { user-select: none; -webkit-user-select: none; color: var(--muted); padding-left: 1px; }
+.note-mark::after { content: '*'; }
+.footnotes { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
+.footnote { margin: 0 0 6px; font: 400 calc(var(--reading-size) * .78)/1.5 var(--serif); color: var(--muted); }
 
 /* The one inverted band: the page check. Tokens flip, so everything inside reads from them. */
 .band-ink {

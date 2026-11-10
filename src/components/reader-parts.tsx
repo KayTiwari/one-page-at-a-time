@@ -61,14 +61,18 @@ export function Modal({ title, onClose, onDismiss = onClose, dismissOnBackdrop =
 
 const overlaps = (r: Range | null | undefined, at: number, to: number) => !!r && r.start < to && r.end > at
 
+/** The footnotes whose asterisks are printed in this page's part of a block. */
+export const notesIn = ({ block, start, end }: PageSlice) => (block.notes ?? []).filter((note) => note.at > start && note.at <= end)
+
 /**
  * One page's part of a block, split into spans at every word and every highlight edge. data-offset is the block offset.
- * `quotes` are the supporting lines of checks that show a result.
+ * `quotes` are the supporting lines of checks that show a result. With `footnotes`, an asterisk marks each note's place.
  */
-export function PassageText({ slice, annotations, spoken, quotes }: {
-  slice: PageSlice; annotations: Annotation[]; spoken: Spoken | null; quotes: Quote[]
+export function PassageText({ slice, annotations, spoken, quotes, footnotes = false }: {
+  slice: PageSlice; annotations: Annotation[]; spoken: Spoken | null; quotes: Quote[]; footnotes?: boolean
 }) {
   const { block, start, end } = slice
+  const marks = new Set(footnotes ? notesIn(slice).map((note) => note.at) : [])
   const saved = annotations.flatMap((a) => a.anchors.filter((x) => x.blockId === block.id).map((x) => ({ start: x.start, end: x.end, style: a.color, note: a.note })))
   const voice = spoken?.blockId === block.id ? spoken : null
   const checks = quotes.filter((q) => q.blockId === block.id)
@@ -77,6 +81,7 @@ export function PassageText({ slice, annotations, spoken, quotes }: {
   for (const r of [...block.emphasis, ...saved, ...(block.cells ?? []), voice?.sentence, voice?.word, ...checks]) {
     if (r) for (const at of [r.start, r.end]) if (at > start && at < end) cuts.add(at)
   }
+  for (const at of marks) if (at < end) cuts.add(at)
   const points = [...cuts].sort((a, b) => a - b)
   const pieces = points.slice(0, -1).map((at, i) => {
     const to = points[i + 1]
@@ -85,7 +90,9 @@ export function PassageText({ slice, annotations, spoken, quotes }: {
       mark && `hl hl-${mark.style}`, checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
       overlaps(voice?.word, at, to) && 'spoken-word', block.emphasis.some((r) => overlaps(r, at, to)) && 'em',
     ].filter(Boolean).join(' ')
-    return { at, node: <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}>{block.text.slice(at, to)}</span> }
+    const text = <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}>{block.text.slice(at, to)}</span>
+    // The asterisk is drawn by CSS, so it is no part of the text a selection measures. A screen reader meets the note at the foot of the page.
+    return { at, node: marks.has(to) ? <Fragment key={at}>{text}<sup className="note-mark" aria-hidden="true" /></Fragment> : text }
   })
   if (!block.cells) return <>{pieces.map((p) => p.node)}</>
   // A table renders as rows of cells, with table roles for screen readers. Its | and line-break separators stay in

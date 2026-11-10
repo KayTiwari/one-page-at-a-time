@@ -90,6 +90,14 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
       <p className="hint">Words are highlighted when the voice reports them. With voices that do not, the current sentence is highlighted.</p>
     </div>
     <fieldset className="field">
+      <legend className="field-label">Footnotes</legend>
+      <div className="segmented">
+        <button aria-pressed={prefs.footnotes} onClick={() => onChange({ footnotes: true })}>On</button>
+        <button aria-pressed={!prefs.footnotes} onClick={() => onChange({ footnotes: false })}>Off</button>
+      </div>
+      <p className="hint">The notes the book prints at the foot of a few pages.</p>
+    </fieldset>
+    <fieldset className="field">
       <legend className="field-label">Keyboard shortcuts</legend>
       <div className="segmented">
         <button aria-pressed={prefs.shortcuts} onClick={() => onChange({ shortcuts: true })}>On</button>

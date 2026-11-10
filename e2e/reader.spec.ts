@@ -551,3 +551,32 @@ test('a new reader is read page 1 and stopped at each of its questions', async (
   await expect(page.locator(checkSelector('paragraph:1.3'))).toBeFocused()
   expect((await voiceHistory(page)).at(-1)?.text).toBe('Or by pot.”')
 })
+
+test('footnotes stay hidden until Settings turns them on, and the voice never reads them', async ({ page }) => {
+  await openReader(page, { path: '/?page=25' })
+  await expect(page.locator('.footnotes, .note-mark')).toHaveCount(0)
+  const settings = await openSettings(page)
+  await settings.getByRole('group', { name: 'Footnotes', exact: true }).getByRole('button', { name: 'On', exact: true }).click()
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  expect((await savedState(page)).preferences.footnotes).toBe(true)
+  await expect(page.getByRole('complementary', { name: 'Footnotes', exact: true })).toHaveText('* Fully explained—Appendix II.')
+  const passage = page.locator('[data-passage="25.2"]')
+  await expect(passage.locator('.note-mark')).toHaveCount(1)
+  expect(await passage.locator('.note-mark').evaluate((mark) => getComputedStyle(mark, '::after').content)).toBe('"*"')
+  // The asterisk sits after "experiences" and is no part of the text: the voice reads the sentence without it.
+  await paragraphAction(page, 'Read aloud from paragraph 3')
+  expect((await voiceHistory(page)).at(-1)?.text).toContain('deep and effective spiritual experiences which have revolutionized')
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  // A highlight drawn across the asterisk keeps the text's own offsets.
+  const quote = await selectText(page, '25.2', 90, 120)
+  await page.getByRole('toolbar', { name: 'Selected text' }).getByRole('button', { name: 'Highlight', exact: true }).click()
+  expect(quote).not.toContain('*')
+  expect((await savedState(page)).annotations[0].anchors).toEqual([{ blockId: '25.2', start: 90, end: 120, quote }])
+  // A page whose note belongs to a paragraph that began on the page before.
+  await page.goto('/?page=34')
+  await ready(page)
+  await expect(page.getByRole('complementary', { name: 'Footnotes', exact: true })).toContainText('True when this book was first published.')
+  await page.goto('/?page=33')
+  await ready(page)
+  await expect(page.locator('.footnotes')).toHaveCount(0)
+})
