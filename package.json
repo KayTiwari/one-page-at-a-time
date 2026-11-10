@@ -1,8 +1,11 @@
 {
-  "name": "big-book-reader",
+  "name": "one-page-at-a-time",
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "predev": "npm run content:build",
     "dev": "next dev",
