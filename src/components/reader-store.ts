@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { pages, slicesForPage } from '@/core/content/pages'
+import { pageFromLabel, pages, slicesForPage } from '@/core/content/pages'
 import { rankVoices, WebSpeechNarrator } from '@/core/narration/web-speech'
 import { decodeState, encodeState, initialState, STORAGE_KEY, type ReaderState } from '@/core/storage'
 
@@ -40,8 +40,8 @@ function load(): Snapshot {
   }
   // A ?page=N link opens that page in place of the saved one. The reader removes it from the address bar once
   // applied, so a later bookmark opens the saved place.
-  const linked = Number(new URLSearchParams(window.location.search).get('page'))
-  if (pages.includes(linked) && linked !== state.page) {
+  const linked = pageFromLabel(new URLSearchParams(window.location.search).get('page') ?? '')
+  if (linked !== undefined && pages.includes(linked) && linked !== state.page) {
     const moved = state.page !== initialState.page || state.blockId !== initialState.blockId || state.offset !== initialState.offset
     if (persist && lastSaved && moved) replaced = { page: state.page, blockId: state.blockId, offset: state.offset }
     const first = slicesForPage(linked)[0]

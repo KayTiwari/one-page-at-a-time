@@ -1,4 +1,4 @@
-import { blockById, blocks, EARLIER_EDITION_IDS, EDITION_ID, firstPage, pages, slicesForPage } from './content/pages'
+import { blockById, EARLIER_EDITION_IDS, EDITION_ID, pages, slicesForPage, startPage } from './content/pages'
 
 export type Anchor = { blockId: string; start: number; end: number; quote: string }
 /** gold fills the passage over a gold line, ink draws a solid line under it, and dotted a dotted one. */
@@ -36,7 +36,7 @@ const EDITIONS = new Set<unknown>([EDITION_ID, ...EARLIER_EDITION_IDS])
 const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', 'annotations', 'completed', 'answers'])
 
 export const initialState: ReaderState = {
-  version: 1, page: firstPage, blockId: blocks[0].id, offset: 0,
+  version: 1, page: startPage, blockId: slicesForPage(startPage)[0].block.id, offset: 0,
   preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }

@@ -2,6 +2,7 @@
  "id": "bills-story",
  "label": "Chapter 1",
  "title": "Bill’s Story",
+ "group": "Chapters",
  "firstPage": 1,
  "lastPage": 16,
  "blocks": [

@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, Pause, Play, Settings, SkipBack, SkipForward, X } from 'lucide-react'
 import { APP_NAME } from '@/core/brand'
-import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, pageAt, pages, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
+import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
 import { RATES, type Anchor, type Annotation, type CheckMode, type Preferences } from '@/core/storage'
@@ -22,7 +22,10 @@ const PANEL_TITLES: Record<Panel, string> = { contents: 'Contents', notes: 'Note
 
 // 'auto' is an instant jump here, since no scroll-behavior is set in CSS.
 const motion = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(Number(id.slice(5))) : paragraphQuestions[id.slice('paragraph:'.length)]
+/** Check ids name pages as printed, so `page:58` and `page:xxiii`. */
+const pageCheckId = (page: number) => `page:${pageLabel(page)}`
+const pageOfCheck = (id: string) => pageFromLabel(id.slice(5))
+const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(pageOfCheck(id)) : paragraphQuestions[id.slice('paragraph:'.length)]
 /** Passage checks show only after each paragraph. Page checks show unless questions are off. */
 const shownIn = (mode: CheckMode, id: string) => id.startsWith('page:') ? mode !== 'quiet' : mode === 'guided'
 const blockText = (id: string) => blockById(id)!.text
@@ -102,7 +105,7 @@ export default function Reader() {
   const slices = useMemo(() => slicesForPage(page), [page])
   const chapter = sectionOf(page)!
   const completed = useMemo(() => new Set(state.completed), [state.completed])
-  const pagesDone = useMemo(() => new Set(pages.filter((p) => completed.has(`page:${p}`))), [completed])
+  const pagesDone = useMemo(() => new Set(pages.filter((p) => completed.has(pageCheckId(p)))), [completed])
   // The supporting line of every check that shows a result stays underlined, on whichever page it is printed.
   const quotes = useMemo(() => Object.keys(views).filter((id) => state.answers[id] !== undefined && shownIn(prefs.mode, id))
     .flatMap((id) => questionFor(id)?.quote ?? []), [views, state.answers, prefs.mode])
@@ -208,8 +211,9 @@ export default function Reader() {
   /** At the end of a page: stop for its page check, if it has one and questions are on, otherwise read on from `carry` on the next page. */
   const endOfPage = (fromPage: number, carry?: number) => {
     const s = readerStore.get()
-    const id = `page:${fromPage}`
-    const then = { page: fromPage + 1, index: 0, offset: carry }
+    const id = pageCheckId(fromPage)
+    // Past the last page there is no next one, and play ends the reading there.
+    const then = { page: nextPage(fromPage) ?? Number.POSITIVE_INFINITY, index: 0, offset: carry }
     if (s.preferences.mode !== 'quiet' && pageQuestion(fromPage) && !s.completed.includes(id)) stopAt(id, then)
     else play(then.page, then.index, then.offset)
   }
@@ -286,7 +290,10 @@ export default function Reader() {
       if (focus) (block ?? document.getElementById(`block-${list[0].block.id}`))?.focus({ preventScroll: true })
     })
   }
-  const turnPage = (delta: -1 | 1) => goTo(page + delta, { focus: true })
+  const turnPage = (delta: -1 | 1) => {
+    const to = delta > 0 ? nextPage(page) : prevPage(page)
+    if (to !== undefined) goTo(to, { focus: true })
+  }
 
   // ---- Checks ----------------------------------------------------------------------------------
 
@@ -317,8 +324,9 @@ export default function Reader() {
         requestAnimationFrame(() => document.getElementById(`${checkDomId(question.id)}-show`)?.focus({ preventScroll: true }))
         return
       }
-      const next = Number(question.id.slice(5)) + 1
-      if (!pages.includes(next)) { setToast('End of the book.'); return }
+      const from = pageOfCheck(question.id)
+      const next = from === undefined ? undefined : nextPage(from)
+      if (next === undefined) { setToast('End of the book.'); return }
       goTo(next, { focus: true })
       return
     }
@@ -326,7 +334,7 @@ export default function Reader() {
     const next = slices[index + 1]
     if (next) setPosition(next.block.id, next.start)
     requestAnimationFrame(() => {
-      const pageCheck = document.getElementById(checkDomId(`page:${page}`))
+      const pageCheck = document.getElementById(checkDomId(pageCheckId(page)))
       focusElement(next ? document.getElementById(`block-${next.block.id}`) : pageCheck?.dataset.state === 'open' ? pageCheck : document.getElementById('next-page'))
     })
   }
@@ -343,7 +351,7 @@ export default function Reader() {
   const questionsOn = () => {
     updatePrefs({ mode: 'guided' })
     requestAnimationFrame(() => {
-      const id = checkDomId(`page:${page}`)
+      const id = checkDomId(pageCheckId(page))
       const collapsed = document.getElementById(`${id}-show`)
       if (collapsed) collapsed.focus()
       else focusElement(document.getElementById(id))
@@ -366,9 +374,9 @@ export default function Reader() {
     // Name a page when the supporting line is printed on another one, or starts on an earlier one.
     const printed = quote ? slices.filter((s) => s.block.id === quote.blockId && s.start < quote.end && s.end > quote.start) : []
     const quoteHint = !quote || printed.some((s) => s.start <= quote.start) ? ''
-      : `${printed.length ? ', which starts' : ''} on page ${pageAt(quote.blockId, quote.start)}`
+      : `${printed.length ? ', which starts' : ''} on page ${pageLabel(pageAt(quote.blockId, quote.start))}`
     return {
-      question, band, label: `Page ${page} question`, done: completed.has(question.id), view: views[question.id],
+      question, band, label: `Page ${pageLabel(page)} question`, done: completed.has(question.id), view: views[question.id],
       choice: chosen === undefined ? -1 : question.options.indexOf(chosen), quoteHint,
       quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
     }
@@ -633,7 +641,7 @@ export default function Reader() {
     <header className="app-header">
       <span className="wordmark">{APP_NAME}</span>
       <button className="btn-secondary header-contents" onClick={() => openPanel('contents')}><List size={18} aria-hidden="true" />Contents</button>
-      <span className="label header-page">Page {page}</span>
+      <span className="label header-page">Page {pageLabel(page)}</span>
       <div className="header-actions">
         <button className="header-btn" aria-label="Notes" onClick={() => openPanel('notes')}><NotebookPen size={18} aria-hidden="true" /><span className="header-btn-text">Notes</span></button>
         <button className="icon-btn header-settings" aria-label="Settings" onClick={() => openPanel('settings')}><Settings size={19} aria-hidden="true" /></button>
@@ -648,21 +656,21 @@ export default function Reader() {
 
       <main id="reader" className="column" tabIndex={-1}>
         <header className="chapter-head">
-          <p className="label">{chapter.label}</p>
+          {chapter.label && <p className="label">{chapter.label}</p>}
           <h1 className="headline">{chapter.title}</h1>
         </header>
         {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
         {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}
         {returnTo && returnTo.page !== page && <p className="notice return-notice">
-          Your saved place is page {returnTo.page}.
-          <button className="btn-text" onClick={() => goTo(returnTo.page, { blockId: returnTo.blockId, offset: returnTo.offset, focus: true })}>Go to page {returnTo.page}</button>
+          Your saved place is page {pageLabel(returnTo.page)}.
+          <button className="btn-text" onClick={() => goTo(returnTo.page, { blockId: returnTo.blockId, offset: returnTo.offset, focus: true })}>Go to page {pageLabel(returnTo.page)}</button>
         </p>}
 
-        <article ref={articleRef} className="page" aria-label={`Page ${page}`}
+        <article ref={articleRef} className="page" aria-label={`Page ${pageLabel(page)}`}
           style={{ '--reading-size': `${prefs.fontSize}px` } as React.CSSProperties}
           onPointerUp={() => setTimeout(captureSelection, 0)} onKeyUp={captureSelection}>
           {/* The header shows the page below 1200px, so there this is for screen readers only. */}
-          <div className="running-head" role="doc-pagebreak" aria-label={`Page ${page}`}><span className="folio">{page}</span></div>
+          <div className="running-head" role="doc-pagebreak" aria-label={`Page ${pageLabel(page)}`}><span className="folio">{pageLabel(page)}</span></div>
 
           {slices.map((slice, index) => {
             const question = prefs.mode === 'guided' && slice.endsParagraph ? paragraphQuestions[slice.block.id] : undefined
@@ -670,14 +678,14 @@ export default function Reader() {
             const table = slice.block.kind === 'table'
             return <Fragment key={slice.block.id}>
               <div className="passage-block" id={`block-${slice.block.id}`} tabIndex={-1}>
-                {slice.continued && <p className="continuation">Continued from page {page - 1}</p>}
+                {slice.continued && <p className="continuation">Continued from page {pageLabel(prevPage(page)!)}</p>}
                 <p className={`passage kind-${slice.block.kind}`} data-passage={slice.block.id} data-start={slice.start} data-end={slice.end}
                   role={table ? 'table' : undefined} aria-label={table ? 'Resentment inventory' : undefined}>
                   <PassageText slice={slice} annotations={state.annotations} spoken={spoken} quotes={quotes} />
                 </p>
                 {selectionEnd === slice.block.id && selectionBar}
                 <div className="passage-foot">
-                  {!slice.endsParagraph && <p className="continuation">Continues on page {page + 1}</p>}
+                  {!slice.endsParagraph && <p className="continuation">Continues on page {pageLabel(nextPage(page)!)}</p>}
                   <div className="passage-tools">
                     <button className="icon-btn" aria-label={`Read aloud from paragraph ${n}`} title="Read aloud from here" disabled={!canPlay} onClick={() => listen(page, index)}><Play size={16} aria-hidden="true" /></button>
                     <button className="icon-btn" aria-label={`Highlight paragraph ${n}`} title="Highlight" onClick={() => annotateSlice(slice, false)}><Highlighter size={16} aria-hidden="true" /></button>

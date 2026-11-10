@@ -1,10 +1,11 @@
 import { checkFiles } from './generated'
+import { pageFromLabel, pageLabel, pagesOf } from './page-labels'
 import { book } from './pages'
 import type { Block, Range, Section } from './types'
 
 /** A check as the reader shows it. */
 export type Question = {
-  /** `paragraph:${blockId}` or `page:${page}`. Saved completion uses these ids. */
+  /** `paragraph:${blockId}` or `page:${page}`, with the page as printed. Saved completion uses these ids. */
   id: string
   prompt: string
   options: string[]
@@ -17,7 +18,8 @@ export type Question = {
 /** Authored data, see content/checks/AUTHORING.md. */
 type Authored = { prompt: string; options: string[]; answer: number; explanation: string; quote?: string }
 export type ParagraphCheck = Authored & { covers: string[] }
-export type PageCheck = Authored & { page: number }
+/** `page` is the number as printed: 58, or "xxiii" in the front matter. */
+export type PageCheck = Authored & { page: number | string }
 export type CheckFile = { section: string; paragraphs: ParagraphCheck[]; pages: PageCheck[] }
 
 export type Checks = {
@@ -79,18 +81,20 @@ export function loadChecks(section: Section, file: CheckFile): Checks {
   if (missing.length) throw new Error(`Blocks without a paragraph check: ${missing.join(', ')}`)
 
   const pages: Checks['pages'] = {}
+  const printed = pagesOf(section)
   for (const check of file.pages) {
     const where = `Page ${check.page} check`
-    if (check.page < section.firstPage || check.page > section.lastPage) throw new Error(`${where}: page outside this section`)
-    if (pages[check.page]) throw new Error(`${where}: page has two checks`)
+    const page = pageFromLabel(String(check.page))
+    if (page === undefined || !printed.includes(page)) throw new Error(`${where}: page outside this section`)
+    if (pages[page]) throw new Error(`${where}: page has two checks`)
     const places = section.blocks.flatMap((block) => {
-      const range = pageRange(block, check.page)
+      const range = pageRange(block, page)
       return range ? [{ block, range }] : []
     })
-    pages[check.page] = question(`page:${check.page}`, check, where, places)
+    pages[page] = question(`page:${pageLabel(page)}`, check, where, places)
   }
-  for (let page = section.firstPage; page <= section.lastPage; page++) {
-    if (!pages[page]) throw new Error(`Page ${page} has no page check`)
+  for (const page of printed) {
+    if (!pages[page]) throw new Error(`Page ${pageLabel(page)} has no page check`)
   }
   return { paragraphs, pages }
 }
@@ -109,6 +113,6 @@ export const paragraphQuestions: Record<string, Question> = Object.assign({}, ..
 
 const pageQuestions: Record<number, Question> = Object.assign({}, ...loaded.map((checks) => checks.pages))
 /** The check for a printed page, when its chapter has checks. */
-export function pageQuestion(page: number): Question | undefined {
-  return pageQuestions[page]
+export function pageQuestion(page: number | undefined): Question | undefined {
+  return page === undefined ? undefined : pageQuestions[page]
 }

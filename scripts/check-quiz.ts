@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { pageFromLabel } from '../src/core/content/page-labels.ts'
 import type { CheckFile, PageCheck, ParagraphCheck } from '../src/core/content/questions.ts'
 import type { Block, Section } from '../src/core/content/types.ts'
 
@@ -64,7 +65,7 @@ function pageText(page: number) {
 type Item = { item: string; check: ParagraphCheck | PageCheck; text: string[] }
 const items: Item[] = [
   ...file.paragraphs.map((check) => ({ item: check.covers.join('+'), check, text: check.covers.map((b) => `[${b}] ${shown(blockOf(b))}`) })),
-  ...file.pages.map((check) => ({ item: `page ${check.page}`, check, text: pageText(check.page) })),
+  ...file.pages.map((check) => ({ item: `page ${check.page}`, check, text: pageText(pageFromLabel(String(check.page))!) })),
 ]
 const print = ({ check }: Item) => JSON.stringify([check.prompt, check.options, check.answer])
 const tag = round === 1 ? '' : String(round)

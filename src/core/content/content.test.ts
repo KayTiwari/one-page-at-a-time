@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseSource } from './parse'
-import { blocks, book, firstPage, lastPage, pageAt, pages, readableQuote, sectionOf, slicesForPage, slicesOf } from './pages'
+import { blocks, book, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, slicesOf, startPage } from './pages'
 import { pageQuestion, paragraphQuestions, sectionsWithChecks } from './questions'
 
 const sourceDir = new URL('../../../content/source/', import.meta.url)
@@ -12,12 +12,19 @@ describe('book content and original page references', () => {
     expect(files.map((name) => parseSource(readFileSync(new URL(name, sourceDir), 'utf8')))).toEqual(book)
   })
 
-  it('runs the chapters end to end with no page missing or shared', () => {
-    expect(pages).toEqual(Array.from({ length: lastPage - firstPage + 1 }, (_, i) => firstPage + i))
+  it('runs the sections end to end with no page shared, and the chapters with none missing', () => {
+    expect(pages).toEqual([...new Set(pages)].sort((a, b) => a - b))
+    expect(pages.filter((page) => page >= 1 && page <= 164)).toEqual(Array.from({ length: 164 }, (_, i) => i + 1))
+    expect(book.filter((section) => section.group === 'Chapters')).toHaveLength(11)
     expect(new Set(blocks.map((block) => block.id)).size).toBe(blocks.length)
+    pages.forEach((page, i) => {
+      expect(nextPage(page)).toBe(pages[i + 1])
+      expect(prevPage(page)).toBe(pages[i - 1])
+    })
+    expect(startPage).toBe(1)
     book.forEach((section, i) => {
       expect(section.blocks[0].page).toBe(section.firstPage)
-      if (i) expect(section.firstPage).toBe(book[i - 1].lastPage + 1)
+      if (i) expect(section.firstPage).toBeGreaterThan(book[i - 1].lastPage)
       // A chapter opens at the top of a page and closes its last paragraph on its last page.
       expect(slicesOf(section, section.firstPage)[0].continued).toBe(false)
       expect(slicesOf(section, section.lastPage).at(-1)!.endsParagraph).toBe(true)
@@ -87,6 +94,28 @@ describe('book content and original page references', () => {
     expect(slicesOf(section, 1)[0].endsParagraph).toBe(false)
     expect(slicesOf(section, 2)[0].continued).toBe(true)
     expect(section.blocks.slice(1).map((block) => block.label)).toEqual(['1.', '2.'])
+  })
+
+  it('numbers the front matter in roman numerals that sort before page 1', () => {
+    expect(['xi', 'xxiii', 'xxx', '1', '164', '571'].map((label) => pageLabel(pageFromLabel(label)!))).toEqual(['xi', 'xxiii', 'xxx', '1', '164', '571'])
+    expect(pageFromLabel('xi')!).toBeLessThan(pageFromLabel('xxx')!)
+    expect(pageFromLabel('xxx')!).toBeLessThan(1)
+    expect(['', '0', '-3', '4.5', 'iiii', 'page', 'XI'].map(pageFromLabel)).toEqual(Array(7).fill(undefined))
+    const section = parseSource('# | Preface\n@id preface\n@group Front matter\n\n@page xi\n\nThis is the\n@page xii\nsecond edition.\n\nAnother paragraph.\n')
+    expect(section).toMatchObject({ label: '', title: 'Preface', group: 'Front matter', firstPage: pageFromLabel('xi'), lastPage: pageFromLabel('xii') })
+    expect(section.blocks.map((block) => block.id)).toEqual(['xi.1', 'xii.1'])
+    expect(section.blocks[0].pageBreaks).toEqual([{ at: 12, page: pageFromLabel('xii') }])
+    expect(() => parseSource('# | Preface\n@id preface\n\n@page xii\n\nText.\n\n@page xi\n\nMore.\n')).toThrow(/Invalid page marker/)
+    expect(parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\nText.\n').group).toBe('Chapters')
+  })
+
+  it('keeps a footnote beside its paragraph and out of the text', () => {
+    const section = parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\nNearly all have _recovered_. They have solved the problem.\n@note have recovered. | Fully explained in Appendix II.\n\nNext.\n')
+    expect(section.blocks[0].text).toBe('Nearly all have recovered. They have solved the problem.')
+    expect(section.blocks[0].notes).toEqual([{ at: 26, text: 'Fully explained in Appendix II.' }])
+    expect(section.blocks[1].notes).toBeUndefined()
+    expect(() => parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\nThe the the.\n@note the | Which one?\n')).toThrow(/appear once/)
+    expect(() => parseSource('# Chapter 1 | Sample\n@id sample\n\n@page 1\n\n@note words | No paragraph yet.\n')).toThrow(/Misplaced footnote/)
   })
 
   it('keeps the lines of verse, and its italics, as one block', () => {

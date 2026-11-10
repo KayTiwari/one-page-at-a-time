@@ -2,37 +2,42 @@
 
 import { useId } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { blockIndex, book, lastPage, pageAt, pages, readableQuote } from '@/core/content/pages'
+import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
 import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type Theme } from '@/core/storage'
 import { useVoices } from './reader-store'
 
-/** Chapters with their first pages, and the page grid of the chapter being read. */
+/** The book's sections under the part each belongs to, with the page grid of the one being read. */
 export function Contents({ page, done, onPage, onSource, heading = true }: {
   page: number; done: Set<number>; onPage: (page: number) => void; onSource: () => void; heading?: boolean
 }) {
   const doneNote = useId()
   const at = pages.indexOf(page) + 1
+  const groups = [...new Set(book.map((section) => section.group))]
   return <nav className="contents" aria-label="Contents">
     {heading && <p className="label">Contents</p>}
-    <ol className="toc">
-      {book.map((section, i) => {
-        const current = page >= section.firstPage && page <= section.lastPage
-        const count = section.lastPage - section.firstPage + 1
-        return <li key={section.id} className={current ? 'toc-current' : undefined}>
-          <button className="toc-row" aria-current={current ? 'true' : undefined} onClick={() => onPage(section.firstPage)}>
-            <span className="toc-num">{i + 1}</span><span className="toc-title">{section.title}</span><span className="toc-page">{section.firstPage}</span>
-          </button>
-          {current && <div className="page-grid" role="group" aria-label={`Pages ${section.firstPage} to ${section.lastPage}`}>
-            {Array.from({ length: count }, (_, n) => section.firstPage + n).map((p) => <button key={p} className="page-cell" aria-label={`Page ${p}`}
-              aria-current={p === page ? 'page' : undefined} aria-describedby={done.has(p) ? doneNote : undefined} onClick={() => onPage(p)}>
-              {p}{done.has(p) && <span className="page-done" aria-hidden="true" />}
-            </button>)}
-          </div>}
-        </li>
-      })}
-    </ol>
+    {groups.map((group) => <div key={group} className="toc-group">
+      {groups.length > 1 && <p className="label toc-group-name">{group}</p>}
+      <ol className="toc">
+        {book.filter((section) => section.group === group).map((section) => {
+          const current = page >= section.firstPage && page <= section.lastPage
+          const printed = pagesOf(section)
+          return <li key={section.id} className={current ? 'toc-current' : undefined}>
+            <button className="toc-row" aria-current={current ? 'true' : undefined} onClick={() => onPage(section.firstPage)}>
+              {/* The number a chapter or story is printed with. The front matter has none. */}
+              <span className="toc-num">{section.label.match(/\d+$/)?.[0]}</span><span className="toc-title">{section.title}</span><span className="toc-page">{pageLabel(section.firstPage)}</span>
+            </button>
+            {current && <div className="page-grid" role="group" aria-label={`Pages ${pageLabel(section.firstPage)} to ${pageLabel(section.lastPage)}`}>
+              {printed.map((p) => <button key={p} className="page-cell" aria-label={`Page ${pageLabel(p)}`}
+                aria-current={p === page ? 'page' : undefined} aria-describedby={done.has(p) ? doneNote : undefined} onClick={() => onPage(p)}>
+                {pageLabel(p)}{done.has(p) && <span className="page-done" aria-hidden="true" />}
+              </button>)}
+            </div>}
+          </li>
+        })}
+      </ol>
+    </div>)}
     <div className="progress">
-      <p>Page {page} of {lastPage}</p>
+      <p>{page > 0 ? `Page ${pageLabel(page)} of ${pageLabel(lastPage)}` : `Page ${pageLabel(page)}, before page 1`}</p>
       <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(at / pages.length) * 100}%` }} /></div>
     </div>
     <button className="btn-text" onClick={onSource}>Source and edition</button>
@@ -127,7 +132,7 @@ export function NotesList({ annotations, unreadable, deleted, onGo, onEdit, onDe
           <button className="btn-text" id={`undo-${a.id}`} onClick={() => onUndo(a)}>Undo</button>
         </li>
         : <li key={a.id} className="note-item" data-annotation={a.id}>
-          <p className="label">Page {pageAt(a.anchors[0].blockId, a.anchors[0].start)}</p>
+          <p className="label">Page {pageLabel(pageAt(a.anchors[0].blockId, a.anchors[0].start))}</p>
           <blockquote className="quote">{readableQuote(a.quote)}</blockquote>
           {a.note && <p className="note-text">{a.note}</p>}
           <div className="note-actions">

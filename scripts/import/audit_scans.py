@@ -83,6 +83,10 @@ def stream(text):
 
 
 cache = json.loads((RAW / 'ia-cache.json').read_text(encoding='utf-8'))
+for sweep in sorted((RAW / 'ia-sweep').glob('*.jsonl')):  # written by sweep_scans.py
+    for line in sweep.read_text(encoding='utf-8').split('\n'):
+        if line.strip():
+            cache.setdefault(json.loads(line)['key'], json.loads(line)['fragments'])
 covered = collections.defaultdict(set)  # scan -> positions in the text's letter stream it was seen to print
 found = collections.defaultdict(list)   # (position, ours, theirs) -> [(scan, scan context, our context)]
 fragments = unplaced = 0
@@ -212,6 +216,17 @@ for scan in scans:
     print(f'  {scan}: {len(covered[scan]):,} seen ({100 * len(covered[scan]) / len(TEXT):.1f}%)')
 print(f'  either scan: {len(either):,} ({100 * len(either) / len(TEXT):.1f}%)   both: {len(both):,} ({100 * len(both) / len(TEXT):.1f}%)')
 print(f'{len(differences)} differences to read, {len(rows) - len(differences)} put down to character recognition\n')
+if '--coverage' in sys.argv:
+    # How much of each printed page at least one scan was seen to print, and how much both were.
+    by_page = collections.defaultdict(lambda: [0, 0, 0])
+    for spot, number in enumerate(pages):
+        by_page[number][0] += 1
+        by_page[number][1] += spot in either
+        by_page[number][2] += spot in both
+    for number, (count, one, two) in sorted(by_page.items()):
+        if one < count or two < count:
+            print(f'  p{number}: {100 * one // count}% in a scan, {100 * two // count}% in both')
+    print()
 for row in (rows if EVERYTHING else differences):
     kind = 'capital, ' if row['capital'] else ''
     print(f"p{row['page']} [{kind}{row['verdict']}] text {row['ours']!r} / scan {row['scan']!r}  ({', '.join(row['seen_in'])})")

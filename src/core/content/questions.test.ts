@@ -7,7 +7,7 @@ import { loadChecks, type CheckFile } from './questions'
 import type { Section } from './types'
 
 const sample: Section = {
-  id: 'sample', label: 'Chapter 1', title: 'Sample', firstPage: 1, lastPage: 2,
+  id: 'sample', label: 'Chapter 1', title: 'Sample', group: 'Chapters', firstPage: 1, lastPage: 2,
   blocks: [
     { id: '1.1', kind: 'paragraph', page: 1, text: 'An honest beginning matters.', emphasis: [], pageBreaks: [{ at: 10, page: 2 }] },
     { id: '2.1', kind: 'paragraph', page: 2, text: 'Here is the list:', emphasis: [], pageBreaks: [] },
@@ -51,7 +51,7 @@ describe.each(checkFiles.map((file) => [file.section, file] as const))('publishe
 describe('passage grouping', () => {
   const long = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ') + '.'
   const section = (blocks: Partial<Section['blocks'][number]>[]): Section => ({
-    id: 'sample', label: 'Chapter 1', title: 'Sample', firstPage: 1, lastPage: 2,
+    id: 'sample', label: 'Chapter 1', title: 'Sample', group: 'Chapters', firstPage: 1, lastPage: 2,
     blocks: blocks.map((block, i) => ({ id: `1.${i + 1}`, kind: 'paragraph', page: 1, text: long(50), emphasis: [], pageBreaks: [], ...block })),
   })
 
@@ -74,7 +74,7 @@ describe('passage grouping', () => {
 
 describe('check rules', () => {
   const text = 'An honest beginning matters to every reader who starts here.'
-  const section: Section = { id: 'sample', label: 'Chapter 1', title: 'Sample', firstPage: 1, lastPage: 1,
+  const section: Section = { id: 'sample', label: 'Chapter 1', title: 'Sample', group: 'Chapters', firstPage: 1, lastPage: 1,
     blocks: [{ id: '1.1', kind: 'paragraph', page: 1, text, emphasis: [], pageBreaks: [] }] }
   const good = { prompt: 'What does the paragraph say matters?', options: ['A beginning', 'A long ending', 'A middle'], answer: 1,
     explanation: 'The paragraph says an honest beginning matters.' }

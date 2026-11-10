@@ -1,13 +1,24 @@
 import { sections } from './generated'
+import { pagesOf } from './page-labels'
 import type { Block, Section } from './types'
 
-/** The book: every chapter in reading order. Page numbers are unique across it, so block ids are too. */
+export { pageFromLabel, pageLabel, pagesOf } from './page-labels'
+
+/** The book: every section in reading order. Page numbers are unique across it, so block ids are too. */
 export const book = sections
 export const blocks: Block[] = book.flatMap((section) => section.blocks)
-export const pages: number[] = book.flatMap((section) =>
-  Array.from({ length: section.lastPage - section.firstPage + 1 }, (_, i) => section.firstPage + i))
+/** Every printed page that has text, in reading order. The numbers skip where the book has blank or title pages. */
+export const pages: number[] = book.flatMap(pagesOf)
 export const firstPage = pages[0]
 export const lastPage = pages[pages.length - 1]
+/** Where a new reader starts: page 1, the opening of chapter 1. The front matter comes before it. */
+export const startPage = pages.includes(1) ? 1 : firstPage
+
+const position = new Map(pages.map((page, i) => [page, i]))
+/** The page after this one, or undefined at the end of the book. */
+export const nextPage = (page: number): number | undefined => pages[(position.get(page) ?? -2) + 1]
+/** The page before this one, or undefined at the start of the book. */
+export const prevPage = (page: number): number | undefined => pages[(position.get(page) ?? 0) - 1]
 
 /** Identity of the text that highlights are anchored to. */
 export const EDITION_ID = 'basic-text-v1'

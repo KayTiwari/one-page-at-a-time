@@ -1,4 +1,5 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { pageLabel, pagesOf } from '../src/core/content/page-labels.ts'
 import { passagesOf } from '../src/core/content/passages.ts'
 import type { Block, Section } from '../src/core/content/types.ts'
 
@@ -16,17 +17,18 @@ for (const name of (await readdir(generated)).filter((file) => file.endsWith('.j
   const section = JSON.parse(await readFile(new URL(name, generated), 'utf8')) as Section
   const block = (id: string) => section.blocks.find((b) => b.id === id)!
   const passages = passagesOf(section)
-  const lines = [`# ${section.label}: ${section.title} (pages ${section.firstPage} to ${section.lastPage})`, '',
-    `Section id: \`${section.id}\`. ${passages.length} passages and ${section.lastPage - section.firstPage + 1} pages, one check each.`,
+  const printed = pagesOf(section)
+  const lines = [`# ${section.label ? `${section.label}: ` : ''}${section.title} (pages ${pageLabel(section.firstPage)} to ${pageLabel(section.lastPage)})`, '',
+    `Section id: \`${section.id}\`. ${passages.length} passages and ${printed.length} pages, one check each.`,
     'Copy each `covers` list exactly. Quotes must match the block text character for character.', '', '# Passages', '']
   passages.forEach((covers, i) => {
     const pages = new Set(covers.flatMap((id) => [block(id).page, ...block(id).pageBreaks.map((b) => b.page)]))
-    lines.push(`## Passage ${i + 1}`, '', `covers: ${JSON.stringify(covers)} (printed on page ${[...pages].join(', ')})`, '',
+    lines.push(`## Passage ${i + 1}`, '', `covers: ${JSON.stringify(covers)} (printed on page ${[...pages].map(pageLabel).join(', ')})`, '',
       ...covers.map((id) => `[${id}] ${shown(block(id))}`), '')
   })
   lines.push('# Pages', '')
-  for (let page = section.firstPage; page <= section.lastPage; page++) {
-    lines.push(`## Page ${page}`, '')
+  for (const page of printed) {
+    lines.push(`## Page ${pageLabel(page)}`, '')
     for (const b of section.blocks) {
       const bounds = [{ at: 0, page: b.page }, ...b.pageBreaks]
       bounds.forEach((bound, i) => {

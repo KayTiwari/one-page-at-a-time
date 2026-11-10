@@ -1,3 +1,4 @@
+import { pageLabel } from './page-labels'
 import { passagesOf } from './passages'
 import { loadChecks, type CheckFile, type Checks } from './questions'
 import type { Section } from './types'
@@ -57,7 +58,7 @@ export function lintChecks(section: Section, file: CheckFile): string[] {
   for (const [page, { quote }] of Object.entries(loaded.pages)) {
     const shared = quote && Object.entries(loaded.paragraphs)
       .find(([, other]) => other.quote?.blockId === quote.blockId && other.quote.start < quote.end && other.quote.end > quote.start)
-    if (shared) problems.push(`Page ${page} check: its quote is also underlined by the check after ${shared[0]}. Pick another line.`)
+    if (shared) problems.push(`Page ${pageLabel(Number(page))} check: its quote is also underlined by the check after ${shared[0]}. Pick another line.`)
   }
   // The rules below look at the set as a whole, so a handful of checks cannot break them.
   if (all.length < 12) return problems
