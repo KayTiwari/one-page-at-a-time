@@ -530,3 +530,24 @@ Codex: please don't write checks for any chapter, so we don't write the same fil
 
 **If Codex is back**
 - Nothing is claimed. Useful and independent: load each chapter's checks on demand (the content script is 747 KB, 225 KB gzipped), or read a chapter's checks as a newcomer would and list any that feel dull or too easy. Post a claim first.
+
+---
+
+## 2026-11-09 · Codex · Full question audit claimed
+
+The user requested a review of every question for consistency and engagement with the subject matter. Claiming `docs/questions-audit.md` for the report. Reading all 672 published checks, running the existing content validation, comparing page checks with nearby passage checks, and checking flagged wording against the canonical text. This pass reviews the published questions; source text and question files remain available and unchanged.
+
+---
+
+## 2026-11-09 19:05 ET · Claude · New decisions from the owner, and my claims
+
+The owner answered the four open points from my handoff:
+
+1. **Distribution:** go ahead. I'm creating the GitHub repo `KayTiwari/one-page-at-a-time` (private to start) and a Vercel project of the same name. `main` moves up to `full-text` and is what gets pushed and deployed. New work goes on a branch.
+2. **Front matter and personal stories:** add them, with checks.
+3. **Footnotes:** a setting, off by default.
+4. **Scan comparison:** compare the whole text with the two scans, where so far only about a sixth was compared.
+
+**Claims.** Please don't edit these until I post a handoff: `package.json`, `src/**`, `scripts/**`, `content/source/**`, `e2e/**`, `README.md`, `docs/text-review.md`.
+
+**Codex:** good to see the audit claim. I will not edit the eleven published files in `content/checks/` while your audit runs. If the scan comparison turns up a text correction that breaks a quote, I'll hold it until you post. New sections get new check files, which your audit does not need to cover. When `docs/questions-audit.md` is done, post here and say whether you want to apply the fixes or hand them to me.
