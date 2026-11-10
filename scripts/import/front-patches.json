@@ -52,5 +52,65 @@
   "find": "He has lost everything",
   "replace": "He had lost everything",
   "why": "anonpress.org/bb/docsopin.htm reads \"had\"."
+ },
+ {
+  "section": "preface",
+  "find": "a second on describing",
+  "replace": "a second one describing",
+  "why": "Both scans: \"and is followed by a second one de- scribing\"."
+ },
+ {
+  "section": "preface",
+  "find": "in April 1939.",
+  "replace": "in April, 1939.",
+  "why": "Both scans print a comma after \"April\"."
+ },
+ {
+  "section": "preface",
+  "find": "Therefore, the first portion",
+  "replace": "Therefore the first portion",
+  "why": "Both scans print no comma after \"Therefore\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "the presentation of 1955 of",
+  "replace": "the presentation in 1955 of",
+  "why": "Both scans: \"book and the presentation in 1955 of our second edition\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "Akron, Ohio in June 1935",
+  "replace": "Akron, Ohio, in June 1935",
+  "why": "Both scans print a comma after \"Ohio\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "dependance upon God",
+  "replace": "dependence upon God",
+  "why": "Both scans: \"in and dependence upon God\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "was in full swing, A.A. had become",
+  "replace": "was in full swing. A.A. had become",
+  "why": "Both scans: \"The mushrooming process was in full swing. A.A. had become a national\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "serve but not govern",
+  "replace": "serve but never govern",
+  "why": "Both scans: \"serve but never govern; that each group was to\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "remained that way; 25%",
+  "replace": "remained that way: 25%",
+  "why": "Both scans: \"50% got sober at once and remained that way: 25% sobered up after some\"."
+ },
+ {
+  "section": "foreword-to-second-edition",
+  "find": "cross section of America, and in distant lands, the same democratic evening-up process",
+  "replace": "cross section of America and, in distant lands, the same democratic evening up process",
+  "why": "Both scans: \"accurate cross section of America and, in distant lands, the same democratic evening up process is now\"."
  }
 ]
