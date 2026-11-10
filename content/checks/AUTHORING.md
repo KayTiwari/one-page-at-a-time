@@ -22,11 +22,11 @@ A draft is never loaded by the app. A file in `content/checks/` is, and one that
   "paragraphs": [
     {
       "covers": ["58.1"],
-      "prompt": "Which capacity do the writers stress in describing who can follow their program?",
+      "prompt": "According to this paragraph, what do those who do not recover usually lack?",
       "options": [
-        "Being free from all serious emotional or mental disorders",
-        "Being capable of honesty about themselves and their lives",
-        "Being personally at fault for the condition they have"
+        "Freedom from grave emotional and mental disorders",
+        "The capacity to be honest with themselves",
+        "The intelligence to grasp a simple program"
       ],
       "answer": 1,
       "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, through no fault of their own. It adds that many with grave disorders recover if they can be honest.",

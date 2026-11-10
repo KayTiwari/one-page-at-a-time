@@ -545,14 +545,14 @@
     },
     {
       "page": 19,
-      "prompt": "On this page, what purpose do the writers’ spare time efforts and the planned book share?",
+      "prompt": "How does the plan for a book answer the worry raised earlier on this page?",
       "options": [
-        "To earn the writers a living",
-        "To help others with a drinking problem",
-        "To settle medical and religious arguments"
+        "A book could take the place of meeting other alcoholics",
+        "A book could reach many more than their own efforts can",
+        "A book could settle the medical and religious questions for good"
       ],
       "answer": 1,
-      "explanation": "The page says many take up their beds and walk again after the writers’ approach, and that the book should suggest a useful program for anyone concerned with a drinking problem.",
+      "explanation": "The page says the writers’ own efforts would hardly scratch the surface, though many could recover given the opportunity. They conclude to publish a volume setting out a program for anyone concerned.",
       "quote": "Many could recover if they had the opportunity we have enjoyed."
     },
     {
@@ -596,7 +596,7 @@
       "prompt": "On this page, how do an alcoholic’s excuses for the first drink compare with the truth?",
       "options": [
         "The excuses are the true reasons, though other people seldom believe them",
-        "The excuses may sound plausible, yet the alcoholic does not know why",
+        "The excuses may sound plausible, yet the alcoholic does not know why the drink was taken",
         "The excuses hide a true reason that the alcoholic knows and keeps secret"
       ],
       "answer": 1,

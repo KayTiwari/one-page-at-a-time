@@ -5,11 +5,11 @@
       "covers": [
         "58.1"
       ],
-      "prompt": "Which capacity do the writers stress in describing who can follow their program?",
+      "prompt": "According to this paragraph, what do those who do not recover usually lack?",
       "options": [
-        "Being free from all serious emotional or mental disorders",
-        "Being capable of honesty about themselves and their lives",
-        "Being personally at fault for the condition they have"
+        "Freedom from grave emotional and mental disorders",
+        "The capacity to be honest with themselves",
+        "The intelligence to grasp a simple program"
       ],
       "answer": 1,
       "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, through no fault of their own. It adds that many with grave disorders recover if they can be honest.",
@@ -86,15 +86,15 @@
         "59.12",
         "59.13"
       ],
-      "prompt": "What do the inventory and amends steps ask the writers to take responsibility for?",
+      "prompt": "According to Steps Eight and Nine, how do the writers deal with the people they had harmed?",
       "options": [
-        "Other people’s faults and reasons those people ought to apologize",
-        "Their standing at work before any personal wrongs are considered",
-        "Their own wrongs and the harm they have done to others"
+        "They wait until those people come to them for an apology",
+        "They make amends to every one of them, whatever it may cost others",
+        "They list them and make amends, except where that would injure someone"
       ],
       "answer": 2,
-      "explanation": "The writers examine their own wrongs, list the people they harmed, and become willing to make amends.",
-      "quote": "Made a list of all persons we had harmed, and became willing to make amends to them all."
+      "explanation": "Step Eight lists all persons the writers had harmed. Step Nine makes direct amends wherever possible, except when to do so would injure them or others.",
+      "quote": "except when to do so would injure them or others"
     },
     {
       "covers": [
@@ -661,15 +661,15 @@
     },
     {
       "page": 60,
-      "prompt": "According to this page, how do the writers come to the decision at Step Three?",
+      "prompt": "On this page, where do the three ideas lead the writers?",
       "options": [
-        "As people who have already kept every one of the principles perfectly",
-        "As people who are convinced, willing to grow, and far from perfect",
-        "As people sure that their own will can make a success of life"
+        "To a decision to manage their lives with firmer discipline",
+        "To a decision to turn their will and life over to God as they understood Him",
+        "To a decision to rely on the best human help they could find"
       ],
       "answer": 1,
-      "explanation": "The page says no one among the writers has kept the principles perfectly, and that the point is being willing to grow. It then says that, being convinced, they were at Step Three.",
-      "quote": "The point is, that we are willing to grow along spiritual lines."
+      "explanation": "The page lists three ideas the writers were convinced of, then says that, being convinced, they were at Step Three: they decided to turn their will and life over to God as they understood Him.",
+      "quote": "Being convinced, we were at Step Three"
     },
     {
       "page": 61,
