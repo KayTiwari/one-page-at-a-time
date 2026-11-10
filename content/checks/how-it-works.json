@@ -5,15 +5,15 @@
       "covers": [
         "58.1"
       ],
-      "prompt": "What do the writers say usually decides whether a person recovers?",
+      "prompt": "Which capacity do the writers stress in describing who can follow their program?",
       "options": [
-        "Whether they have emotional or mental disorders",
-        "Whether they can be honest with themselves",
-        "Whether they are to blame for their condition"
+        "Being free from all serious emotional or mental disorders",
+        "Being capable of honesty about themselves and their lives",
+        "Being personally at fault for the condition they have"
       ],
       "answer": 1,
-      "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, and that many with grave disorders do recover if they have the capacity to be honest.",
-      "quote": "usually men and women who are constitutionally incapable of being honest with themselves"
+      "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, through no fault of their own. It adds that many with grave disorders recover if they can be honest.",
+      "quote": "There are those, too, who suffer from grave emotional and mental disorders, but many of them do recover if they have the capacity to be honest."
     },
     {
       "covers": [
@@ -86,15 +86,15 @@
         "59.12",
         "59.13"
       ],
-      "prompt": "How does the sentence introducing the steps present them?",
+      "prompt": "What do the inventory and amends steps ask the writers to take responsibility for?",
       "options": [
-        "As rules that everyone must follow before any help can be given",
-        "As optional extras for anyone who wants to go further",
-        "As steps the writers took, suggested as a program of recovery"
+        "Other people’s faults and reasons those people ought to apologize",
+        "Their standing at work before any personal wrongs are considered",
+        "Their own wrongs and the harm they have done to others"
       ],
       "answer": 2,
-      "explanation": "The opening sentence calls these the steps the writers took and says they are suggested as a program of recovery.",
-      "quote": "Here are the steps we took, which are suggested as a program of recovery"
+      "explanation": "The writers examine their own wrongs, list the people they harmed, and become willing to make amends.",
+      "quote": "Made a list of all persons we had harmed, and became willing to make amends to them all."
     },
     {
       "covers": [
@@ -131,15 +131,15 @@
         "60.5",
         "60.6"
       ],
-      "prompt": "Which statement matches two of the three ideas the writers list here?",
+      "prompt": "How do these three ideas explain the writers’ turn toward spiritual help?",
       "options": [
-        "They could not manage their lives, and probably no human power could relieve their alcoholism",
-        "They could probably manage their lives, and the right human help could relieve their alcoholism",
-        "They could not manage their lives, but in time their alcoholism would ease on its own"
+        "Their lives were unmanageable, human power seemed insufficient, and they believed God could help",
+        "Their lives were manageable, but they hoped faith would make daily living easier",
+        "They believed medical treatment would restore their control once they understood the illness"
       ],
       "answer": 0,
-      "explanation": "The paragraph lists three ideas: the writers could not manage their own lives, probably no human power could have relieved their alcoholism, and God could and would if sought.",
-      "quote": "That probably no human power could have relieved our alcoholism."
+      "explanation": "The writers connect their inability to manage life and the limits of human help with their belief that God could relieve their alcoholism.",
+      "quote": "That God could and would if He were sought."
     },
     {
       "covers": [
@@ -661,15 +661,15 @@
     },
     {
       "page": 60,
-      "prompt": "According to this page, what brings the writers to Step Three?",
+      "prompt": "According to this page, how do the writers come to the decision at Step Three?",
       "options": [
-        "Reaching perfect adherence to the principles",
-        "Being convinced of the three ideas listed",
-        "Carrying the message to other alcoholics"
+        "As people who have already kept every one of the principles perfectly",
+        "As people who are convinced, willing to grow, and far from perfect",
+        "As people sure that their own will can make a success of life"
       ],
       "answer": 1,
-      "explanation": "The page lists three ideas, then says that being convinced of them, the writers were at Step Three.",
-      "quote": "Being convinced, we were at Step Three"
+      "explanation": "The page says no one among the writers has kept the principles perfectly, and that the point is being willing to grow. It then says that, being convinced, they were at Step Three.",
+      "quote": "The point is, that we are willing to grow along spiritual lines."
     },
     {
       "page": 61,

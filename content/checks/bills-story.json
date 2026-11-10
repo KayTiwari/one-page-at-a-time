@@ -20,15 +20,15 @@
         "1.2",
         "1.3"
       ],
-      "prompt": "What does the verse on the old tombstone say happened to the soldier?",
+      "prompt": "What warning does the verse on the old tombstone give?",
       "options": [
-        "He caught his death through drinking",
-        "He was killed by a musket in battle",
-        "He was forgotten because of the way he died"
+        "Even a good soldier can die from drink",
+        "A soldier who dies from drink is soon forgotten",
+        "A soldier’s only real danger lies in battle"
       ],
       "answer": 0,
       "explanation": "The verse says the grenadier caught his death drinking cold small beer, and that a good soldier is never forgotten whether he dies by musket or by pot.",
-      "quote": "Drinking cold small beer."
+      "quote": "Who caught his death\nDrinking cold small beer."
     },
     {
       "covers": [
@@ -345,15 +345,15 @@
       "covers": [
         "8.3"
       ],
-      "prompt": "What was on the writer’s mind as he sat drinking in his kitchen?",
+      "prompt": "What does the writer’s planning around the hidden gin show?",
       "options": [
-        "The gin he had hidden to last him the night",
-        "A plan to stop before his wife came home from work",
-        "A wish to telephone an old friend for help"
+        "He was arranging his night and the next day around needing alcohol",
+        "He was hiding the gin so that he would not be tempted to drink it",
+        "He was drinking for pleasure and could easily have gone without it"
       ],
       "answer": 0,
-      "explanation": "The paragraph says he reflected with satisfaction that enough gin was hidden about the house, and wondered about keeping a bottle near the bed because he would need it before daylight.",
-      "quote": "there was enough gin concealed about the house to carry me through that night and the next day"
+      "explanation": "The paragraph says enough gin was hidden to carry him through that night and the next day, and he wondered about keeping a bottle by the bed because he would need it before daylight.",
+      "quote": "I would need it before daylight."
     },
     {
       "covers": [

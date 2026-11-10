@@ -22,15 +22,15 @@ A draft is never loaded by the app. A file in `content/checks/` is, and one that
   "paragraphs": [
     {
       "covers": ["58.1"],
-      "prompt": "What do the writers say usually decides whether a person recovers?",
+      "prompt": "Which capacity do the writers stress in describing who can follow their program?",
       "options": [
-        "Whether they have emotional or mental disorders",
-        "Whether they can be honest with themselves",
-        "Whether they are to blame for their condition"
+        "Being free from all serious emotional or mental disorders",
+        "Being capable of honesty about themselves and their lives",
+        "Being personally at fault for the condition they have"
       ],
       "answer": 1,
-      "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, and that many with grave disorders do recover if they have the capacity to be honest.",
-      "quote": "usually men and women who are constitutionally incapable of being honest with themselves"
+      "explanation": "The paragraph says those who do not recover are usually incapable of being honest with themselves, through no fault of their own. It adds that many with grave disorders recover if they can be honest.",
+      "quote": "There are those, too, who suffer from grave emotional and mental disorders, but many of them do recover if they have the capacity to be honest."
     }
   ],
   "pages": [

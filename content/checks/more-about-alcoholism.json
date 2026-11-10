@@ -613,15 +613,15 @@
     },
     {
       "page": 35,
-      "prompt": "This page asks what an alcoholic is thinking before the first drink. How does it begin to answer?",
+      "prompt": "Why is Jim’s story a useful example for the problem this page describes?",
       "options": [
-        "By listing the excuses drinkers most often give their friends",
-        "By starting the story of Jim as a first example",
-        "By explaining what physicians have found about the mind"
+        "He had no clear reasons to want to stop drinking",
+        "He understood the danger to his family yet returned to drinking",
+        "He had never heard the writers’ explanation or tried their approach"
       ],
       "answer": 1,
-      "explanation": "The page says the writers will describe the mental states that precede a relapse, asks what the alcoholic is thinking, and then introduces Jim as the first example.",
-      "quote": "Our first example is a friend we shall call Jim."
+      "explanation": "Jim had heard the writers’ explanation and knew he might lose his family, yet became drunk repeatedly. His story makes the question about thinking before relapse concrete.",
+      "quote": "Moreover, he would lose his family for whom he had a deep affection."
     },
     {
       "page": 36,

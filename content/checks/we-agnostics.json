@@ -731,14 +731,14 @@
     },
     {
       "page": 56,
-      "prompt": "On this page, what does the thought “Who are you to say there is no God?” challenge?",
+      "prompt": "According to the account, what changes in the man’s thinking before his spiritual experience?",
       "options": [
-        "The man’s own right to say there is no God",
-        "The visitor’s account of a spiritual experience",
-        "The man’s memory of his religious schooling"
+        "He begins to question his certainty that God does not exist",
+        "He decides the visitor’s spiritual experience must be mistaken",
+        "He decides his religious upbringing has already settled the question"
       ],
       "answer": 0,
-      "explanation": "The page shows the man crying out that God, if there was one, had done nothing for him, then asking if every religious person he knew was wrong. The thought turns the question on him.",
+      "explanation": "The man moves from a bitter response to questioning whether all religious people could be wrong and whether his own certainty is justified.",
       "quote": "Who are you to say there is no God?"
     },
     {

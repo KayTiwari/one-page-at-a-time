@@ -271,14 +271,14 @@
       "covers": [
         "78.3"
       ],
-      "prompt": "What kind of trouble does this paragraph describe?",
+      "prompt": "What makes the wrongs described in this paragraph hard to face?",
       "options": [
-        "Offenses that could mean jail or a lost job if they became known",
-        "Offenses too petty and too common to matter if they became known",
-        "Offenses committed against the writers by people they once trusted"
+        "They could mean jail or the loss of a job if made known",
+        "They have never been admitted to anyone, even in confidence",
+        "They are so unusual that no one else could understand them"
       ],
       "answer": 0,
-      "explanation": "The paragraph describes offenses the writers are sure would mean prison or a lost job if known, and unpaid alimony that has brought a warrant. It calls such trouble common.",
+      "explanation": "The paragraph describes offenses already admitted in confidence, which the writers are sure would mean prison or a lost job if known. It calls such trouble common.",
       "quote": "we are sure we would be imprisoned or lose our job if it were known"
     },
     {

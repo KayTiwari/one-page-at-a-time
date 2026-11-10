@@ -63,9 +63,9 @@
       ],
       "prompt": "What is the purpose of learning about the prospect’s background and problems?",
       "options": [
-        "To decide whether he deserves to be helped",
+        "To choose a ready-made plan for drinkers of his kind",
         "To put oneself in his place before approaching him",
-        "To gather facts that can be used to confront him"
+        "To prepare a full account of the helper’s own method"
       ],
       "answer": 1,
       "explanation": "The paragraph says this information is needed to stand in the man’s place and see how the helper would want to be approached if the tables were turned.",
@@ -243,15 +243,15 @@
       "covers": [
         "95.1"
       ],
-      "prompt": "How do the writers say the helper will be most successful with alcoholics?",
+      "prompt": "Why do the writers say letting an eager new man proceed at once is sometimes a mistake?",
       "options": [
-        "By speaking down from a moral or spiritual hilltop",
-        "By laying out the tools with no passion for reform",
-        "By hurrying a new man along while he is eager"
+        "The helper needs more time to think the man’s case over",
+        "The helper may be blamed for rushing him if he has trouble later",
+        "The helper should be the one who steers the talk and sets the pace"
       ],
       "answer": 1,
-      "explanation": "The paragraph says the helper will be most successful by showing no passion for crusade or reform. It says to simply lay out the kit of spiritual tools and show how they worked.",
-      "quote": "You will be most successful with alcoholics if you do not exhibit any passion for crusade or reform."
+      "explanation": "The paragraph says letting an eager new man proceed at once is sometimes a mistake, since if he has trouble later he is likely to say the helper rushed him.",
+      "quote": "If he has trouble later, he is likely to say you rushed him."
     },
     {
       "covers": [
@@ -505,7 +505,7 @@
       ],
       "answer": 0,
       "explanation": "The paragraph lists what people say alcoholics must avoid, then says the writers’ experience shows this is not necessarily so, assuming they are spiritually fit.",
-      "quote": "Our experience shows that this is not necessarily so."
+      "quote": "Assuming we are spiritually fit, we can do all sorts of things alcoholics are not supposed to do."
     },
     {
       "covers": [
@@ -645,7 +645,7 @@
         "It helps other alcoholics and the helper as well"
       ],
       "answer": 2,
-      "explanation": "The page says this work insures immunity from drinking, gives life new meaning, and lets the helper reach alcoholics when no one else can.",
+      "explanation": "The page says intensive work with other alcoholics offers the strongest protection against drinking, gives life new meaning, and helps reach others.",
       "quote": "Frequent contact with newcomers and with each other is the bright spot of our lives."
     },
     {

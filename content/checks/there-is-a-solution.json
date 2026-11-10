@@ -521,15 +521,15 @@
   "pages": [
     {
       "page": 17,
-      "prompt": "This page opens by comparing thousands of men and women with Bill. What does it say about them?",
+      "prompt": "This page names two things that bind a very mixed group. Which one could not hold them together alone?",
       "options": [
-        "They were never as badly off as Bill, and recovered with ease",
-        "They were just as hopeless, and nearly all have recovered",
-        "They were alike in background, which drew them together"
+        "The common solution they discovered",
+        "The common peril they shared",
+        "The similar backgrounds they came from"
       ],
       "answer": 1,
-      "explanation": "The page opens by saying the writers know thousands of men and women who were once just as hopeless as Bill, and that nearly all have recovered.",
-      "quote": "know thousands of men and women who were once just as hopeless as Bill. Nearly all have recovered."
+      "explanation": "The page calls the shared peril one element of what binds the writers, and says that in itself would never have held them together. The common solution joins them.",
+      "quote": "But that in itself would never have held us together as we are now joined."
     },
     {
       "page": 18,
@@ -593,15 +593,15 @@
     },
     {
       "page": 23,
-      "prompt": "What idea runs through this page’s account of the first drink?",
+      "prompt": "On this page, how do an alcoholic’s excuses for the first drink compare with the truth?",
       "options": [
-        "The alcoholic has sound reasons that others fail to understand",
-        "The alcoholic cannot explain it, and the problem centers in the mind",
-        "The alcoholic’s body, more than the mind, is the main problem"
+        "The excuses are the true reasons, though other people seldom believe them",
+        "The excuses may sound plausible, yet the alcoholic does not know why",
+        "The excuses hide a true reason that the alcoholic knows and keeps secret"
       ],
       "answer": 1,
-      "explanation": "The page says the main problem centers in the mind: the alibis make no sense, and the truth is usually that the alcoholic has no idea why the first drink was taken.",
-      "quote": "But in their hearts they really do not know why they do it."
+      "explanation": "The page says the excuses sometimes sound plausible, yet none makes sense given the havoc a drinking bout creates. It adds that in their hearts drinkers do not know why they do it.",
+      "quote": "Some drinkers have excuses with which they are satisfied part of the time. But in their hearts they really do not know why they do it."
     },
     {
       "page": 24,

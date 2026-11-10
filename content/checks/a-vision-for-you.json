@@ -287,11 +287,11 @@
       "covers": [
         "156.5"
       ],
-      "prompt": "The prospect sounded none too promising. What did the two friends do?",
+      "prompt": "What does the friend’s answer to the nurse show about the two friends?",
       "options": [
-        "They asked the nurse to find them a more hopeful case first",
-        "They asked for a private room and said they would come",
-        "They decided that the man was too far gone for them to help"
+        "They wanted proof the man could stay sober before they would come",
+        "They were willing to try helping a man who sounded unpromising",
+        "They meant to advise the nurse and leave the visiting to others"
       ],
       "answer": 1,
       "explanation": "The paragraph calls the prospect none too promising, yet one of the friends told the nurse to put the man in a private room and said they would be down.",

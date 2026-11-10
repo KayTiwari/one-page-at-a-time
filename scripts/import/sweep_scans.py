@@ -9,6 +9,7 @@ neighbouring answers overlap and together cover the page.
     python3 scripts/import/sweep_scans.py                  # everything, three lookups at a time
     python3 scripts/import/sweep_scans.py --pages 1 16     # a range of printed pages
     python3 scripts/import/sweep_scans.py --files 00       # only source files whose name starts so
+    python3 scripts/import/sweep_scans.py --source content/raw/front   # text that is not in content/source/ yet
     python3 scripts/import/sweep_scans.py --gaps           # ask again, with other phrases, about what the audit could not find
     python3 scripts/import/sweep_scans.py --plan           # count the lookups and stop
 
@@ -76,7 +77,8 @@ def plan():
     first, last = (int(pages[0]), int(pages[1])) if pages else (None, None)
     prefix = (option('--files', 1) or [''])[0]
     wanted, page = [], None
-    for path in sorted((ROOT / 'content' / 'source').glob('*.txt')):
+    folder = ROOT / (option('--source', 1) or ['content/source'])[0]
+    for path in sorted(folder.glob('*.txt')):
         if not path.name.startswith(prefix):
             continue
         mode = 'text'
@@ -89,7 +91,7 @@ def plan():
                 mode = 'text'
             elif line.startswith('@') or line.startswith('#') or not line.strip():
                 continue
-            elif first is not None and not (page and page.isdigit() and first <= int(page) <= last):
+            elif first is not None and not (page and page.isdigit() and first <= int(page) <= last):  # a range of numbered pages
                 continue
             elif mode == 'text':
                 wanted += [(page, phrase) for phrase in phrases(line.replace('_', ''))]
@@ -101,7 +103,8 @@ def plan():
 
 def gap_plan():
     """More phrases for the stretches audit_scans.py could not find in a scan: denser, and starting a little before each."""
-    audit = json.loads((RAW / 'scan-audit.json').read_text(encoding='utf-8'))
+    elsewhere = option('--source', 1)
+    audit = json.loads((RAW / ('scan-audit.json' if not elsewhere else f'scan-audit-{pathlib.Path(elsewhere[0]).name}.json')).read_text(encoding='utf-8'))
     wanted = []
     for gap in audit.get('gaps', []):
         tokens = [re.sub(r'^[^A-Za-z]+|[^A-Za-z]+$', '', token) for token in gap['text'].split()]

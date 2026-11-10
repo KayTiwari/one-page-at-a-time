@@ -550,6 +550,11 @@ test('a new reader is read page 1 and stopped at each of its questions', async (
   await expect(page.locator(checkSelector('paragraph:1.2'))).toHaveCount(0)
   await expect(page.locator(checkSelector('paragraph:1.3'))).toBeFocused()
   expect((await voiceHistory(page)).at(-1)?.text).toBe('Or by pot.”')
+  // A wrong answer underlines the two lines of the verse that settle the question.
+  await page.locator(checkSelector('paragraph:1.3')).locator('.option').nth((second.answer + 1) % 3).click()
+  const underlined = page.locator('[data-passage="1.3"] .check-quote')
+  await expect(underlined.first()).toHaveText('Who')
+  await expect(underlined.last()).toHaveText('beer.')
 })
 
 test('footnotes stay hidden until Settings turns them on, and the voice never reads them', async ({ page }) => {

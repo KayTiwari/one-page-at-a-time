@@ -48,15 +48,15 @@
       "covers": [
         "136.5"
       ],
-      "prompt": "What had happened between the writer and this salesman before the obituary came?",
+      "prompt": "What does the writer’s account of the salesman who died show?",
       "options": [
-        "The writer had discharged him for drinking",
-        "The writer had promised him one more chance",
-        "The writer had sent him away for treatment"
+        "Even one of his best salesmen lost his job through drinking",
+        "His best salesmen were able to keep drinking away from their work",
+        "Only his weakest salesmen were ever discharged for drinking"
       ],
       "answer": 0,
-      "explanation": "The writer says the obituary was for one of the best salesmen he ever had, a man he had discharged for drinking six weeks before.",
-      "quote": "I had discharged him for drinking six weeks before."
+      "explanation": "The writer says the obituary was for one of the best salesmen he ever had, a man he had discharged for drinking.",
+      "quote": "It was the obituary of one of the best salesmen I ever had."
     },
     {
       "covers": [
@@ -687,8 +687,7 @@
         "With a man he fired for drinking, who then died"
       ],
       "answer": 2,
-      "explanation": "The page introduces a member who knows the alcoholic as an employer sees him. He begins with a man he told was through, and the news of that man’s death.",
-      "quote": "I had warned him several times that he had but one more chance."
+      "explanation": "The page introduces a member who knows the alcoholic as an employer sees him. He begins with a man he told was through, and the news of that man’s death."
     },
     {
       "page": 137,

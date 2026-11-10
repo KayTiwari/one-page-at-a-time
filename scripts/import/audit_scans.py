@@ -10,6 +10,8 @@ scans were seen to print the reading the text ended up with.
 
     python3 scripts/import/audit_scans.py          # summary, then the differences worth reading
     python3 scripts/import/audit_scans.py --all    # also list what was put down to character recognition
+    python3 scripts/import/audit_scans.py --marks --coverage   # punctuation and spacing too, and each page's share seen
+    python3 scripts/import/audit_scans.py --source content/raw/front   # text that is not in content/source/ yet
 
 Run merge_witnesses.py first. Writes content/raw/scan-audit.json, which review_doc.py reads.
 """
@@ -24,10 +26,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RAW = ROOT / 'content' / 'raw'
 HERE = pathlib.Path(__file__).resolve().parent
 EVERYTHING = '--all' in sys.argv
+ELSEWHERE = sys.argv[sys.argv.index('--source') + 1] if '--source' in sys.argv else None  # a folder of text still being settled
+SOURCE_DIR = ROOT / (ELSEWHERE or 'content/source')
 
 # The final text as one string. \x00N\x00 marks the start of printed page N, \x01 and \x02 the ends of a table.
 titles, parts = [], []
-for path in sorted((ROOT / 'content' / 'source').glob('*.txt')):
+for path in sorted(SOURCE_DIR.glob('*.txt')):
     for line in path.read_text(encoding='utf-8').split('\n'):
         if line.startswith('# '):
             titles.append(line.split('|', 1)[1].strip())
@@ -47,7 +51,7 @@ while i < len(full):
     ch = full[i]
     if ch == '\x00':
         end = full.index('\x00', i + 1)
-        page = int(full[i + 1:end])
+        page = full[i + 1:end]  # as printed: "58", or "xxiii" in the front matter
         i = end + 1
         continue
     if ch in '\x01\x02':
@@ -61,12 +65,14 @@ while i < len(full):
     i += 1
 TEXT = ''.join(letters)
 LOWER = TEXT.lower()
-VOCABULARY = set(re.findall(r'[a-z]+', re.sub(r'\x00\d+\x00', ' ', full).lower()))
+VOCABULARY = set(re.findall(r'[a-z]+', re.sub(r'\x00[^\x00]*\x00', ' ', full).lower()))
 
 # A running head: the book title or a chapter title in capitals, with the page number beside it.
 # Character recognition misreads the small numbers, so letters that pass for digits count too.
-NUMBER = r'[\dIOoQlSZ£.;,]{1,5}'
+NUMBER = r'(?:[\dIOoQlSZ£.;,]{1,5}|[ivxlIVXL]{1,7})'
 names = [re.sub(r'[^A-Z ]', '', title.upper().replace('’', '')) for title in titles]
+names += ['FOREWORD TO THE FIRST EDITION', 'FOREWORD']  # the forewords' running heads are shorter than their titles
+names.sort(key=len, reverse=True)
 HEAD = re.compile(rf'(?:(?<=\s){NUMBER}\s+)?ALCOHOLICS\s+ANONYMOUS|(?:' + '|'.join(r'\s+'.join(name.split()) for name in names)
                   + rf')(?:\s+{NUMBER}(?=\s|$))?')
 
@@ -84,7 +90,7 @@ def stream(text):
 
 def marks(gap):
     """What stands between two letters, with quotes, dashes, and spaces written one way so two readings can be compared."""
-    gap = re.sub(r'\x00\d+\x00|[\x01\x02_|]', ' ', gap)
+    gap = re.sub(r'\x00[^\x00]*\x00|[\x01\x02_|]', ' ', gap)
     gap = gap.replace('“', '"').replace('”', '"').replace('‘', "'").replace('’', "'").replace('`', "'").replace("''", '"')
     gap = re.sub(r'\s*(?:—|–|--|- -)\s*', '—', gap)
     return re.sub(r'\s+', ' ', gap)
@@ -145,7 +151,7 @@ for key, answers in cache.items():
             middle = at[min(len(at) - 1, a0 + i1 if i2 > i1 else max(0, a0 + i1 - 1))]
             word = re.sub(r'[^a-z]', '', (re.search(r'\S*$', text[:middle]).group() + re.match(r'\S*', text[middle:]).group()).lower())
             found[(spot, region[b0 + j1:b0 + j2], theirs[a0 + i1:a0 + i2])].append(
-                (scan, whole(shown), whole(re.sub(r'\x00\d+\x00|[\x01\x02]', ' ', ours)), word))
+                (scan, whole(shown), whole(re.sub(r'\x00[^\x00]*\x00|[\x01\x02]', ' ', ours)), word))
 
 scans = sorted(covered)
 either = set().union(*covered.values())
@@ -194,14 +200,16 @@ for spot, number in enumerate(pages):
 
 def locate(reading, number):
     wanted = ''.join(ch for ch in re.sub(r'</?i>', '', reading) if ch.isalnum()).lower()
-    start = page_first.get(number, 0)
+    start = page_first.get(str(number), 0)
     hit = LOWER.find(wanted, max(0, start - 400)) if wanted else -1
     return (hit, hit + len(wanted)) if 0 <= hit <= start + 6000 else None
 
 
-decisions = [(patch['page'], patch['replace'], patch['why']) for patch in json.loads((HERE / 'patches.json').read_text(encoding='utf-8'))]
-for entry in json.loads((RAW / 'merge-report.json').read_text(encoding='utf-8')):
-    decisions += [(item['page'], item.get('cand_a') or item['a'], item['why']) for item in entry['conflicts'] if item['why']]
+decisions = []
+if not ELSEWHERE:  # the recorded decisions are about the chapters in content/source/
+    decisions = [(patch['page'], patch['replace'], patch['why']) for patch in json.loads((HERE / 'patches.json').read_text(encoding='utf-8'))]
+    for entry in json.loads((RAW / 'merge-report.json').read_text(encoding='utf-8')):
+        decisions += [(item['page'], item.get('cand_a') or item['a'], item['why']) for item in entry['conflicts'] if item['why']]
 tally, loose = collections.Counter(), []
 for number, reading, why in decisions:
     if '1955 scan' not in why:
@@ -232,12 +240,13 @@ for scan in scans:
             end += 1
         if end - spot >= 12:
             around = full[where[max(0, spot - 30)]:where[min(len(where) - 1, end + 30)] + 1]
-            gaps.append(dict(scan=scan, page=pages[spot], letters=end - spot, text=re.sub(r'\x00\d+\x00|[\x01\x02]', ' ', around)))
+            gaps.append(dict(scan=scan, page=pages[spot], letters=end - spot, text=re.sub(r'\x00[^\x00]*\x00|[\x01\x02]', ' ', around)))
         spot = end
 
 summary = dict(fragments=fragments, unplaced=unplaced, letters=len(TEXT), covered={scan: len(spots) for scan, spots in covered.items()},
                either=len(either), both=len(both), noise=len(rows) - len(differences), differences=differences, decisions=dict(tally), gaps=gaps)
-(RAW / 'scan-audit.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
+(RAW / ('scan-audit.json' if not ELSEWHERE else f'scan-audit-{pathlib.Path(ELSEWHERE).name}.json')).write_text(
+    json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
 
 print(f'{fragments} fragments, {unplaced} not placed. The text has {len(TEXT):,} letters and digits.')
 for scan in scans:

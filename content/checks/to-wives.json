@@ -844,15 +844,15 @@
     },
     {
       "page": 108,
-      "prompt": "How does this page answer the questions that race through a wife’s mind?",
+      "prompt": "Which statement best sums up what this page tells a wife about a drinking husband?",
       "options": [
-        "It says most such husbands never loved their families",
-        "It says the alcoholic is very sick and only seems unloving",
-        "It says the wives’ own mistakes brought on the cruelty"
+        "He is always a sick man, and enough patience will change him",
+        "He is usually a sick man, though some men are thoroughly bad-intentioned",
+        "He is usually bad-intentioned, though some men are simply very sick"
       ],
       "answer": 1,
-      "explanation": "On this page the wives say the alcoholic only seems unloving because he is warped and sickened, and advise treating him as very sick, except for bad-intentioned men.",
-      "quote": "He is just another very sick, unreasonable person."
+      "explanation": "The wives say that in nearly every instance the husband is warped and sickened, and advise treating him as very ill. They make an exception for men who are thoroughly bad-intentioned.",
+      "quote": "We realize some men are thoroughly bad-intentioned, that no amount of patience will make any difference."
     },
     {
       "page": 109,
@@ -892,15 +892,15 @@
     },
     {
       "page": 112,
-      "prompt": "How does the approach on this page change from husband number one to number two?",
+      "prompt": "On this page, what idea lies behind both the patient waiting and the question for husband number two?",
       "options": [
-        "The patient approach gives way to firm daily demands",
-        "The book is set aside until he stops on his own",
-        "The same principles apply, plus one direct question"
+        "The husband should stop out of duty to his wife and family",
+        "The husband’s drinking is best left alone until it ends by itself",
+        "The husband’s wish to deal with his drinking has to be his own"
       ],
       "answer": 2,
-      "explanation": "The page says the same principles should be practiced with number two, and adds asking him after his next binge whether he would really like to get over drinking for good.",
-      "quote": "The same principles which apply to husband number one should be practiced."
+      "explanation": "The wives say it may be best to drop the subject and wait for the husband to revive it himself. For number two, they suggest asking only whether he himself would like to stop.",
+      "quote": "Do not ask that he do it for you or anyone else. Just would he like to?"
     },
     {
       "page": 113,
