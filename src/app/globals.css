@@ -216,6 +216,9 @@ input[type='radio']:checked::after { transform: scale(1); }
 /* ---- Contents -------------------------------------------------------- */
 .contents > .label { margin-bottom: 14px; }
 .toc { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
+/* The parts of the book: front matter, chapters, stories. Each has a small heading over its own list. */
+.toc-group + .toc-group { margin-top: 22px; }
+.toc-group-name { margin-bottom: 8px; color: var(--muted); }
 .toc-row {
   display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
   width: 100%; min-height: 44px; padding: 11px 0; font-size: 14px; line-height: 1.35; text-align: left;
