@@ -148,10 +148,17 @@ if audit:
     lines.append('')
 
 notes = [note for entry in report for note in entry['footnotes']]
-lines += ['## Left out', '',
-          f'B prints {len(notes)} footnotes, on pages {", ".join(str(page) for page, _ in notes)}. They are editorial notes that changed from printing to printing, '
-          'and B takes them from a 1993 printing, so they are not in the reader. The asterisks that point to them are removed.', '',
-          'B also prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.', '',
+footnotes_path = HERE / 'footnotes.json'
+footnotes = json.loads(footnotes_path.read_text(encoding='utf-8')) if footnotes_path.exists() else []
+lines += ['## Footnotes', '',
+          f'B prints {len(notes)} footnotes, on pages {", ".join(str(page) for page, _ in notes)}, in the wording of a 1993 printing. '
+          f'The scans were asked what the second edition prints. It has {len(footnotes)}: none on pages 16, 104, and 121, and other wording on pages 162 and 164. '
+          'They are recorded in `scripts/import/footnotes.json` and written into the source as `@note` lines. The reader shows them when Settings turns them on. '
+          'Where the two printings differ the later one is followed, as in the text. Its page 162 note reads "As of 1971", which dates that scan.', '',
+          '| Page | After the words | Footnote | Evidence |', '| --- | --- | --- | --- |']
+lines += [f"| {note['page']} | {cell(note['after'])} | {cell(note['text'])} | {cell(note['why'])} |" for note in footnotes]
+lines += ['', '## Left out', '',
+          'B prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.', '',
           '## Limits', '',
           '- The scans were consulted where A and B differ and at page starts. The rest of the text was compared with them only where a lookup '
           'happened to bring it back, which is about a sixth of the book. A full comparison would mean reading each scan out whole through search, '

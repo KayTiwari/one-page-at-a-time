@@ -28,7 +28,7 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 
 ## Content and rights
 
-- The text is `content/source/01-bills-story.txt` to `11-a-vision-for-you.txt`: chapters 1 to 11 with the page numbers of the second edition of 1955, which later editions kept. Footnotes are left out.
+- The text is `content/source/01-bills-story.txt` to `11-a-vision-for-you.txt`: chapters 1 to 11 with the page numbers of the second edition of 1955, which later editions kept. The edition's ten footnotes are in the text as `@note` lines, and Settings has a switch that shows them, off by default.
 - It was merged from three public transcriptions. Every place where they differed was checked against Internet Archive scans of two second edition printings, and all 153 page starts were confirmed against the scans' running heads. `docs/text-review.md` has the method, each correction with its evidence, and the limits. `scripts/import/` holds the tools and the decision record.
 - A.A.W.S. states that the first and second editions are public domain in the United States only, and asks for permission before any Internet posting of any edition. A public deployment needs a distribution decision first: see `docs/distribution.md`.
 - Questions and explanations are written for this app. They live in `content/checks/`, one file per chapter, and `content/checks/AUTHORING.md` has the rules and the review process. Each chapter's checks were answered by a second reader who had not seen the answer key. `docs/checks-review.md` has the results and the limits: every writer and reader so far was a language model.
