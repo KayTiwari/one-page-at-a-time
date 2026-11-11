@@ -22,11 +22,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Design system
 
-The owner uses one editorial system for every UI (reference: `../kaytiwariportfolio/abhitiwari.dev/app/globals.css`).
+On November 11, 2026 the owner set this app's own direction, which replaces the abhitiwari.dev system here. `docs/design.md` has the owner's words, the details, and a status table. Add new owner feedback there.
 
-- Paper and ink tokens. Newsreader for book text and headlines, Inter for UI text, JetBrains Mono only for small uppercase spec labels and page numbers.
-- 1px hairlines, square corners, hard offset shadows used sparingly, one interactive accent, gold only for reading highlights and rare celebration, and a single inverted ink band (the page check).
-- Never: gradients, pastel fills, blurred shadows or backdrop blur, pills, round icon buttons, sparkle or star glyphs, decorative icons, fake paper or cover art, or an uppercase label on every block.
+- Themes: Paper (white and black), Warm, Night, Dusk, and Match system. Every color is a token, so a theme is one block of tokens.
+- One reading typeface for the whole interface, chosen in Settings. Source Serif is the default.
+- A book column: no frame around the page, paragraphs marked by an indent with no gap between them, a centered chapter opening, and tight spacing. On wide screens the Contents rail retracts.
+- The spoken word is marked in yellow. Readers draw their own highlights, nothing highlights a whole paragraph at once, and tapping a highlight lets the reader change or remove it.
+- Line icons, and a small line illustration per chapter drawn from the book's own images.
+- Short, quiet motion for the chrome only, and none under reduced motion. The reading column stays still except the spoken-word mark.
+- Square corners and 1px hairlines. Never: gradients, blurred shadows or backdrop blur, sparkle or star glyphs, or rounded pill buttons.
 
 ## Copy
 

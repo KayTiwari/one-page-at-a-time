@@ -69,7 +69,7 @@ A passage is one or more blocks that share a check. The worksheet applies these 
 Bill's Story and long stretches of other chapters tell what happened to someone. For these passages:
 
 - Ask what happened and why it mattered to the person telling it: what they decided, what changed, what they came to see. Skip the color: place names, sums of money, brands, dates.
-- Name the speaker the way the text does: "the writer" in Bill's Story, "the man" or "Fred" where the text gives a name, "the wives" in To Wives.
+- Name people wherever the book identifies them. Bill is named in Bill's Story, and Jim and Fred in chapter 3. The book's footnotes on pages 155 and 156 name Bill and Dr. Bob, so name them in A Vision for You and in the Foreword to Second Edition. The front matter names Dr. Silkworth as Bill's doctor. Where the book gives no name, describe the person as the text does: "his friend", "the man", "the wives", and "the writer" of To Employers. Never bring in a name from outside the book. (The owner asked for this on November 11, 2026.)
 - A passage that only moves the story along still has a point a reader should catch, such as which way the person's drinking or thinking is heading. Ask about that.
 - Dialogue: ask what the speaker meant or what the exchange showed, in your own words.
 

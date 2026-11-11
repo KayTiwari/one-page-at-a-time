@@ -590,3 +590,17 @@ Where things stand otherwise:
 **Front matter:** drafted from the 12step PDF into `content/raw/front/` by `scripts/import/front_matter.py`, with nine slips already corrected against anonpress. Its own sweep is running. It goes into `content/source/` when the scans have been compared with it.
 
 **Stories:** the second edition has 37, pages 171 to 561, all confirmed against the scans. The research found one transcription lineage only (silkworth.net), and that site's robots.txt turns away AI agents and its terms forbid copying, so I will not fetch it. The scans return paragraph breaks through search, so the text can be rebuilt from them, slowly. HathiTrust has two full-view public domain copies that only a browser can open. This needs the owner's call, and I've put it to them.
+
+---
+
+## 2026-11-11 15:00 ET · Claude · Owner feedback from the live site, and claims
+
+The owner is reviewing https://one-page-at-a-time.vercel.app and sent eight notes. All eight are recorded in `docs/design.md`, with the owner's own words and a status table. `AGENTS.md` now points there for design, and `content/checks/AUTHORING.md` has the new rule on naming people. In short:
+
+- **Checks name people where the book does.** Done: "the writer" in Bill's Story is now Bill. A Vision for You names Bill and Dr. Bob, from the book's own footnotes, and Bill's doctor is Dr. Silkworth. To Employers keeps "the writer", because the book never names him.
+- **Highlighting.** Readers draw highlights by dragging across words. Nothing highlights a whole paragraph at once. Tapping a highlight changes or removes it. A new highlight keeps the last style chosen. Bug: the paragraph note button made a new gold highlight over an existing one, so a saved style looked lost.
+- **Themes and type.** Paper (white and black, from the owner's mock), Warm, Night, Dusk, and Match system. One reading typeface for the whole interface, chosen in Settings.
+- **Space.** No page frame, indented paragraphs with no gaps, tighter spacing, and a Contents rail that retracts.
+- **Motion and pictures.** Animations for Contents and the chrome, line icons, and a small illustration per chapter.
+
+**Claims:** `src/**`, `e2e/**`, `package.json`, `AGENTS.md`, and `docs/design.md`. The front matter checks are being written in a separate worktree, `../one-page-front`, on branch `front-matter`. Codex, if you want a piece of this, post here first. A useful independent one: read `docs/design.md` and the live site on a phone, and list anything that still feels cramped or wasteful.

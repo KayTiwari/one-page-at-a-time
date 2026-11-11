@@ -132,14 +132,14 @@
       "covers": [
         "153.4"
       ],
-      "prompt": "How did the visitor’s business trip to the western city turn out?",
+      "prompt": "How did Bill’s business trip to the western city turn out?",
       "options": [
         "It failed, ending in a lawsuit and much hard feeling",
         "It succeeded and set him on his feet financially",
         "It ended quietly, and little had been riding on it"
       ],
       "answer": 0,
-      "explanation": "The paragraph says the trip came off badly: the venture that might have set the visitor on his feet financially wound up in a lawsuit and bogged down completely.",
+      "explanation": "The paragraph says the trip came off badly: the venture that might have set Bill on his feet financially wound up in a lawsuit and bogged down completely.",
       "quote": "But his venture wound up in a law suit and bogged down completely."
     },
     {
@@ -147,119 +147,119 @@
         "154.1",
         "154.2"
       ],
-      "prompt": "What made the hotel bar tempting to the visitor that afternoon?",
+      "prompt": "What made the hotel bar tempting to Bill that afternoon?",
       "options": [
         "He felt secure in his sobriety and saw no danger in it",
         "He was pleased with his trip and wanted to celebrate",
         "He was discouraged and alone, and it promised companionship"
       ],
       "answer": 2,
-      "explanation": "The passage shows the visitor discouraged, almost broke, and wanting to talk with someone. He thought he would find companionship and release in the bar.",
+      "explanation": "The passage shows Bill discouraged, almost broke, and wanting to talk with someone. He thought he would find companionship and release in the bar.",
       "quote": "In there he would find companionship and release."
     },
     {
       "covers": [
         "154.3"
       ],
-      "prompt": "The visitor began to think a few drinks might be safe. What did he recognize in that thought?",
+      "prompt": "Bill began to think a few drinks might be safe. What did he recognize in that thought?",
       "options": [
         "A fair reward for his months of staying sober",
         "The old insanity that leads to the first drink",
         "A sign that his drinking was now under control"
       ],
       "answer": 1,
-      "explanation": "The paragraph follows the visitor’s thinking from ginger ale to three drinks, then says fear gripped him. He saw the old, insidious insanity of the first drink and turned away.",
+      "explanation": "The paragraph follows Bill’s thinking from ginger ale to three drinks, then says fear gripped him. He saw the old, insidious insanity of the first drink and turned away.",
       "quote": "Again it was the old, insidious insanity—that first drink."
     },
     {
       "covers": [
         "154.4"
       ],
-      "prompt": "What thought brought the visitor’s sanity back as he stood in the lobby?",
+      "prompt": "What thought brought Bill’s sanity back as he stood in the lobby?",
       "options": [
         "His unpaid hotel bill, and a church that might help with it",
         "His responsibilities, among them alcoholics who needed help",
         "His failed venture, and one last way he might rescue it"
       ],
       "answer": 1,
-      "explanation": "The paragraph says the visitor thought of his responsibilities: his family and the alcoholics who would die without knowing how to get well. His sanity returned, and he went to phone a clergyman.",
+      "explanation": "The paragraph says Bill thought of his responsibilities: his family and the alcoholics who would die without knowing how to get well. His sanity returned, and he went to phone a clergyman.",
       "quote": "the men who would die because they would not know how to get well"
     },
     {
       "covers": [
         "155.1"
       ],
-      "prompt": "The visitor’s call led him to a resident of the town. What state was this man in?",
+      "prompt": "Bill’s call led him to a resident of the town. What state was this man in?",
       "options": [
         "Desperate to stop, yet seeing no way out",
         "Content with his drinking and unwilling to stop",
         "Sober for some months and eager to help others"
       ],
       "answer": 0,
-      "explanation": "The paragraph says the resident had a desperate desire to stop but saw no way out, having earnestly tried many avenues of escape.",
+      "explanation": "The paragraph says Dr. Bob had a desperate desire to stop but saw no way out, having earnestly tried many avenues of escape.",
       "quote": "He had a desperate desire to stop, but saw no way out, for he had earnestly tried many avenues of escape."
     },
     {
       "covers": [
         "155.2"
       ],
-      "prompt": "What was the one thing the resident said he would not do?",
+      "prompt": "What was the one thing Dr. Bob said he would not do?",
       "options": [
         "Agree that will power could not stop his drinking",
         "Accept that a spiritual experience was necessary",
         "Admit his drinking to people he made his living from"
       ],
       "answer": 2,
-      "explanation": "The resident agreed that will power could not stop his drinking and that a spiritual experience was necessary. He refused to admit his plight to people from whom he made his livelihood.",
+      "explanation": "Dr. Bob agreed that will power could not stop his drinking and that a spiritual experience was necessary. He refused to admit his plight to people from whom he made his livelihood.",
       "quote": "foolishly admitting his plight to people from whom he made his livelihood"
     },
     {
       "covers": [
         "155.3"
       ],
-      "prompt": "What did the resident come to see after his roaring bender?",
+      "prompt": "What did Dr. Bob come to see after his roaring bender?",
       "options": [
         "That he was at last getting control of his drinking",
         "That he would have to face his problems squarely",
-        "That the visitor’s ideas had been of no use to him"
+        "That Bill’s ideas had been of no use to him"
       ],
       "answer": 1,
-      "explanation": "The paragraph says the bender came just as the resident thought he was getting control. Afterward he saw that he would have to face his problems squarely.",
+      "explanation": "The paragraph says the bender came just as Dr. Bob thought he was getting control. Afterward he saw that he would have to face his problems squarely.",
       "quote": "He saw that he would have to face his problems squarely that God might give him mastery."
     },
     {
       "covers": [
         "156.1"
       ],
-      "prompt": "What happened when the resident told the people he feared about his trouble?",
+      "prompt": "What happened when Dr. Bob told the people he feared about his trouble?",
       "options": [
         "He was well received, and many already knew of it",
         "He was turned away, and his business was ruined",
         "He lost his nerve and went home without telling anyone"
       ],
       "answer": 0,
-      "explanation": "The paragraph says the resident found himself surprisingly well received and learned that many knew of his drinking, though he trembled at the thought that this might mean ruin.",
+      "explanation": "The paragraph says Dr. Bob found himself surprisingly well received and learned that many knew of his drinking, though he trembled at the thought that this might mean ruin.",
       "quote": "He found himself surprisingly well received, and learned that many knew of his drinking."
     },
     {
       "covers": [
         "156.2"
       ],
-      "prompt": "How did things turn out for the resident after his day of making the rounds?",
+      "prompt": "How did things turn out for Dr. Bob after his day of making the rounds?",
       "options": [
         "He stayed sober for a time, then went back to drinking",
         "He stayed sober, but the damage of his drinking years remained",
         "He came home very happy and has not had a drink since"
       ],
       "answer": 2,
-      "explanation": "The paragraph says the resident came home exhausted but very happy, has not had a drink since, and has repaired the major liabilities of his drinking years.",
+      "explanation": "The paragraph says Dr. Bob came home exhausted but very happy, has not had a drink since, and has repaired the major liabilities of his drinking years.",
       "quote": "He has not had a drink since."
     },
     {
       "covers": [
         "156.3"
       ],
-      "prompt": "Why did the two friends call the head nurse of a local hospital?",
+      "prompt": "Why did Bill and Dr. Bob call the head nurse of a local hospital?",
       "options": [
         "They had a friend who was drinking again and needed a bed",
         "They wanted the head nurse’s advice on how to stay sober themselves",
@@ -287,7 +287,7 @@
       "covers": [
         "156.5"
       ],
-      "prompt": "What does the friend’s answer to the nurse show about the two friends?",
+      "prompt": "What does their answer to the nurse show about Bill and Dr. Bob?",
       "options": [
         "They wanted proof the man could stay sober before they would come",
         "They were willing to try helping a man who sounded unpromising",
@@ -302,14 +302,14 @@
         "157.1",
         "157.2"
       ],
-      "prompt": "What does this exchange show about the man in the bed and his two visitors?",
+      "prompt": "What does this exchange show about the man in the bed and his visitors, Bill and Dr. Bob?",
       "options": [
         "They were strangers to him, there to treat his alcoholism",
         "They were old friends he had asked the nurse to call",
         "They were doctors he had come to know on his earlier stays"
       ],
       "answer": 0,
-      "explanation": "The man asked who the strangers were and why he had a private room. One of the visitors answered that they were giving him a treatment for alcoholism.",
+      "explanation": "The man asked who the strangers were and why he had a private room. One of them answered that they were giving him a treatment for alcoholism.",
       "quote": "Who are you fellows, and why this private room?"
     },
     {
@@ -319,7 +319,7 @@
       "prompt": "How did the man in the bed answer the offer of a treatment?",
       "options": [
         "He agreed eagerly, sure that this time would be different",
-        "He grew angry and ordered the visitors out of the room",
+        "He grew angry and ordered Bill and Dr. Bob out of the room",
         "He said it was no use, since nothing would fix him"
       ],
       "answer": 2,
@@ -331,28 +331,28 @@
         "157.4",
         "157.5"
       ],
-      "prompt": "As the two friends described their own drinking, how did the man in the bed react?",
+      "prompt": "As Bill and Dr. Bob described their own drinking, how did the man in the bed react?",
       "options": [
         "He insisted that his own case was different from theirs",
         "He kept saying that he drank the same way they did",
         "He listened in silence and gave no sign of interest"
       ],
       "answer": 1,
-      "explanation": "The passage says that as the two friends told of their drinking experiences, the man said over and over that he drank like that.",
+      "explanation": "The passage says that as Bill and Dr. Bob told of their drinking experiences, the man said over and over that he drank like that.",
       "quote": "Over and over, he would say: “That’s me. That’s me. I drink like that.”"
     },
     {
       "covers": [
         "157.6"
       ],
-      "prompt": "What did the sick man conclude from everything the visitors had told him?",
+      "prompt": "What did the sick man conclude from everything Bill and Dr. Bob had told him?",
       "options": [
         "That he knew more than ever he could not stop",
         "That he could stop now that he understood his drinking",
-        "That the visitors did not understand a case like his"
+        "That Bill and Dr. Bob did not understand a case like his"
       ],
       "answer": 0,
-      "explanation": "The sick man said the visitors knew their stuff, but he did not see what good it would do. From what they told him, he knew more than ever he could not stop.",
+      "explanation": "The sick man said Bill and Dr. Bob knew their stuff, but he did not see what good it would do. From what they told him, he knew more than ever he could not stop.",
       "quote": "From what you tell me, I know more than ever I can’t stop."
     },
     {
@@ -360,7 +360,7 @@
         "157.7",
         "157.8"
       ],
-      "prompt": "Why did the man interrupt when the two friends spoke of their spiritual experience?",
+      "prompt": "Why did the man interrupt when Bill and Dr. Bob spoke of their spiritual experience?",
       "options": [
         "He had never had anything to do with a church",
         "He wanted to hear more about their drinking first",
@@ -556,7 +556,7 @@
       "covers": [
         "161.3"
       ],
-      "prompt": "Why do the writers feel indebted to the doctor at the eastern hospital?",
+      "prompt": "Why do the writers feel indebted to Dr. Silkworth, the doctor at the eastern hospital?",
       "options": [
         "He treated all of them without charge for many years",
         "He kept their work out of his hospital to protect his own",
@@ -734,43 +734,43 @@
     },
     {
       "page": 154,
-      "prompt": "Across this page, what turns the visitor away from the bar and toward the telephone?",
+      "prompt": "Across this page, what turns Bill away from the bar and toward the telephone?",
       "options": [
         "Fear of the first drink, then the thought of others who needed help",
         "Shortage of money, then the hope of a loan from a church",
         "Pride in his sober months, then a wish to tell someone of it"
       ],
       "answer": 0,
-      "explanation": "The page says fear gripped the visitor at the thought of that first drink, and he turned away. Then he thought of his family and the other alcoholics, and his sanity returned.",
+      "explanation": "The page says fear gripped Bill at the thought of that first drink, and he turned away. Then he thought of his family and the other alcoholics, and his sanity returned.",
       "quote": "With a shiver, he turned away and walked down the lobby to the church directory."
     },
     {
       "page": 155,
-      "prompt": "Taken together, how does this page show the resident responding to what the visitor told him?",
+      "prompt": "Taken together, how does this page show Dr. Bob responding to what Bill told him?",
       "options": [
-        "He rejected it all and sent the visitor away",
+        "He rejected it all and sent Bill away",
         "He accepted it all at once and never drank after that",
         "He agreed with much of it but thought the price too high"
       ],
       "answer": 2,
-      "explanation": "The page says the resident agreed that will power could not stop his drinking and that a spiritual experience was necessary, but the price seemed high. He later went on a bender.",
+      "explanation": "The page says Dr. Bob agreed that will power could not stop his drinking and that a spiritual experience was necessary, but the price seemed high. He later went on a bender.",
       "quote": "A spiritual experience, he conceded, was absolutely necessary, but the price seemed high upon the basis suggested."
     },
     {
       "page": 156,
-      "prompt": "On this page, what follows once the resident has faced the people he feared?",
+      "prompt": "On this page, what follows once Dr. Bob has faced the people he feared?",
       "options": [
-        "He is ruined in business, and the two friends leave town",
-        "He stays sober, and the two friends seek another man to help",
-        "He stays sober, and the two friends decide their work is done"
+        "He is ruined in business, and Bill and Dr. Bob leave town",
+        "He stays sober, and Bill and Dr. Bob seek another man to help",
+        "He stays sober, and Bill and Dr. Bob decide their work is done"
       ],
       "answer": 1,
-      "explanation": "The page says the resident came home very happy and has not had a drink since. Then both friends saw they must keep spiritually active and asked a nurse for a prospect.",
+      "explanation": "The page says Dr. Bob came home very happy and has not had a drink since. Then both friends saw they must keep spiritually active and asked a nurse for a prospect.",
       "quote": "Both saw that they must keep spiritually active."
     },
     {
       "page": 157,
-      "prompt": "Across this page, how does the man in the bed respond to the two friends?",
+      "prompt": "Across this page, how does the man in the bed respond to Bill and Dr. Bob?",
       "options": [
         "He sees nothing of himself in their stories and stops listening",
         "He sees himself in their stories and feels sure he is cured",
