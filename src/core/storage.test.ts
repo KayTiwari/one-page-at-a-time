@@ -15,7 +15,7 @@ describe('private reading state', () => {
     const state = {
       ...initialState, annotations: [annotation], page: 60, blockId: '60.2', offset: 12,
       completed: ['page:58', 'paragraph:58.1'], answers: { 'paragraph:58.1': 'An option the reader chose' },
-      preferences: { ...initialState.preferences, theme: 'dark', fontSize: 24, mode: 'page', shortcuts: false },
+      preferences: { ...initialState.preferences, theme: 'night', fontSize: 24, mode: 'page', shortcuts: false },
     } as ReaderState
     expect(decodeState(encodeState(state))).toEqual(state)
     expect(Object.keys(JSON.parse(encodeState(state)))).not.toContain('unreadable')
@@ -28,13 +28,17 @@ describe('private reading state', () => {
     expect(loaded.unreadable).toMatchObject([{ id: 'n6', color: 'teal' }, { id: 'n7', color: 'constructor' }])
   })
 
-  it('keeps an explicit light or dark theme and follows the system otherwise', () => {
+  it('keeps a chosen theme, turns the earlier light and dark into Paper and Night, and follows the system otherwise', () => {
     const theme = (value: unknown) => load({ preferences: { ...initialState.preferences, theme: value } }).preferences.theme
-    expect(theme('light')).toBe('light')
-    expect(theme('dark')).toBe('dark')
-    expect(theme('system')).toBe('system')
+    expect(['paper', 'warm', 'night', 'dusk', 'system'].map(theme)).toEqual(['paper', 'warm', 'night', 'dusk', 'system'])
+    expect(theme('light')).toBe('paper')
+    expect(theme('dark')).toBe('night')
+    expect(theme('sepia')).toBe('system')
     expect(theme(undefined)).toBe('system')
     expect(initialState.preferences.theme).toBe('system')
+    const prefs = (patch: Record<string, unknown>) => load({ preferences: { ...initialState.preferences, ...patch } }).preferences
+    expect(prefs({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })).toMatchObject({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })
+    expect(prefs({ font: 'comic', highlightStyle: 'pink', contentsOpen: 'yes' })).toMatchObject({ font: 'source-serif', highlightStyle: 'gold', contentsOpen: false })
   })
 
   it('turns keyboard shortcuts on unless the reader turned them off', () => {

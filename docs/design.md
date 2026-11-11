@@ -73,6 +73,15 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | Request | Status |
 | --- | --- |
 | Name Bill, Dr. Bob, and Dr. Silkworth in the checks | Done on November 11 |
-| Drawn highlights, tap to remove, styles that stick | In progress |
-| Themes, reading font, book layout, retractable Contents | In progress |
-| Animations, icons, chapter illustrations | Next |
+| Drawn highlights, tap to change or remove, styles that stick | Done on November 11 |
+| Themes, reading font, book layout, retractable Contents | Done on November 11 |
+| Motion for Contents, the page grid, dialogs, page turns, and checks | Done on November 11 |
+| Line icons across the interface and a line illustration per chapter | Next |
+
+## How it was built
+
+- Themes are blocks of tokens at the top of `src/app/globals.css`, chosen by `data-theme` on the page. The layout script sets it before first paint, with `data-font` for the typeface and `data-contents` for the rail.
+- The Highlighter is a toggle in the header, or in the bottom bar on phones. Its controls sit in the listen row or the bottom bar, so nothing floats over the text. A drag snaps to whole words through `caretPositionFromPoint`. With touch, a drag that starts sideways draws and one that starts up or down scrolls, because the text allows vertical panning only while the Highlighter is on.
+- A tap on a highlight opens a bar with Gold, Ink, Dotted, a note, and Remove. Remove puts Undo in the notice at the top.
+- The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
+- Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.

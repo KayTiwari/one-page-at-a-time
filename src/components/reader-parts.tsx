@@ -61,6 +61,9 @@ export function Modal({ title, onClose, onDismiss = onClose, dismissOnBackdrop =
 
 const overlaps = (r: Range | null | undefined, at: number, to: number) => !!r && r.start < to && r.end > at
 
+/** The id of the highlight a reader is drawing, shown in the text before it is saved. */
+export const DRAWING = 'drawing'
+
 /** The footnotes whose asterisks are printed in this page's part of a block. */
 export const notesIn = ({ block, start, end }: PageSlice) => (block.notes ?? []).filter((note) => note.at > start && note.at <= end)
 
@@ -73,7 +76,8 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
 }) {
   const { block, start, end } = slice
   const marks = new Set(footnotes ? notesIn(slice).map((note) => note.at) : [])
-  const saved = annotations.flatMap((a) => a.anchors.filter((x) => x.blockId === block.id).map((x) => ({ start: x.start, end: x.end, style: a.color, note: a.note })))
+  const saved = annotations.flatMap((a) => a.anchors.filter((x) => x.blockId === block.id)
+    .map((x) => ({ id: a.id, start: x.start, end: x.end, style: a.color, note: a.note })))
   const voice = spoken?.blockId === block.id ? spoken : null
   const checks = quotes.filter((q) => q.blockId === block.id)
   const cuts = new Set([start, end])
@@ -87,10 +91,12 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
     const to = points[i + 1]
     const mark = saved.findLast((r) => overlaps(r, at, to))
     const className = [
-      mark && `hl hl-${mark.style}`, checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
+      mark && `hl hl-${mark.style}`, mark?.id === DRAWING && 'hl-drawing', checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
       overlaps(voice?.word, at, to) && 'spoken-word', block.emphasis.some((r) => overlaps(r, at, to)) && 'em',
     ].filter(Boolean).join(' ')
-    const text = <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}>{block.text.slice(at, to)}</span>
+    // A saved highlight names its annotation, so a tap on it can open that highlight.
+    const text = <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}
+      data-annotation={mark && mark.id !== DRAWING ? mark.id : undefined}>{block.text.slice(at, to)}</span>
     // The asterisk is drawn by CSS, so it is no part of the text a selection measures. A screen reader meets the note at the foot of the page.
     return { at, node: marks.has(to) ? <Fragment key={at}>{text}<sup className="note-mark" aria-hidden="true" /></Fragment> : text }
   })

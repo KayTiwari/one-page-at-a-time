@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
-import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type Theme } from '@/core/storage'
+import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
 import { useVoices } from './reader-store'
 
 /** The book's sections under the part each belongs to, with the page grid of the one being read. */
@@ -18,16 +18,17 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
     {groups.map((group) => <div key={group} className="toc-group">
       {groups.length > 1 && <p className="label toc-group-name">{group}</p>}
       <ol className="toc">
-        {book.filter((section) => section.group === group).map((section) => {
+        {book.filter((section) => section.group === group).map((section, i) => {
           const current = page >= section.firstPage && page <= section.lastPage
           const printed = pagesOf(section)
-          return <li key={section.id} className={current ? 'toc-current' : undefined}>
+          // --i staggers the rows as Contents opens, --n the page cells (see the motion styles).
+          return <li key={section.id} className={current ? 'toc-current' : undefined} style={{ '--i': i } as React.CSSProperties}>
             <button className="toc-row" aria-current={current ? 'true' : undefined} onClick={() => onPage(section.firstPage)}>
               {/* The number a chapter or story is printed with. The front matter has none. */}
               <span className="toc-num">{section.label.match(/\d+$/)?.[0]}</span><span className="toc-title">{section.title}</span><span className="toc-page">{pageLabel(section.firstPage)}</span>
             </button>
             {current && <div className="page-grid" role="group" aria-label={`Pages ${pageLabel(section.firstPage)} to ${pageLabel(section.lastPage)}`}>
-              {printed.map((p) => <button key={p} className="page-cell" aria-label={`Page ${pageLabel(p)}`}
+              {printed.map((p, n) => <button key={p} className="page-cell" aria-label={`Page ${pageLabel(p)}`} style={{ '--n': n } as React.CSSProperties}
                 aria-current={p === page ? 'page' : undefined} aria-describedby={done.has(p) ? doneNote : undefined} onClick={() => onPage(p)}>
                 {pageLabel(p)}{done.has(p) && <span className="page-done" aria-hidden="true" />}
               </button>)}
@@ -45,7 +46,18 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
   </nav>
 }
 
-const THEMES: [Theme, string][] = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]
+const THEMES: [Theme, string, string][] = [
+  ['system', 'Match system', 'Paper by day, Night after dark'],
+  ['paper', 'Paper', 'White and black'],
+  ['warm', 'Warm', 'Less blue light'],
+  ['night', 'Night', 'Dark'],
+  ['dusk', 'Dusk', 'Dark, with the least blue light'],
+]
+const FONTS: [ReadingFont, string, string][] = [
+  ['source-serif', 'Source Serif', "'Source Serif 4 Variable', serif"],
+  ['literata', 'Literata', "'Literata Variable', serif"],
+  ['atkinson', 'Atkinson Hyperlegible', "'Atkinson Hyperlegible Next Variable', sans-serif"],
+]
 const MODES: [CheckMode, string, string][] = [
   ['guided', 'After each paragraph', 'A question after each passage, and one at the end of each page.'],
   ['page', 'At the end of each page', 'One question at the end of each page.'],
@@ -65,9 +77,21 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
     </fieldset>
     <fieldset className="field">
       <legend className="field-label">Theme</legend>
-      <div className="segmented">
-        {THEMES.map(([theme, label]) => <button key={theme} aria-pressed={prefs.theme === theme} onClick={() => onChange({ theme })}>{label}</button>)}
+      <div className="theme-options">
+        {THEMES.map(([theme, label, hint]) => <button key={theme} className="theme-option" aria-label={label} aria-pressed={prefs.theme === theme}
+          aria-describedby={`theme-${theme}-hint`} onClick={() => onChange({ theme })}>
+          <span className={`theme-swatch swatch-${theme}`} aria-hidden="true"><span>Aa</span></span>
+          <span className="theme-name">{label}</span>
+          <span className="hint" id={`theme-${theme}-hint`}>{hint}</span>
+        </button>)}
       </div>
+    </fieldset>
+    <fieldset className="field">
+      <legend className="field-label">Typeface</legend>
+      <div className="segmented">
+        {FONTS.map(([font, label, family]) => <button key={font} aria-pressed={prefs.font === font} style={{ fontFamily: family }} onClick={() => onChange({ font })}>{label}</button>)}
+      </div>
+      <p className="hint">Sets the book text and the rest of the screen.</p>
     </fieldset>
     <fieldset className="field">
       <legend className="field-label">Questions</legend>

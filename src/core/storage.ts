@@ -7,13 +7,23 @@ export type Annotation = {
   id: string; editionId: string; anchors: Anchor[]; quote: string;
   note: string; color: HighlightStyle; createdAt: string
 }
-export type Theme = 'system' | 'light' | 'dark'
+/** Paper is white and black, Warm and Dusk cut blue light for day and night, Night is dark. System follows the device. */
+export type Theme = 'system' | 'paper' | 'warm' | 'night' | 'dusk'
+export const THEMES: Theme[] = ['system', 'paper', 'warm', 'night', 'dusk']
+/** The reading typeface, which sets the whole interface. */
+export type ReadingFont = 'source-serif' | 'literata' | 'atkinson'
+export const READING_FONTS: ReadingFont[] = ['source-serif', 'literata', 'atkinson']
 /** guided: after each paragraph and page. page: at the end of each page. quiet: off. */
 export type CheckMode = 'guided' | 'page' | 'quiet'
 export type Preferences = {
   fontSize: number; theme: Theme; rate: number; mode: CheckMode; voiceURI: string; shortcuts: boolean
   /** Show the notes the book prints at the foot of a few pages. */
   footnotes: boolean
+  font: ReadingFont
+  /** The style a new highlight takes: the last one the reader chose. */
+  highlightStyle: HighlightStyle
+  /** Whether the Contents rail is open beside the page on wide screens. */
+  contentsOpen: boolean
 }
 export type ReaderState = {
   version: 1; page: number; blockId: string; offset: number;
@@ -41,7 +51,10 @@ const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', '
 
 export const initialState: ReaderState = {
   version: 1, page: startPage, blockId: slicesForPage(startPage)[0].block.id, offset: 0,
-  preferences: { fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false },
+  preferences: {
+    fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false,
+    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false,
+  },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
 
@@ -103,12 +116,16 @@ export function decodeState(raw: string | null): ReaderState {
     offset: offsetOk ? value.offset : (slice ?? slices[0]).start,
     preferences: {
       fontSize: FONT_SIZES.includes(p.fontSize) ? p.fontSize : 20,
-      theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : 'system',
+      // Earlier builds had light and dark, which are Paper and Night now.
+      theme: p.theme === 'light' ? 'paper' : p.theme === 'dark' ? 'night' : THEMES.includes(p.theme) ? p.theme : 'system',
       rate: RATES.includes(p.rate) ? p.rate : 1,
       mode: ['guided', 'page', 'quiet'].includes(p.mode) ? p.mode : 'guided',
       voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',
       shortcuts: typeof p.shortcuts === 'boolean' ? p.shortcuts : true,
       footnotes: p.footnotes === true,
+      font: READING_FONTS.includes(p.font) ? p.font : 'source-serif',
+      highlightStyle: HIGHLIGHT_STYLES.includes(p.highlightStyle) ? p.highlightStyle : 'gold',
+      contentsOpen: p.contentsOpen === true,
     },
     completed: !legacy && Array.isArray(value.completed) ? [...new Set<string>(value.completed.filter((s: unknown) => typeof s === 'string'))] : [],
     answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => typeof v === 'string')) as Record<string, string>,

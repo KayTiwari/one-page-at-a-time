@@ -1,13 +1,13 @@
 'use client'
 
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, Pause, Play, Settings, SkipBack, SkipForward, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, PanelLeftClose, Pause, Play, Settings, SkipBack, SkipForward, Trash2, X } from 'lucide-react'
 import { APP_NAME } from '@/core/brand'
 import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
-import { RATES, type Anchor, type Annotation, type CheckMode, type Preferences } from '@/core/storage'
-import { checkDomId, CheckCard, Modal, NoteEditor, notesIn, PassageText, type CheckView, type Spoken } from './reader-parts'
+import { HIGHLIGHT_STYLES, RATES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { checkDomId, CheckCard, DRAWING, Modal, NoteEditor, notesIn, PassageText, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
 import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
 
@@ -30,10 +30,47 @@ const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(pageOf
 const shownIn = (mode: CheckMode, id: string) => id.startsWith('page:') ? mode !== 'quiet' : mode === 'guided'
 const blockText = (id: string) => blockById(id)!.text
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-const makeAnnotation = (anchors: Anchor[]): Annotation => ({
+const makeAnnotation = (anchors: Anchor[], color: HighlightStyle): Annotation => ({
   id: newId(), editionId: EDITION_ID, anchors, quote: anchors.map((a) => a.quote).join('\n\n'),
-  note: '', color: 'gold', createdAt: new Date().toISOString(),
+  note: '', color, createdAt: new Date().toISOString(),
 })
+const STYLE_NAMES: Record<HighlightStyle, string> = { gold: 'Gold', ink: 'Ink', dotted: 'Dotted' }
+
+/** A place in the text: a block and an offset into its text. */
+type Point = { blockId: string; offset: number }
+/** A highlight being drawn with the Highlighter: where it started and where the pointer is now. */
+type Stroke = { pointerId: number; from: Point; to: Point; x: number; y: number; moved: boolean }
+
+/** The text position under a point on screen, or null off the text. */
+function pointAt(x: number, y: number, root: HTMLElement | null): Point | null {
+  const d = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
+    caretRangeFromPoint?: (x: number, y: number) => Range | null
+  }
+  let node: Node | undefined
+  let offset = 0
+  if (d.caretPositionFromPoint) {
+    const position = d.caretPositionFromPoint(x, y)
+    if (position) ({ offsetNode: node, offset } = position)
+  } else if (d.caretRangeFromPoint) {
+    const range = d.caretRangeFromPoint(x, y)
+    if (range) { node = range.startContainer; offset = range.startOffset }
+  }
+  if (!node) return null
+  const element = (node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement)?.closest<HTMLElement>('[data-passage]')
+  if (!element || !root?.contains(element)) return null
+  const prefix = document.createRange()
+  prefix.selectNodeContents(element)
+  try { prefix.setEnd(node, offset) } catch { return null }
+  return { blockId: element.dataset.passage!, offset: Number(element.dataset.start) + prefix.toString().length }
+}
+
+/** The word around an offset, or the nearest one when the offset falls between words. */
+function wordAt(text: string, at: number) {
+  const words = [...text.matchAll(/\S+/g)]
+  const word = words.find((match) => match.index + match[0].length > at) ?? words.at(-1)
+  return word ? { start: word.index, end: word.index + word[0].length } : null
+}
 
 // Scrolls the app starts. The scroll listener leaves them out when it looks for the reader scrolling away from the voice.
 let autoScrollUntil = 0
@@ -95,6 +132,17 @@ export default function Reader() {
   const [detached, setDetached] = useState(false)
   const [moved, setMoved] = useState(false)
   const [toast, setToast] = useState('')
+  /** The Highlighter: while it is on, a drag across words draws a highlight. */
+  const [pen, setPen] = useState(false)
+  const [drawing, setDrawing] = useState<Anchor[] | null>(null)
+  /** The highlight whose bar is open, after a tap on it. */
+  const [active, setActive] = useState<Annotation | null>(null)
+  /** A highlight just removed from the text, which the toast offers to put back. */
+  const [removed, setRemoved] = useState<{ annotation: Annotation; index: number } | null>(null)
+  /** Which way the last page turn went, for its motion. */
+  const [turn, setTurn] = useState<'next' | 'prev'>('next')
+  const stroke = useRef<Stroke | null>(null)
+  const frame = useRef(0)
   const narrator = useRef<WebSpeechNarrator | null>(null)
   const playingRef = useRef(false)
   /** Where the reader paused narration. Play picks up there while that passage is still on screen. */
@@ -153,6 +201,7 @@ export default function Reader() {
     const slice = list[index]
     const { block } = slice
     if (toPage !== readerStore.get().page) {
+      noteTurn(toPage)
       setSelection([])
       setMoved(true)
       setDetached(false)
@@ -225,6 +274,15 @@ export default function Reader() {
     requestAnimationFrame(() => focusElement(document.getElementById(checkDomId(checkId))))
   }
 
+  /** Remembers the direction of a page turn, and closes what belongs to the page being left. */
+  const noteTurn = (toPage: number) => {
+    const from = readerStore.get().page
+    if (toPage === from) return
+    setTurn(pages.indexOf(toPage) > pages.indexOf(from) ? 'next' : 'prev')
+    setActive(null)
+    setDrawing(null)
+  }
+
   /** Starts narration from a control, so the view follows the voice again. */
   const listen = (toPage: number, index: number, offset?: number) => {
     pausedAt.current = null
@@ -271,6 +329,7 @@ export default function Reader() {
   /** Shows a printed page, at its top or at a passage. */
   const goTo = (toPage: number, { blockId, offset, focus = false }: Target = {}) => {
     if (!pages.includes(toPage)) return
+    noteTurn(toPage)
     stop()
     pausedAt.current = null
     setPending(null)
@@ -447,7 +506,11 @@ export default function Reader() {
 
   const saveAnnotation = (annotation: Annotation) => {
     const existing = readerStore.get().annotations.some((a) => a.id === annotation.id)
-    readerStore.update((s) => ({ ...s, annotations: existing ? s.annotations.map((a) => a.id === annotation.id ? annotation : a) : [...s.annotations, annotation] }))
+    // The style chosen here becomes the style of the next new highlight.
+    readerStore.update((s) => ({
+      ...s, preferences: { ...s.preferences, highlightStyle: annotation.color },
+      annotations: existing ? s.annotations.map((a) => a.id === annotation.id ? annotation : a) : [...s.annotations, annotation],
+    }))
     setEditing(null)
     clearSelection()
     setToast(annotation.note ? 'Note saved.' : existing ? 'Saved.' : 'Highlighted.')
@@ -473,11 +536,124 @@ export default function Reader() {
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-annotation="${annotation.id}"] button`)?.focus())
   }
 
-  const annotateSlice = (slice: PageSlice, withNote: boolean) => {
+  /** A note on a paragraph opens the highlight already there, with its own style, or starts one in the reader's last style. */
+  const noteOnSlice = (slice: PageSlice) => {
     stop()
-    const annotation = makeAnnotation([{ blockId: slice.block.id, start: slice.start, end: slice.end, quote: slice.block.text.slice(slice.start, slice.end) }])
-    if (withNote) setEditing(annotation)
-    else saveAnnotation(annotation)
+    const existing = readerStore.get().annotations.findLast((a) => a.anchors.some((x) => x.blockId === slice.block.id && x.start < slice.end && x.end > slice.start))
+    setEditing(existing ?? makeAnnotation([{ blockId: slice.block.id, start: slice.start, end: slice.end, quote: slice.block.text.slice(slice.start, slice.end) }], prefs.highlightStyle))
+  }
+
+  // ---- Highlighter -----------------------------------------------------------------------------
+
+  const togglePen = () => {
+    setPen((on) => !on)
+    setActive(null)
+    clearSelection()
+  }
+
+  /** Whole words from one point to another on this page, in reading order, one anchor per block. */
+  const strokeAnchors = (a: Point, b: Point): Anchor[] => {
+    const ia = blockIndex(a.blockId)
+    const ib = blockIndex(b.blockId)
+    const [from, to] = ia < ib || (ia === ib && a.offset <= b.offset) ? [a, b] : [b, a]
+    const first = wordAt(blockText(from.blockId), from.offset)
+    const last = wordAt(blockText(to.blockId), to.offset)
+    if (!first || !last) return []
+    const lo = blockIndex(from.blockId)
+    const hi = blockIndex(to.blockId)
+    return slices.flatMap((slice) => {
+      const i = blockIndex(slice.block.id)
+      if (i < lo || i > hi) return []
+      const { start, end } = trimRange(slice.block.text, {
+        start: Math.max(slice.start, i === lo ? first.start : slice.start),
+        end: Math.min(slice.end, i === hi ? last.end : slice.end),
+      })
+      return end > start ? [{ blockId: slice.block.id, start, end, quote: slice.block.text.slice(start, end) }] : []
+    })
+  }
+  const annotationAt = (point: Point) => readerStore.get().annotations
+    .findLast((a) => a.anchors.some((x) => x.blockId === point.blockId && x.start <= point.offset && point.offset < x.end))
+
+  const openHighlight = (annotation: Annotation) => {
+    clearSelection()
+    setActive(annotation)
+  }
+  const addHighlight = (anchors: Anchor[]) => {
+    const annotation = makeAnnotation(anchors, readerStore.get().preferences.highlightStyle)
+    readerStore.update((s) => ({ ...s, annotations: [...s.annotations, annotation] }))
+    setRemoved(null)
+    setToast('Highlighted. Tap it to change or remove it.')
+  }
+  const restyle = (annotation: Annotation, color: HighlightStyle) => {
+    const next = { ...annotation, color }
+    readerStore.update((s) => ({
+      ...s, preferences: { ...s.preferences, highlightStyle: color },
+      annotations: s.annotations.map((a) => a.id === annotation.id ? next : a),
+    }))
+    setActive(next)
+  }
+  const removeHighlight = (annotation: Annotation) => {
+    const index = readerStore.get().annotations.findIndex((a) => a.id === annotation.id)
+    readerStore.update((s) => ({ ...s, annotations: s.annotations.filter((a) => a.id !== annotation.id) }))
+    setActive(null)
+    setRemoved({ annotation, index: Math.max(0, index) })
+    setToast('Highlight removed.')
+  }
+  const undoRemove = () => {
+    if (!removed) return
+    const { annotation, index } = removed
+    readerStore.update((s) => s.annotations.some((a) => a.id === annotation.id) ? s
+      : { ...s, annotations: [...s.annotations.slice(0, index), annotation, ...s.annotations.slice(index)] })
+    setRemoved(null)
+    setToast('Highlight restored.')
+  }
+
+  // A drag across the text draws. With touch, a drag that starts sideways draws and one that starts up or down
+  // scrolls, since the text allows vertical panning only (see the data-pen styles).
+  const onPenDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (!pen || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
+    const target = event.target as Element
+    if (!target.closest('.passage') || target.closest('button, a, input, select, textarea')) return
+    const at = pointAt(event.clientX, event.clientY, articleRef.current)
+    if (!at) return
+    if (event.pointerType === 'mouse') event.preventDefault()
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    stroke.current = { pointerId: event.pointerId, from: at, to: at, x: event.clientX, y: event.clientY, moved: false }
+    setActive(null)
+  }
+  const onPenMove = (event: React.PointerEvent<HTMLElement>) => {
+    const current = stroke.current
+    if (!current || current.pointerId !== event.pointerId) return
+    if (!current.moved && Math.hypot(event.clientX - current.x, event.clientY - current.y) < 6) return
+    current.moved = true
+    const at = pointAt(event.clientX, event.clientY, articleRef.current)
+    if (at) current.to = at
+    frame.current ||= requestAnimationFrame(() => {
+      frame.current = 0
+      if (stroke.current) setDrawing(strokeAnchors(stroke.current.from, stroke.current.to))
+    })
+  }
+  const onPenUp = (event: React.PointerEvent<HTMLElement>) => {
+    const current = stroke.current
+    if (!current || current.pointerId !== event.pointerId) return
+    stroke.current = null
+    setDrawing(null)
+    // A tap on a highlight opens it. A tap anywhere else marks the word under it.
+    const hit = !current.moved ? annotationAt(current.from) : undefined
+    if (hit) { openHighlight(hit); return }
+    const anchors = strokeAnchors(current.from, current.to)
+    if (anchors.length) addHighlight(anchors)
+  }
+  const onPenCancel = () => {
+    stroke.current = null
+    setDrawing(null)
+  }
+  /** Without the Highlighter, a tap on a highlight opens its bar. */
+  const onTextClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (pen || !window.getSelection()?.isCollapsed) return
+    const id = (event.target as Element).closest<HTMLElement>('[data-annotation]')?.dataset.annotation
+    const hit = id ? readerStore.get().annotations.find((a) => a.id === id) : undefined
+    if (hit) openHighlight(hit)
   }
 
   // ---- Effects ---------------------------------------------------------------------------------
@@ -486,12 +662,21 @@ export default function Reader() {
   useLayoutEffect(() => {
     if (!hydrated) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => { document.documentElement.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'dark' : 'light') : prefs.theme }
+    const apply = () => { document.documentElement.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'night' : 'paper') : prefs.theme }
     apply()
     if (prefs.theme !== 'system') return
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
   }, [hydrated, prefs.theme])
+
+  // The layout script sets these before paint. These keep them current.
+  useLayoutEffect(() => {
+    if (!hydrated) return
+    const root = document.documentElement
+    root.dataset.font = prefs.font
+    root.dataset.contents = prefs.contentsOpen ? 'open' : 'closed'
+  }, [hydrated, prefs.font, prefs.contentsOpen])
+  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-pen', pen) }, [pen])
 
   // Returning readers land on their saved paragraph before the page shows. A ?page link has been applied by now,
   // so it leaves the address bar, and a bookmark made later opens the saved place.
@@ -511,9 +696,20 @@ export default function Reader() {
 
   useEffect(() => {
     if (!toast) return
-    const timer = setTimeout(() => setToast(''), 4000)
+    const timer = setTimeout(() => { setToast(''); setRemoved(null) }, removed ? 7000 : 4000)
     return () => clearTimeout(timer)
-  }, [toast])
+  }, [toast, removed])
+
+  // Escape puts the Highlighter down and closes a highlight's bar, whatever the shortcut setting.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
+      setActive(null)
+      setPen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const voice = narrator
@@ -632,27 +828,70 @@ export default function Reader() {
   // In page order right after the selected text, so it is the next Tab stop. It is drawn fixed above the controls.
   const selectionBar = <div className={selectionAtTop ? 'selection-bar is-top' : 'selection-bar'} role="toolbar" aria-label="Selected text" onMouseDown={(event) => event.preventDefault()}>
     <button className="selection-icon" aria-label="Read aloud from here" title="Read aloud from here" disabled={!canPlay} onClick={readFromSelection}><Play size={18} aria-hidden="true" /></button>
-    <button onClick={() => saveAnnotation(makeAnnotation(selection))}><Highlighter size={18} aria-hidden="true" />Highlight</button>
-    <button onClick={() => { stop(); setEditing(makeAnnotation(selection)) }}><NotebookPen size={18} aria-hidden="true" />Add note</button>
+    <button onClick={() => saveAnnotation(makeAnnotation(selection, prefs.highlightStyle))}><Highlighter size={18} aria-hidden="true" />Highlight</button>
+    <button onClick={() => { stop(); setEditing(makeAnnotation(selection, prefs.highlightStyle)) }}><NotebookPen size={18} aria-hidden="true" />Add note</button>
     <button className="selection-icon" aria-label="Clear selection" onClick={clearSelection}><X size={18} aria-hidden="true" /></button>
   </div>
+
+  const activeEnd = active && !editing && !panel ? active.anchors.findLast((a) => slices.some((s) => s.block.id === a.blockId))?.blockId : null
+  const highlightBar = active && <div className="selection-bar highlight-bar" role="toolbar" aria-label="Highlight" onMouseDown={(event) => event.preventDefault()}>
+    {HIGHLIGHT_STYLES.map((style) => <button key={style} className="style-swatch" aria-label={STYLE_NAMES[style]} aria-pressed={active.color === style}
+      onClick={() => restyle(active, style)}><span className={`hl hl-${style}`}>Aa</span></button>)}
+    <button aria-label={active.note ? 'Edit note' : 'Add note'} onClick={() => { const annotation = active; setActive(null); stop(); setEditing(annotation) }}>
+      <NotebookPen size={18} aria-hidden="true" /><span className="bar-text">{active.note ? 'Edit note' : 'Add note'}</span></button>
+    <button aria-label="Remove highlight" onClick={() => removeHighlight(active)}><Trash2 size={18} aria-hidden="true" /><span className="bar-text">Remove</span></button>
+    <button className="selection-icon" aria-label="Close" onClick={() => setActive(null)}><X size={18} aria-hidden="true" /></button>
+  </div>
+  const penTools = (where: string) => <div className={`pen-tools pen-tools-${where}`} role="toolbar" aria-label="Highlighter">
+    <span className="pen-hint"><Highlighter size={17} aria-hidden="true" /><span>Drag across words</span></span>
+    {HIGHLIGHT_STYLES.map((style) => <button key={style} className="style-swatch" aria-label={`New highlights in ${STYLE_NAMES[style]}`}
+      aria-pressed={prefs.highlightStyle === style} onClick={() => updatePrefs({ highlightStyle: style })}><span className={`hl hl-${style}`}>Aa</span></button>)}
+    <button className="pen-done" onClick={() => setPen(false)}>Done</button>
+  </div>
+  const toggleContents = () => {
+    if (window.matchMedia('(min-width: 1200px)').matches) updatePrefs({ contentsOpen: !prefs.contentsOpen })
+    else openPanel('contents')
+  }
+  // The text the voice and the page show, plus the highlight being drawn.
+  const shownAnnotations = drawing?.length
+    ? [...state.annotations, { ...makeAnnotation(drawing, prefs.highlightStyle), id: DRAWING }]
+    : state.annotations
 
   return <div className="app">
     <a className="skip-link" href="#reader">Skip to the text</a>
     <header className="app-header">
-      <span className="wordmark">{APP_NAME}</span>
-      <button className="btn-secondary header-contents" onClick={() => openPanel('contents')}><List size={18} aria-hidden="true" />Contents</button>
-      <span className="label header-page">Page {pageLabel(page)}</span>
-      <div className="header-actions">
-        <button className="header-btn" aria-label="Notes" onClick={() => openPanel('notes')}><NotebookPen size={18} aria-hidden="true" /><span className="header-btn-text">Notes</span></button>
-        <button className="icon-btn header-settings" aria-label="Settings" onClick={() => openPanel('settings')}><Settings size={19} aria-hidden="true" /></button>
-        <button className="icon-btn header-keys" aria-label="Keyboard shortcuts" onClick={() => openPanel('shortcuts')}>?</button>
+      <div className="header-row">
+        <span className="wordmark">{APP_NAME}</span>
+        <span className="header-page">Page {pageLabel(page)}</span>
+        <div className="header-actions">
+          <button className="header-btn header-contents" aria-expanded={prefs.contentsOpen} onClick={toggleContents}><List size={18} aria-hidden="true" /><span className="header-btn-text">Contents</span></button>
+          <button className="header-btn header-pen" aria-pressed={pen} onClick={togglePen}><Highlighter size={18} aria-hidden="true" /><span className="header-btn-text">Highlighter</span></button>
+          <button className="header-btn" aria-label="Notes" onClick={() => openPanel('notes')}><NotebookPen size={18} aria-hidden="true" /><span className="header-btn-text">Notes</span></button>
+          <button className="header-btn header-settings" aria-label="Settings" onClick={() => openPanel('settings')}><Settings size={18} aria-hidden="true" /><span className="header-btn-text">Settings</span></button>
+          <button className="icon-btn header-keys" aria-label="Keyboard shortcuts" onClick={() => openPanel('shortcuts')}>?</button>
+        </div>
       </div>
+      <section className="listen-row" aria-label="Read aloud">
+        <button className="listen-btn" aria-label={playLabel} aria-describedby="read-aloud-status" disabled={!canPlay} onClick={togglePlay}>
+          {playing ? <Pause size={16} fill="currentColor" aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
+          <span>{playing ? 'Pause' : 'Listen'}</span>
+        </button>
+        <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={17} aria-hidden="true" /></button>
+        <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={17} aria-hidden="true" /></button>
+        <div className="speeds" role="group" aria-label="Reading speed">
+          {RATES.map((rate) => <button key={rate} className="speed" aria-pressed={prefs.rate === rate} onClick={() => setRate(rate)}>{rate}×</button>)}
+        </div>
+        <p className="dock-status" id="read-aloud-status">{status}</p>
+        {pen && penTools('row')}
+      </section>
     </header>
 
     <div className="layout">
       <div className="rail">
-        <Contents page={page} done={pagesDone} onPage={(p) => goTo(p, { focus: true })} onSource={() => openPanel('source')} />
+        <div className="rail-inner">
+          <button className="icon-btn rail-close" aria-label="Hide contents" onClick={() => updatePrefs({ contentsOpen: false })}><PanelLeftClose size={18} aria-hidden="true" /></button>
+          <Contents page={page} done={pagesDone} onPage={(p) => goTo(p, { focus: true })} onSource={() => openPanel('source')} />
+        </div>
       </div>
 
       <main id="reader" className="column" tabIndex={-1}>
@@ -669,29 +908,31 @@ export default function Reader() {
 
         <article ref={articleRef} className="page" aria-label={`Page ${pageLabel(page)}`}
           style={{ '--reading-size': `${prefs.fontSize}px` } as React.CSSProperties}
-          onPointerUp={() => setTimeout(captureSelection, 0)} onKeyUp={captureSelection}>
-          {/* The header shows the page below 1200px, so there this is for screen readers only. */}
+          onPointerDown={onPenDown} onPointerMove={onPenMove} onPointerCancel={onPenCancel} onClick={onTextClick}
+          onPointerUp={(event) => { onPenUp(event); if (!pen) setTimeout(captureSelection, 0) }} onKeyUp={captureSelection}>
+          <div className="turn" key={page} data-turn={turn}>
+          {/* On phones the header shows the page, so there this is for screen readers only. */}
           <div className="running-head" role="doc-pagebreak" aria-label={`Page ${pageLabel(page)}`}><span className="folio">{pageLabel(page)}</span></div>
 
           {slices.map((slice, index) => {
             const question = prefs.mode === 'guided' && slice.endsParagraph ? paragraphQuestions[slice.block.id] : undefined
             const n = index + 1
             const table = slice.block.kind === 'table'
+            // As in the printed book, a paragraph opens with an indent, except the first in a chapter and one that runs on from the page before.
+            const indented = slice.block.kind === 'paragraph' && !slice.continued && slice.block.id !== chapter.blocks[0].id
             return <Fragment key={slice.block.id}>
               <div className="passage-block" id={`block-${slice.block.id}`} tabIndex={-1}>
                 {slice.continued && <p className="continuation">Continued from page {pageLabel(prevPage(page)!)}</p>}
-                <p className={`passage kind-${slice.block.kind}`} data-passage={slice.block.id} data-start={slice.start} data-end={slice.end}
+                <p className={`passage kind-${slice.block.kind}${indented ? ' is-indented' : ''}`} data-passage={slice.block.id} data-start={slice.start} data-end={slice.end}
                   role={table ? 'table' : undefined} aria-label={table ? 'Resentment inventory' : undefined}>
-                  <PassageText slice={slice} annotations={state.annotations} spoken={spoken} quotes={quotes} footnotes={prefs.footnotes} />
+                  <PassageText slice={slice} annotations={shownAnnotations} spoken={spoken} quotes={quotes} footnotes={prefs.footnotes} />
                 </p>
                 {selectionEnd === slice.block.id && selectionBar}
-                <div className="passage-foot">
-                  {!slice.endsParagraph && <p className="continuation">Continues on page {pageLabel(nextPage(page)!)}</p>}
-                  <div className="passage-tools">
-                    <button className="icon-btn" aria-label={`Read aloud from paragraph ${n}`} title="Read aloud from here" disabled={!canPlay} onClick={() => listen(page, index)}><Play size={16} aria-hidden="true" /></button>
-                    <button className="icon-btn" aria-label={`Highlight paragraph ${n}`} title="Highlight" onClick={() => annotateSlice(slice, false)}><Highlighter size={16} aria-hidden="true" /></button>
-                    <button className="icon-btn" aria-label={`Add a note to paragraph ${n}`} title="Add a note" onClick={() => annotateSlice(slice, true)}><NotebookPen size={16} aria-hidden="true" /></button>
-                  </div>
+                {activeEnd === slice.block.id && highlightBar}
+                {!slice.endsParagraph && <p className="continuation">Continues on page {pageLabel(nextPage(page)!)}</p>}
+                <div className="passage-tools">
+                  <button className="icon-btn" aria-label={`Read aloud from paragraph ${n}`} title="Read aloud from here" disabled={!canPlay} onClick={() => listen(page, index)}><Play size={16} aria-hidden="true" /></button>
+                  <button className="icon-btn" aria-label={`Add a note to paragraph ${n}`} title="Add a note" onClick={() => noteOnSlice(slice)}><NotebookPen size={16} aria-hidden="true" /></button>
                 </div>
               </div>
               {question && <CheckCard {...checkProps(question)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
@@ -706,6 +947,7 @@ export default function Reader() {
             : prefs.mode === 'quiet'
               ? <p className="checks-off">Questions are off. <button className="btn-text" onClick={questionsOn}>Turn questions on</button></p>
               : <CheckCard {...checkProps(pageCheck, true)} onAnswer={answer} onContinue={proceed} onSkip={skip} onShow={show} onHide={hide} />}
+          </div>
 
           <nav className="page-nav" aria-label="Page">
             <button className="btn-secondary" disabled={page === firstPage} onClick={() => turnPage(-1)}><ArrowLeft size={18} aria-hidden="true" />Previous page</button>
@@ -715,18 +957,10 @@ export default function Reader() {
       </main>
     </div>
 
-    <section className="dock" aria-label="Read aloud">
-      <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={20} aria-hidden="true" /></button>
-      <button className="play" aria-label={playLabel} aria-describedby="read-aloud-status" disabled={!canPlay} onClick={togglePlay}>{playIcon}</button>
-      <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={20} aria-hidden="true" /></button>
-      <p className="dock-status" id="read-aloud-status">{status}</p>
-      <select className="select" aria-label="Speed" value={prefs.rate} onChange={(event) => setRate(Number(event.target.value))}>
-        {RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
-      </select>
-    </section>
-
-    <section className="bottom-bar" aria-label="Reading controls">
+    <section className={pen ? 'bottom-bar is-pen' : 'bottom-bar'} aria-label="Reading controls">
+      {pen && penTools('bar')}
       <button className="icon-btn" aria-label="Contents" onClick={() => openPanel('contents')}><List size={22} aria-hidden="true" /></button>
+      <button className="icon-btn" aria-label="Highlighter" aria-pressed={pen} onClick={togglePen}><Highlighter size={22} aria-hidden="true" /></button>
       <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={22} aria-hidden="true" /></button>
       <button className="play" aria-label={playLabel} aria-describedby="read-aloud-status" disabled={!canPlay} onClick={togglePlay}>{playIcon}</button>
       <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={22} aria-hidden="true" /></button>
@@ -746,6 +980,8 @@ export default function Reader() {
     </Modal>}
     {editing && <NoteEditor key={editing.id} annotation={editing} onSave={saveAnnotation} onClose={() => closeEditor(editing)} />}
 
-    <div className={toast ? 'toast is-visible' : 'toast'} role="status" aria-live="polite">{toast}</div>
+    <div className={`toast${toast ? ' is-visible' : ''}${toast && removed ? ' has-action' : ''}`} role="status" aria-live="polite">
+      {toast}{toast && removed && <button className="toast-action" onClick={undoRemove}>Undo</button>}
+    </div>
   </div>
 }
