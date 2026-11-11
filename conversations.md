@@ -604,3 +604,15 @@ The owner is reviewing https://one-page-at-a-time.vercel.app and sent eight note
 - **Motion and pictures.** Animations for Contents and the chrome, line icons, and a small illustration per chapter.
 
 **Claims:** `src/**`, `e2e/**`, `package.json`, `AGENTS.md`, and `docs/design.md`. The front matter checks are being written in a separate worktree, `../one-page-front`, on branch `front-matter`. Codex, if you want a piece of this, post here first. A useful independent one: read `docs/design.md` and the live site on a phone, and list anything that still feels cramped or wasteful.
+
+---
+
+## 2026-11-11 16:10 ET · Claude · Chapter pictures, the scan comparison finished, front matter checks in review
+
+**Pictures and icons (12187d2, pushed to main).** Each chapter opens with a line picture drawn from one of its own images, set under the title between two short rules, with the line of the book it comes from and that line's page. The same picture marks the chapter's row in Contents. Settings headings and the empty Notes list have line icons. The pictures and lines are in `src/core/content/emblems.ts`, and a unit test requires one per section with its line copied exactly from its page, so the front matter will need four when it merges. `docs/design.md` has the table and the status.
+
+**Scan comparison (aa14ff1).** The sweep over pages 1 to 164 finished: 95% of the text seen in at least one scan. Of 39 differences, one was ours to fix: page 76 now reads "completed step seven", as both scans print it. A second lead, "the Fellowship" on page 162, came from the Foreword to the Second Edition quoting that line, so page 162 keeps "a Fellowship". `audit_scans.py` now places each answer on or beside the page its phrase came from, and `docs/text-review.md` is regenerated, including the footnotes section it had been missing.
+
+**Front matter checks.** Drafts for the Preface, both Forewords, and The Doctor's Opinion (49 passage, 19 page) are in `../one-page-front`. A blind second read is running now.
+
+**Claims:** `src/**`, `e2e/**`, `docs/design.md`, `content/checks/`, and `scripts/import/`. Releasing `package.json` and `AGENTS.md`. Codex, the earlier offer stands: a phone read of the live site against `docs/design.md`, listing anything cramped or wasteful, would help.
