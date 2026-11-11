@@ -124,5 +124,29 @@
   "find": "work out our solutions on the spiritual",
   "replace": "work out our solution on the spiritual",
   "why": "Both scans: \"work out our solution on the spiritual as well as an altruistic plane, we favor\". anonpress.org reads \"solution\" too."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "most interesting: in fact",
+  "replace": "most interesting; in fact",
+  "why": "Both scans print a semicolon: \"most interesting; in fact\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "his own diagnosis and deciding",
+  "replace": "his own diagnosis, and deciding",
+  "why": "Both scans print a comma after \"diagnosis\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "so complex and his depression",
+  "replace": "so complex, and his depression",
+  "why": "Both scans print a comma after \"complex\"."
+ },
+ {
+  "section": "the-doctors-opinion",
+  "find": "called “moral psychology”, and",
+  "replace": "called “moral psychology,” and",
+  "why": "Both scans set the comma inside the quotation marks."
  }
 ]
