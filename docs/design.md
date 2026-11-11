@@ -61,8 +61,24 @@ Settings has a reading font: Source Serif (the default), Literata, and Atkinson 
 ## Motion and pictures
 
 - Motion is for the chrome: Contents opening and its page grid, dialogs, page turns, and answering a check. It is short and quiet, and there is none when the device asks for reduced motion. The reading column stays still except for the spoken-word mark.
-- Line icons across the interface.
-- Each chapter has a small line illustration drawn from one of its own images: a mountain top for Bill's Story ("the great clean wind of a mountain top"), the rescued liner for There Is a Solution, the Wright brothers' flight for We Agnostics, and so on. Its caption quotes the line it comes from.
+- Line icons across the interface: the header, the bottom bar, each heading in Settings, and the empty Notes list.
+- Each chapter has a small line picture drawn from one of its own images. On the chapter's first page it sits under the title between two short rules, like a printer's ornament, with the line it comes from and that line's page. It draws itself in, one line after another. The same picture marks the chapter's row in Contents.
+
+| Chapter | Picture | The line it comes from |
+| --- | --- | --- |
+| Bill's Story | a mountain | "I felt lifted up, as though the great clean wind of a mountain top blew through and through." (p. 14) |
+| There Is a Solution | a liner | "We are like the passengers of a great liner the moment after rescue from shipwreck..." (p. 17) |
+| More About Alcoholism | a car | "He gets a thrill out of skipping in front of fast-moving vehicles." (p. 37) |
+| We Agnostics | a bridge | "Some of us had already walked far over the Bridge of Reason toward the desired shore of faith." (p. 53) |
+| How It Works | an inventory | "A business which takes no regular inventory usually goes broke." (p. 64) |
+| Into Action | footprints | "We feel we are on the Broad Highway, walking hand in hand with the Spirit of the Universe." (p. 75) |
+| Working With Others | a handshake | "You can help when no one else can." (p. 89) |
+| To Wives | a sprout | "Seed has started to sprout in a new soil, but growth has only begun." (p. 117) |
+| The Family Afterward | a house | "Though old buildings will eventually be replaced by finer ones, the new structures will take years to complete." (p. 123) |
+| To Employers | a briefcase | "We think we are sensible when we urge that you stop this waste and give your worthwhile man a chance." (p. 148) |
+| A Vision for You | a signpost | "...you will surely meet some of us as you trudge the Road of Happy Destiny." (p. 164) |
+
+A jet would be wrong for the Wright brothers, so We Agnostics takes the Bridge of Reason from the same page.
 
 ## People in the checks
 
@@ -76,7 +92,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | Drawn highlights, tap to change or remove, styles that stick | Done on November 11 |
 | Themes, reading font, book layout, retractable Contents | Done on November 11 |
 | Motion for Contents, the page grid, dialogs, page turns, and checks | Done on November 11 |
-| Line icons across the interface and a line illustration per chapter | Next |
+| Line icons across the interface and a line picture per chapter | Done on November 11 |
 
 ## How it was built
 
@@ -85,3 +101,5 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 - A tap on a highlight opens a bar with Gold, Ink, Dotted, a note, and Remove. Remove puts Undo in the notice at the top.
 - The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
 - Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.
+- The chapter pictures are in `src/core/content/emblems.ts`: a picture, a line, and its page for each section. `emblems.test.ts` checks that every section has one and that each line is copied exactly from text printed on its page, so a new section, such as the front matter or a story, needs its own. The drawings come from the Lucide icon set (ISC license) and live in `src/components/emblem.tsx`, with every line written as a path of `pathLength` 1. The stylesheet draws them in with a dash offset, so the animation runs from the first paint with nothing measured in script.
+- While a saved place is restored, the chapter head is hidden along with the page, so a returning reader does not see chapter 1 flash first.

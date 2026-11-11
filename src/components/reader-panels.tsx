@@ -1,9 +1,11 @@
 'use client'
 
 import { useId } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ALargeSmall, ArrowRight, Asterisk, AudioLines, Gauge, Highlighter, Keyboard, MessageCircleQuestionMark, SunMoon, Type } from 'lucide-react'
+import { EMBLEMS } from '@/core/content/emblems'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
 import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
+import { EmblemArt } from './emblem'
 import { useVoices } from './reader-store'
 
 /** The book's sections under the part each belongs to, with the page grid of the one being read. */
@@ -21,9 +23,11 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
         {book.filter((section) => section.group === group).map((section, i) => {
           const current = page >= section.firstPage && page <= section.lastPage
           const printed = pagesOf(section)
+          const emblem = EMBLEMS[section.id]
           // --i staggers the rows as Contents opens, --n the page cells (see the motion styles).
           return <li key={section.id} className={current ? 'toc-current' : undefined} style={{ '--i': i } as React.CSSProperties}>
             <button className="toc-row" aria-current={current ? 'true' : undefined} onClick={() => onPage(section.firstPage)}>
+              <span className="toc-art">{emblem && <EmblemArt picture={emblem.picture} size={18} />}</span>
               {/* The number a chapter or story is printed with. The front matter has none. */}
               <span className="toc-num">{section.label.match(/\d+$/)?.[0]}</span><span className="toc-title">{section.title}</span><span className="toc-page">{pageLabel(section.firstPage)}</span>
             </button>
@@ -69,14 +73,14 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
   const voice = voices.some((v) => v.voiceURI === prefs.voiceURI) ? prefs.voiceURI : ''
   return <div className="settings">
     <fieldset className="field">
-      <legend className="field-label">Text size</legend>
+      <legend className="field-label"><ALargeSmall size={18} aria-hidden="true" />Text size</legend>
       <div className="segmented">
         {FONT_SIZES.map((size) => <button key={size} className="size-option" aria-label={`Text size ${size}`} aria-pressed={prefs.fontSize === size}
           style={{ fontSize: Math.round(size * 0.8) }} onClick={() => onChange({ fontSize: size })}>Aa</button>)}
       </div>
     </fieldset>
     <fieldset className="field">
-      <legend className="field-label">Theme</legend>
+      <legend className="field-label"><SunMoon size={18} aria-hidden="true" />Theme</legend>
       <div className="theme-options">
         {THEMES.map(([theme, label, hint]) => <button key={theme} className="theme-option" aria-label={label} aria-pressed={prefs.theme === theme}
           aria-describedby={`theme-${theme}-hint`} onClick={() => onChange({ theme })}>
@@ -87,14 +91,14 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
       </div>
     </fieldset>
     <fieldset className="field">
-      <legend className="field-label">Typeface</legend>
+      <legend className="field-label"><Type size={18} aria-hidden="true" />Typeface</legend>
       <div className="segmented">
         {FONTS.map(([font, label, family]) => <button key={font} aria-pressed={prefs.font === font} style={{ fontFamily: family }} onClick={() => onChange({ font })}>{label}</button>)}
       </div>
       <p className="hint">Sets the book text and the rest of the screen.</p>
     </fieldset>
     <fieldset className="field">
-      <legend className="field-label">Questions</legend>
+      <legend className="field-label"><MessageCircleQuestionMark size={18} aria-hidden="true" />Questions</legend>
       {MODES.map(([mode, label, hint]) => <label key={mode} className="radio-row">
         <input type="radio" name="check-mode" checked={prefs.mode === mode} onChange={() => onChange({ mode })}
           aria-labelledby={`mode-${mode}`} aria-describedby={`mode-${mode}-hint`} />
@@ -102,19 +106,19 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
       </label>)}
     </fieldset>
     <div className="field">
-      <label className="field-label" htmlFor="reading-voice">Voice</label>
+      <label className="field-label" htmlFor="reading-voice"><AudioLines size={18} aria-hidden="true" />Voice</label>
       <select id="reading-voice" className="select" value={voice} onChange={(event) => onChange({ voiceURI: event.target.value })}>
         <option value="">Automatic</option>
         {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
       </select>
-      <label className="field-label" htmlFor="reading-speed">Speed</label>
+      <label className="field-label" htmlFor="reading-speed"><Gauge size={18} aria-hidden="true" />Speed</label>
       <select id="reading-speed" className="select" value={prefs.rate} onChange={(event) => onChange({ rate: Number(event.target.value) })}>
         {RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
       </select>
       <p className="hint">Words are highlighted when the voice reports them. With voices that do not, the current sentence is highlighted.</p>
     </div>
     <fieldset className="field">
-      <legend className="field-label">Footnotes</legend>
+      <legend className="field-label"><Asterisk size={18} aria-hidden="true" />Footnotes</legend>
       <div className="segmented">
         <button aria-pressed={prefs.footnotes} onClick={() => onChange({ footnotes: true })}>On</button>
         <button aria-pressed={!prefs.footnotes} onClick={() => onChange({ footnotes: false })}>Off</button>
@@ -122,7 +126,7 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
       <p className="hint">The notes the book prints at the foot of a few pages.</p>
     </fieldset>
     <fieldset className="field">
-      <legend className="field-label">Keyboard shortcuts</legend>
+      <legend className="field-label"><Keyboard size={18} aria-hidden="true" />Keyboard shortcuts</legend>
       <div className="segmented">
         <button aria-pressed={prefs.shortcuts} onClick={() => onChange({ shortcuts: true })}>On</button>
         <button aria-pressed={!prefs.shortcuts} onClick={() => onChange({ shortcuts: false })}>Off</button>
@@ -175,7 +179,11 @@ export function NotesList({ annotations, unreadable, deleted, onGo, onEdit, onDe
             </span>
           </div>
         </li>)}
-    </ol> : !changed.length && <p className="empty">No highlights or notes yet. Select text on a page to highlight it or add a note.</p>}
+    </ol> : !changed.length && <div className="empty-state">
+      <span className="ornament" aria-hidden="true"><Highlighter size={28} strokeWidth={1.5} /></span>
+      <p className="empty">No highlights or notes yet.</p>
+      <p className="hint">Turn on the Highlighter and drag across words, or select text and choose Highlight or Add note.</p>
+    </div>}
     {changed.length > 0 && <section className="notes-changed" aria-labelledby="notes-changed-title">
       <h3 className="field-label" id="notes-changed-title">Passage changed</h3>
       <p className="hint">The book text these notes were saved on has changed, so they have no place on a page. They are kept here.</p>

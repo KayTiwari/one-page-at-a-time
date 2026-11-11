@@ -7,6 +7,7 @@ import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, nextPag
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, RATES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, Modal, NoteEditor, notesIn, PassageText, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
 import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
@@ -898,6 +899,7 @@ export default function Reader() {
         <header className="chapter-head">
           {chapter.label && <p className="label">{chapter.label}</p>}
           <h1 className="headline">{chapter.title}</h1>
+          {page === chapter.firstPage && <ChapterEmblem key={chapter.id} sectionId={chapter.id} />}
         </header>
         {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
         {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}

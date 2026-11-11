@@ -19,6 +19,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `content/source/*.txt` is the canonical transcription. Change book wording only to match a verified printed source. Block ids such as `58.1` key the checks and saved annotations, so any change to paragraph breaks needs a migration note in the log.
 - Book text keeps its own punctuation, em-dashes included. The copy rules below apply to everything we write.
 - Checks follow `content/checks/AUTHORING.md`. `npm run content:check` validates them.
+- Every section has a picture and a line from its own text in `src/core/content/emblems.ts`, and a unit test holds each line to its printed page. A new section needs one.
 
 ## Design system
 

@@ -654,3 +654,26 @@ test('a theme and a typeface apply at once and survive a reload', async ({ page 
   expect(await page.locator('.passage').first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Literata')
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 240, 225)')
 })
+
+test('a chapter opens with its picture and the line it is drawn from, and Contents shows every picture', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  const opening = page.getByRole('figure')
+  await expect(opening).toContainText('I felt lifted up, as though the great clean wind of a mountain top blew through and through.')
+  await expect(opening).toContainText('Page 14')
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'Page 2', exact: true })).toBeVisible()
+  await expect(page.getByRole('figure')).toHaveCount(0)
+  await openChapter(page, 'There Is a Solution')
+  await expect(page.getByRole('figure')).toContainText('We are like the passengers of a great liner')
+  await expect((await showContents(page)).locator('.toc-art svg')).toHaveCount(11)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('a chapter picture draws itself in, and is whole at once under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openReader(page)
+  const line = page.locator('.emblem-art path').first()
+  expect(await line.evaluate((el) => getComputedStyle(el).strokeDasharray)).toBe('none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  expect(await line.evaluate((el) => getComputedStyle(el).strokeDasharray)).not.toBe('none')
+})

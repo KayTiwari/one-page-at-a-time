@@ -127,7 +127,7 @@
   --sans: var(--serif);
   --mono: var(--serif);
   --header-h: 97px;
-  --rail-w: 296px;
+  --rail-w: 320px;
   --rail-now: 0px;
   --controls-h: 16px;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -204,6 +204,7 @@ svg { flex-shrink: 0; }
 }
 .hint { font-size: 14px; line-height: 1.5; color: var(--muted); }
 .field-label { display: block; margin-bottom: 10px; font-size: 16px; font-weight: 600; }
+.field-label > svg { margin-right: 9px; vertical-align: -3px; color: var(--muted); }
 
 /* ---- Buttons --------------------------------------------------------- */
 .btn, .btn-secondary {
@@ -300,6 +301,20 @@ input[type='radio']:checked::after { transform: scale(1); }
 .column:focus { outline: none; }
 .chapter-head { margin: 12px 0 30px; text-align: center; }
 .chapter-head .label { margin-bottom: 8px; font-size: 18px; color: var(--ink-soft); }
+
+/* ---- Pictures ---------------------------------------------------------
+   A picture sits between two short rules, like a printer's ornament. A chapter's first page shows its picture
+   under the title, with the line of the book it is drawn from. */
+.ornament { display: flex; align-items: center; justify-content: center; gap: 16px; color: var(--muted); }
+.ornament::before, .ornament::after { content: ''; width: 56px; height: 1px; background: var(--rule); }
+.ornament::before { transform-origin: right; }
+.ornament::after { transform-origin: left; }
+.ornament svg { flex-shrink: 0; }
+.emblem { max-width: 31em; margin: 26px auto 0; }
+.emblem-art { color: var(--ink-soft); }
+.emblem-art::before, .emblem-art::after { width: 72px; }
+.emblem-quote { margin-top: 16px; font: italic 400 16px/1.55 var(--serif); color: var(--ink-soft); text-wrap: balance; }
+.emblem-source { margin-top: 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .notice { margin-bottom: 24px; padding: 12px 16px; font-size: 14px; border: 1px solid var(--ink); }
 .return-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding-block: 0; }
 
@@ -310,16 +325,18 @@ input[type='radio']:checked::after { transform: scale(1); }
 .toc-group + .toc-group { margin-top: 22px; }
 .toc-group-name { margin-bottom: 8px; color: var(--muted); }
 .toc-row {
-  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
+  display: grid; grid-template-columns: 18px 20px minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
   width: 100%; min-height: 44px; padding: 10px 0; font-size: 16px; line-height: 1.35; text-align: left;
   border-bottom: 1px solid var(--rule-soft);
   transition: padding-left .2s var(--ease);
 }
+/* The chapter's picture, centered on the first line of its title. */
+.toc-art { display: grid; align-self: start; margin-top: 2px; color: var(--muted); transition: color .15s; }
 .toc-num { color: var(--muted); font-variant-numeric: tabular-nums; }
 .toc-page { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .toc-current { padding-bottom: 12px; border-bottom: 1px solid var(--rule-soft); }
 .toc-current .toc-row { border-bottom: 0; font-weight: 600; }
-.toc-current .toc-num, .toc-current .toc-page { color: var(--ink); }
+.toc-current .toc-num, .toc-current .toc-page, .toc-current .toc-art { color: var(--ink); }
 .page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; margin-top: 4px; }
 .page-cell {
   position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px;
@@ -344,7 +361,7 @@ input[type='radio']:checked::after { transform: scale(1); }
   font: italic 400 15px/1.4 var(--serif); color: var(--muted); font-variant-numeric: tabular-nums;
 }
 /* Set by the inline script in layout.tsx while a returning reader's page loads. */
-html[data-restoring] .page { visibility: hidden; }
+html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hidden; }
 .passage-block { position: relative; outline: none; }
 .passage-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .passage {
@@ -606,6 +623,9 @@ textarea {
 .note-buttons { display: flex; gap: 8px; }
 .note-deleted { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); }
 .empty { color: var(--muted); }
+.empty-state { padding: 24px 0 4px; text-align: center; }
+.empty-state .ornament { margin-bottom: 16px; }
+.empty-state .hint { max-width: 30em; margin: 6px auto 0; text-wrap: balance; }
 .notes-changed { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .notes-changed > .hint { margin-bottom: 16px; }
 .notes-changed .note-item:first-child { padding-top: 0; border-top: 0; }
@@ -678,6 +698,11 @@ kbd {
   .header-btn { width: 44px; padding: 0; justify-content: center; }
   .column { padding: 20px max(20px, env(safe-area-inset-right)) calc(var(--controls-h) + 32px) max(20px, env(safe-area-inset-left)); }
   .chapter-head { margin: 4px 0 22px; }
+  .emblem { margin-top: 16px; }
+  .emblem-art svg { width: 40px; height: 40px; }
+  .emblem-art::before, .emblem-art::after { width: 56px; }
+  .emblem-quote { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+  .emblem-source { margin-top: 6px; }
   .check { padding: 16px 14px; }
   .check-prompt { font-size: 19px; }
   .passage-tools:not(:focus-within) {
@@ -736,7 +761,7 @@ kbd {
   .select:hover { border-color: var(--accent); }
   .header-btn:hover { border-color: var(--rule); color: var(--accent); }
   .page-cell:not([aria-current='page']):hover { border-color: var(--accent); color: var(--accent); }
-  .toc-row:hover .toc-title { color: var(--accent); }
+  .toc-row:hover .toc-title, .toc-row:hover .toc-art { color: var(--accent); }
   .speed:hover { color: var(--ink); }
   .listen-btn:hover:not(:disabled), .header-btn:hover svg { color: var(--accent); }
   .theme-option:hover { border-color: var(--accent); }
@@ -795,6 +820,15 @@ kbd {
   .option-mark { animation: rise .24s var(--ease) backwards; }
   .selection-bar { animation: bar-in .2s var(--ease); }
   .pen-tools { animation: rise .2s var(--ease); }
+  /* A chapter's picture draws itself in, one line after another, as its rules grow out from it. Each path has a
+     pathLength of 1, so a dash of 1 is the whole line, and the gap of 1.2 hides it until the offset runs to 0. */
+  .emblem-art path {
+    stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1;
+    animation: draw .9s var(--ease) forwards; animation-delay: calc(var(--n, 0) * 120ms + 150ms);
+  }
+  .emblem-art::before, .emblem-art::after { animation: rule-in .7s var(--ease) backwards; }
+  .emblem-quote, .emblem-source { animation: rise .5s var(--ease) backwards; animation-delay: .45s; }
+  .emblem-source { animation-delay: .55s; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .page-cell:not([aria-current='page']):hover { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--ink); }
@@ -808,6 +842,8 @@ kbd {
 @keyframes turn-next { from { opacity: 0; transform: translateX(14px); } }
 @keyframes turn-prev { from { opacity: 0; transform: translateX(-14px); } }
 @keyframes bar-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes rule-in { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

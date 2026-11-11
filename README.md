@@ -15,15 +15,16 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 
 ## What it does
 
-- **Reading.** The printed page is the unit: the page number on each page, Previous and Next page, and a contents list of the eleven chapters with a page grid for the one being read. A new reader starts on page 1. A `?page=N` link opens that page once, and a notice offers your saved page if it differs. A paragraph that crosses a page break is marked where it continues.
+- **Reading.** The printed page is the unit: the page number on each page, Previous and Next page, and a contents list of the eleven chapters with a page grid for the one being read. Each chapter opens with a line picture drawn from one of its own images, with the line of the book it comes from, and the same picture marks it in Contents. A new reader starts on page 1. A `?page=N` link opens that page once, and a notice offers your saved page if it differs. A paragraph that crosses a page break is marked where it continues.
 - **Listening.** Browser speech, one sentence at a time. Voices that report word timing get word highlighting. Voices that do not get sentence highlighting from each sentence's real start and end events, so no timing is invented. Speed runs from 0.75 to 1.5, and "Automatic" picks the best installed English voice. Narration reads on from one chapter into the next and stops at the end of page 164.
 - **Checks.** 508 passage checks and 164 page checks, three options each. One tap answers. The explanation appears and the supporting line is underlined in the text. Settings offer "After each paragraph", "At the end of each page", or "Off". Any check can be skipped. Completion is saved and nothing is scored.
 - **Passages.** A passage is usually one paragraph. A paragraph under 40 words shares a check with the one after it, and a list, the inventory table, or lines of verse share one with the sentence that introduces them. That is why 585 paragraphs and list items carry 508 checks.
 - **Narration and checks together.** In "After each paragraph" mode narration stops at an unanswered check and Continue resumes it. In the other modes it reads on across pages.
-- **Highlights and notes.** Select text to highlight it, add a note, or read aloud from there. Notes lists everything, with a link back to each passage. Deleting offers Undo, and the note editor asks before discarding typed text.
-- **Desktop** (1200px and up): contents rail, read-aloud dock, keyboard shortcuts (press `?`; Settings can turn them off).
+- **Highlights and notes.** Turn on the Highlighter and drag across words, or select text to highlight it, add a note, or read aloud from there. Tapping a highlight changes its style, adds a note, or removes it, with Undo. Notes lists everything, with a link back to each passage. Deleting offers Undo, and the note editor asks before discarding typed text.
+- **Look.** Five themes (Paper, Warm, Night, Dusk, and Match system) and three typefaces, in Settings. `docs/design.md` has the design and the owner's notes behind it.
+- **Desktop** (1200px and up): a Contents rail that opens and retracts, Listen and the reading speeds under the header, and keyboard shortcuts (press `?`; Settings can turn them off).
 - **Tablet** (768 to 1199px): contents in a dialog from the header.
-- **Mobile** (below 768px): a bottom bar with Contents, Previous, Play, Next, and text settings. Dialogs open as bottom sheets.
+- **Mobile** (below 768px): a bottom bar with Contents, the Highlighter, Previous and Next paragraph, Play, and Settings. Dialogs open as bottom sheets.
 - **Saved on this device.** Position, answers, highlights, notes, and settings live in localStorage under `one-page-at-a-time:v1`. Corrupt saved data is kept untouched, and blocked storage is reported on screen.
 
 ## Content and rights
