@@ -19,8 +19,15 @@ audit_path = RAW / 'scan-audit.json'
 audit = json.loads(audit_path.read_text(encoding='utf-8')) if audit_path.exists() else None
 
 # Differences the audit lists that are the scan text's own slips, keyed by page and the letters the scan has.
-MISREAD = {(34, 'hen'): 'character recognition, for "it!"', (54, 'P'): 'character recognition, for "?"',
-           (143, 'S'): 'character recognition, or the earlier printing', (92, 'e'): 'see above'}
+# Pages are printed labels, as the audit writes them.
+MISREAD = {(str(page), scan): reading for (page, scan), reading in {
+    (20, ''): 'character recognition, for "drinkers"', (24, ''): 'character recognition, for "I’ll"',
+    (34, 'hen'): 'character recognition, for "it!"', (54, 'P'): 'character recognition, for "?"',
+    (66, 'OW'): 'character recognition, for "own"', (77, ''): 'character recognition, for "don’t"',
+    (92, 'e'): 'see above', (143, 'S'): 'character recognition, or the earlier printing',
+    (147, ''): 'character recognition', (149, 'i'): 'character recognition, a stray mark',
+    (152, 'F'): 'the earlier printing', (153, ''): 'character recognition, for "learn"',
+}.items()}
 
 KINDS = {'word': 'wording', 'punct': 'punctuation', 'space': 'spacing', 'dash': 'dashes', 'case': 'capitals',
          'para': 'paragraph breaks', 'italic': 'italics', 'page': 'page starts'}
@@ -121,18 +128,23 @@ if audit:
     decided = audit['decisions']
     by_scan = sum(count for outcome, count in decided.items() if outcome != 'decided by hand')
     lines += ['## What the scans show beyond the conflicts', '',
-              f"Each lookup brought back about ninety characters of scanned text, and most of those words were never in question. "
-              f"`audit_scans.py` lines all of it up with the finished text. It covers {share(audit['either'])} of the text in at least one scan "
-              f"and {share(audit['both'])} in both.", '',
+              f"`sweep_scans.py` searched both scans for every stretch of pages 1 to 164, and each answer brought back about ninety characters "
+              f"of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers {share(audit['either'])} of the text in at "
+              f"least one scan and {share(audit['both'])} in both. An answer is placed only on or beside the page its words were taken from, "
+              "because the search can answer from another page that prints the same words: the Foreword to the Second Edition quotes page 162, "
+              "and later chapters repeat the wording of the Steps list.", '',
               f"- **Decisions.** {decided.get('both scans print the reading', 0)} of the {by_scan} readings settled by a scan are printed that way in both scans. "
               f"{decided.get('a scan differs here', 0)} more sit beside one of the differences below. "
               f"The other {decided.get('in the Steps list or the table, which the scan text scrambles', 0)} are in the Steps list and the table on pages 59 and 65, "
               'where the scan text runs the columns together.',
               '- **Two printings.** The scans differ from each other, so they are two printings of the second edition. `alcoholicsanonym1955vari` is the earlier. '
-              'It prints "a power greater than myself" (page 10), "a Program of Recovery" (page 59), "as the result of those steps" (page 60), '
-              '"the Fellowship" (page 153), and step names in lower case ("step four", "steps eight and nine"). '
-              '`alcoholicsanonym0000vari_x2p4` prints "Power", "program of recovery", "these steps", "fellowship", and "Step Four", '
-              'as the three transcriptions and current printings do. The text follows the later printing wherever the two are known to differ.',
+              'It prints "whiskey" (page 6), "a power greater than myself" (page 10), "a Power Greater Than Ourselves" (page 45), '
+              '"a Program of Recovery" (page 59), "as the result of those steps" (page 60), step names in lower case ("step four", '
+              '"steps eight and nine"), and "Fellowship" with a capital on pages 152 to 164. `alcoholicsanonym0000vari_x2p4` prints "whisky", '
+              '"Power", "Power greater than ourselves", "program of recovery", "these steps", "Step Four", and "fellowship", as the three '
+              'transcriptions do. The text follows the later printing wherever the two are known to differ.',
+              '- **One correction.** Page 76 read "We have then completed Step Seven." Both scans print "step seven" in lower case, though '
+              'the later printing capitalizes Step Six and Steps Eight and Nine on the same page, so the text follows them.',
               '- **One difference from both scans.** Page 92 reads "protegé" in both, and "protégé" here and in all three transcriptions. '
               'Character recognition often drops accents, so the scans may not show what is printed. The standard spelling stays because a voice reads it correctly.',
               f"- **The rest.** {audit['noise']} short differences are digits, stray marks, single misread letters, and the table on page 65. "
@@ -143,7 +155,7 @@ if audit:
         which = 'both' if row['verdict'] == 'both scans' else ('earlier' if earlier else 'later')
         if row['verdict'] == 'one scan, and the other was not seen here':
             which += ', other not seen'
-        reading = MISREAD.get((row['page'], row['scan'])) or ('the earlier printing' if earlier and row['verdict'].endswith('agrees with the text') else 'not settled')
+        reading = MISREAD.get((str(row['page']), row['scan'])) or ('the earlier printing' if earlier and row['verdict'].endswith('agrees with the text') else 'not settled')
         lines.append(f"| {row['page']} | {cell(row['our_context'])} | {cell(row['scan_context'])} | {which} | {reading} |")
     lines.append('')
 
@@ -160,9 +172,8 @@ lines += [f"| {note['page']} | {cell(note['after'])} | {cell(note['text'])} | {c
 lines += ['', '## Left out', '',
           'B prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.', '',
           '## Limits', '',
-          '- The scans were consulted where A and B differ and at page starts. The rest of the text was compared with them only where a lookup '
-          'happened to bring it back, which is about a sixth of the book. A full comparison would mean reading each scan out whole through search, '
-          'and that was not done.',
+          '- The scans were consulted where A and B differ, at page starts, and then for every stretch of pages 1 to 164. '
+          + (f"The answers cover {share(audit['either'])} of the text in at least one scan. The rest is where the search returned nothing." if audit else ''),
           '- The scan text comes from character recognition. A verdict was taken only when exactly one of the two readings appeared in it.',
           '- The scans are catalogued as 1955 and are two different printings. Which printings they are was not established.',
           '']

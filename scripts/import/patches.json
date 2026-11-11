@@ -262,5 +262,11 @@
   "find": "We, of ALCOHOLICS ANONYMOUS, know",
   "replace": "We, of Alcoholics Anonymous, know",
   "why": "By hand. The print opens each chapter in small capitals, and A kept two of the words that way. The other chapters open in ordinary type here."
+ },
+ {
+  "page": 76,
+  "find": "We have then completed Step Seven.",
+  "replace": "We have then completed step seven.",
+  "why": "Both scans: \"We have then completed step seven. Now we need more action,, without which we find that “Faith\". The later printing capitalizes Step Six and Steps Eight and Nine on this page and keeps step seven in lower case. Found by audit_scans.py."
  }
 ]

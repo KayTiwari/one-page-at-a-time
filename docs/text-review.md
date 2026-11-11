@@ -31,7 +31,7 @@ Chapter 5 was transcribed by hand before this process existed. It was then compa
 | 3. More About Alcoholism | 14 | 17,822 | 41 | 6 | 2 | 24 | 0 |
 | 4. We Agnostics | 14 | 17,172 | 49 | 2 | 5 | 24 | 0 |
 | 5. How It Works | 14 | 15,998 | 60 | 6 | 7 | 25 | 12 |
-| 6. Into Action | 17 | 21,050 | 52 | 12 | 2 | 11 | 0 |
+| 6. Into Action | 17 | 21,050 | 52 | 12 | 3 | 11 | 0 |
 | 7. Working With Others | 15 | 18,823 | 48 | 6 | 6 | 19 | 0 |
 | 8. To Wives | 18 | 22,040 | 63 | 6 | 6 | 19 | 0 |
 | 9. The Family Afterward | 14 | 17,907 | 45 | 1 | 1 | 16 | 2 |
@@ -71,6 +71,7 @@ Each row changes A, the transcription that most free copies descend from. "Scan"
 | 65 | my friend She's | my friend. She's | band for drinking. He's my friend. She's a gossip. My employer Unreasonable—Unjust Self-esteem (fear)— |
 | 66 | prepared to look at it from an | prepared to look for it from an | to the list, for it held the key to the future. We were prepared to look for it from an en- tirely different |
 | 73 | him. As fast as he can | him. As far as he can | might have observed him. As far as he can, he pushes these memories far inside himself. He hopes they |
+| 76 | We have then completed Step Seven. | We have then completed step seven. | Both scans: "We have then completed step seven. Now we need more action,, without which we find that “Faith". The later printing capitalizes Step Six and Steps Eight and Nine on this page and keeps step seven in lower case. Found by audit_scans.py. |
 | 80 | conclusion that is was better to | conclusion that it was better to | consulting with his wife and partner he came to the conclusion that it was better to take those risks than |
 | 92 | his attention focused mainly on | his attention focussed mainly on | the conditions of body and mind which accompany it. Keep his attention focussed mainly on your personal |
 | 95 | at once. And you | at once, And you | direction he likes. Sometimes a new man is anxious to proceed at once, and you may be tempted to let him do |
@@ -339,36 +340,79 @@ Places where B differs and A stands. Most are typing slips in B.
 
 ## What the scans show beyond the conflicts
 
-Each lookup brought back about ninety characters of scanned text, and most of those words were never in question. `audit_scans.py` lines all of it up with the finished text. It covers 17% of the text in at least one scan and 12% in both.
+`sweep_scans.py` searched both scans for every stretch of pages 1 to 164, and each answer brought back about ninety characters of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers 95% of the text in at least one scan and 95% in both. An answer is placed only on or beside the page its words were taken from, because the search can answer from another page that prints the same words: the Foreword to the Second Edition quotes page 162, and later chapters repeat the wording of the Steps list.
 
 - **Decisions.** 212 of the 231 readings settled by a scan are printed that way in both scans. 3 more sit beside one of the differences below. The other 16 are in the Steps list and the table on pages 59 and 65, where the scan text runs the columns together.
-- **Two printings.** The scans differ from each other, so they are two printings of the second edition. `alcoholicsanonym1955vari` is the earlier. It prints "a power greater than myself" (page 10), "a Program of Recovery" (page 59), "as the result of those steps" (page 60), "the Fellowship" (page 153), and step names in lower case ("step four", "steps eight and nine"). `alcoholicsanonym0000vari_x2p4` prints "Power", "program of recovery", "these steps", "fellowship", and "Step Four", as the three transcriptions and current printings do. The text follows the later printing wherever the two are known to differ.
+- **Two printings.** The scans differ from each other, so they are two printings of the second edition. `alcoholicsanonym1955vari` is the earlier. It prints "whiskey" (page 6), "a power greater than myself" (page 10), "a Power Greater Than Ourselves" (page 45), "a Program of Recovery" (page 59), "as the result of those steps" (page 60), step names in lower case ("step four", "steps eight and nine"), and "Fellowship" with a capital on pages 152 to 164. `alcoholicsanonym0000vari_x2p4` prints "whisky", "Power", "Power greater than ourselves", "program of recovery", "these steps", "Step Four", and "fellowship", as the three transcriptions do. The text follows the later printing wherever the two are known to differ.
+- **One correction.** Page 76 read "We have then completed Step Seven." Both scans print "step seven" in lower case, though the later printing capitalizes Step Six and Steps Eight and Nine on the same page, so the text follows them.
 - **One difference from both scans.** Page 92 reads "protegé" in both, and "protégé" here and in all three transcriptions. Character recognition often drops accents, so the scans may not show what is printed. The standard spelling stays because a voice reads it correctly.
-- **The rest.** 45 short differences are digits, stray marks, single misread letters, and the table on page 65. The longer ones are in the table below with the ones named above. Running heads were removed before comparing.
+- **The rest.** 85 short differences are digits, stray marks, single misread letters, and the table on page 65. The longer ones are in the table below with the ones named above. Running heads were removed before comparing.
 
 | Page | Text | Scan | Which scan | Read as |
 | --- | --- | --- | --- | --- |
+| 6 | how it happened. As the whisky rose to my head I told myself | how it happened. As the whiskey rose to my head I told myself | earlier | the earlier printing |
 | 10 | I had always believed in a Power greater than myself. I had | I had always believed in a power greater than my- self. I | earlier | the earlier printing |
-| 34 | But try and get them to see it! As we look back, we feel we had | But try and get them to see ithen As we look | earlier, other not seen | character recognition, for "it!" |
+| 12 | of being willing to believe in a Power greater than myself. | in a power greater than myself. | earlier | the earlier printing |
+| 20 | very lives, as ex-problem drinkers, depend upon our constant | very lives, as ex-problem Bi rs, | later | character recognition, for "drinkers" |
+| 24 | that thought supplanted by “Well, I’ll stop with the sixth drink.” | thought supplanted by “Well, [ll stop with the sixth drink.” | earlier | character recognition, for "I’ll" |
+| 34 | But try and get them to see it! As we look back, we feel we had | But try and get them to see ithen As we look | earlier | character recognition, for "it!" |
+| 45 | live, and it had to be a Power greater than ourselves. | live, and it had to be a Power Greater Than Ourselves. | earlier | the earlier printing |
 | 54 | in our ability to think? What was that but a sort of | in our ability to thinkP What was that | both | character recognition, for "?" |
 | 59 | took, which are suggested as a program of recovery: 1. We | took, which are suggested as a Program of Recovery: 1. 2. 8. | earlier | the earlier printing |
 | 60 | awakening as the result of these steps, we tried to carry | awakening as the result of those steps, we | earlier | the earlier printing |
+| 60 | Being convinced, we were at Step Three, which is that we decided | convinced, we were at step three, which is that we decided | earlier | the earlier printing |
+| 63 | reborn. We were now at Step Three. Many of us said to our | reborn. We were now at step three. Many of us said to our | earlier | the earlier printing |
 | 64 | inventory. This was Step Four. A business which takes no | four. A business which takes no | earlier | the earlier printing |
-| 72 | defects. This brings us to the Fifth Step in the program of | defects. This brings us to the | earlier | the earlier printing |
+| 66 | we fought and tried to have our own way, the worse matters got. | to have our OWn way, the worse matters got. | earlier | character recognition, for "own" |
+| 72 | us to the Fifth Step in the program of recovery mentioned in | us to the fifth step in the Program of Recovery mentioned in | earlier | the earlier printing |
 | 76 | satisfaction, we then look at Step Six. We have emphasized | satisfaction, we then look at step | earlier | the earlier printing |
 | 76 | Let’s look at Steps Eight and Nine. We have a list of all | at steps eight and nine. We have a list of all | earlier | the earlier printing |
+| 77 | spiritual discoveries. We don’t use this as an excuse for | spiritual discoveries. We don‘ use this as an excuse for | earlier | character recognition, for "don’t" |
+| 84 | This thought brings us to Step Ten, which suggests we continue | This thought brings us to step ten, which suggests we continue | earlier | the earlier printing |
+| 85 | that means more action. Step Eleven suggests prayer and | that means more action. Step eleven suggests prayer and | earlier | the earlier printing |
+| 88 | chapter is entirely devoted to Step Twelve. Practical | chapter is entirely devoted to step twelve. Chapter 7 | earlier | the earlier printing |
 | 92 | better. Even though your protégé may not have entirely | better. Even though your protegé may not have en- WORKING | both | see above |
+| 94 | first visit tell him about the Fellowship of Alcoholics | first visit tell him about the fellowship of Alcoholics | earlier | the earlier printing |
+| 96 | to live and be happy. One of our Fellowship failed entirely with | live and be happy. One of our fellowship failed entirely with | earlier | the earlier printing |
+| 96 | prepared to go through with the Twelve Steps of the program of | to go through with the twelve steps of the | earlier | the earlier printing |
 | 143 | are just getting over a spree, a certain amount of | are just getting over a Spree, a certain amount of | earlier | character recognition, or the earlier printing |
+| 147 | following the program of recovery he can go anywhere your | the Program of Re- covery he can go anywhere | earlier | the earlier printing |
+| 147 | following the program of recovery he can go anywhere your | following the program of re- ety he can go anywhere your | later | character recognition |
+| 147 | anywhere your business may call him. In case he does stumble, | your business may call im. In case he does stumble, | later | character recognition |
+| 149 | some interesting discoveries. Of course, this chapter refers | interesting dis- coveries. i Of course, this chapter refers | later | character recognition, a stray mark |
+| 152 | vastly more than that. It is a fellowship in Alcoholics | that. It is a Fellowship in Alcoholics | earlier, other not seen | the earlier printing |
+| 152 | lie ahead. Thus we find the fellowship, and so will you. | lie ahead. Thus we find the Fellowship, | earlier | the earlier printing |
+| 152 | rich and poor, these are future fellows of Alcoholics Anonymous. | and poor, these are future | earlier | the earlier printing |
+| 153 | and rediscover life. You will learn the full meaning of “Love thy | rediscover life. You will oe the full meaning of “Love thy | later | character recognition, for "learn" |
+| 153 | still other sick ones and fellowships of Alcoholics | still other sick ones and Fellowships of Alcoholics | earlier | the earlier printing |
 | 153 | be to describe the growth of the fellowship among us. Here is a | to describe the growth of the Fellowship among us. Here | earlier | the earlier printing |
+| 157 | down.” Two days later, a future fellow of Alcoholics Anonymous | Two days later, a future Fellow of Alcoholics Anonymous | earlier | the earlier printing |
+| 161 | thirty miles away has fifteen fellows of Alcoholics Anonymous. | thirty miles away has fifteen Fellows of Alcoholics Anonymous. | earlier | the earlier printing |
+| 164 | will show you how to create the fellowship you crave. Our book | create the Fellowship you crave. * Our book | earlier | the earlier printing |
+
+## Footnotes
+
+B prints 13 footnotes, on pages 16, 25, 27, 34, 47, 104, 121, 150, 155, 156, 161, 162, 164, in the wording of a 1993 printing. The scans were asked what the second edition prints. It has 10: none on pages 16, 104, and 121, and other wording on pages 162 and 164. They are recorded in `scripts/import/footnotes.json` and written into the source as `@note` lines. The reader shows them when Settings turns them on. Where the two printings differ the later one is followed, as in the text. Its page 162 note reads "As of 1971", which dates that scan.
+
+| Page | After the words | Footnote | Evidence |
+| --- | --- | --- | --- |
+| 25 | deep and effective spiritual experiences | Fully explained—Appendix II. | Both scans: "other, to accept spiritual help. This * Fully explained—Appendix II. 26 ALCOHOLICS ANONYMOUS", with the asterisk after "spiritual experiences". |
+| 27 | an alcoholic of your description.” | For amplification—see Appendix II. | Both scans: "the necessary vital spiritual experience. * For amplification—see Appendix II. 28 ALCOHOLICS ANONYMOUS", with the asterisk after "of your description.”". |
+| 34 | But try and get them to see it! | True when this book was first published. Today A.A. has many young members. | Both scans: "True when this book was first published. Today A.A. has many young members". The later scan has the asterisk after "see it!". |
+| 47 | spiritual structure can be built. | Please be sure to read Appendix II on “Spiritual Experience.” | Both scans: "* Please be sure to read Appendix II on “Spiritual Experience.” 48 ALCOHOLICS", with the asterisk after "can be built.". |
+| 150 | getting them straightened out. | See Appendix VI—We shall be happy to hear from you if we can be of help. | Both scans: "straightened out.* * See Appendix VI—We shall be happy to hear from you if we can be of help. Chapter 11". |
+| 155 | what it meant to be alcoholic. | This refers to Bill’s first visit with Dr. Bob. These men later became co-founders of A.A. Bill’s story opens the text of this book; Dr. Bob’s heads the Story Section. | Both scans: "* This refers to Bill’s first visit with Dr. Bob. These men later be- came co-founders of A.A. Bill’s story opens the text of this book; Dr. Bob’s heads the Story Section. 156", with the asterisk after "to be alcoholic.". |
+| 156 | strapped down tight.” | This refers to Bill’s and Dr. Bob’s first visit to A.A. Number Three. See the Pioneer Section. This resulted in A.A.’s first group at Akron, Ohio, in 1935. | Both scans: "* This refers to Bill’s and Dr. Bob’s first visit to A.A. Number Three. See the Pioneer Section. This resulted in A.A.’s first group at Akron, Ohio, in 1935. A VISION FOR YOU 157", with the asterisk after "strapped down tight.”". |
+| 161 | will number many hundreds. | Written in 1939. | Both scans: "number many hundreds.*" and "* Written in 1939. 162 ALCOHOLICS ANONYMOUS". |
+| 162 | any traveling man can inform you. | Written in 1939. As of 1971, there are more than 16,000 groups in over 90 countries with an estimated membership of more than 500,000. | Later scan: "* Written in 1939. As of 1971, there are more than 16,000 groups in over 90 countries with an estimated membership of more than 500,000." The earlier scan reads "As of 1955, travelers found nearly 6,000 A.A. Groups in 52 countries". The text follows the later printing. |
+| 164 | how to create the fellowship you crave. | Alcoholics Anonymous will be glad to hear from you. Address P. O. Box 459, Grand Central Station, New York, N.Y. 10017 | Later scan: "Alcoholics Anonymous will be glad to hear from you. Address P. O. Box 459, Grand Central Station, New York, N.Y. 10017". The earlier scan reads "Grand Central Annex, New York 17" and has the asterisk after "you crave.". |
 
 ## Left out
 
-B prints 13 footnotes, on pages 16, 25, 27, 34, 47, 104, 121, 150, 155, 156, 161, 162, 164. They are editorial notes that changed from printing to printing, and B takes them from a 1993 printing, so they are not in the reader. The asterisks that point to them are removed.
-
-B also prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.
+B prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.
 
 ## Limits
 
-- The scans were consulted where A and B differ and at page starts. The rest of the text was compared with them only where a lookup happened to bring it back, which is about a sixth of the book. A full comparison would mean reading each scan out whole through search, and that was not done.
+- The scans were consulted where A and B differ, at page starts, and then for every stretch of pages 1 to 164. The answers cover 95% of the text in at least one scan. The rest is where the search returned nothing.
 - The scan text comes from character recognition. A verdict was taken only when exactly one of the two readings appeared in it.
 - The scans are catalogued as 1955 and are two different printings. Which printings they are was not established.

@@ -96,17 +96,40 @@ def marks(gap):
     return re.sub(r'\s+', ' ', gap)
 
 
+page_first = {}  # printed page -> its first position in the letter stream
+for spot, number in enumerate(pages):
+    page_first.setdefault(number, spot)
+page_order = list(page_first)
+
+
+def near(number):
+    """The letter positions of a printed page with the pages either side of it."""
+    k = page_order.index(number)
+    return page_first[page_order[max(0, k - 1)]], page_first[page_order[k + 2]] if k + 2 < len(page_order) else len(pages)
+
+
 between = collections.defaultdict(lambda: collections.defaultdict(set))  # letter position -> scan -> what follows that letter
 cache = json.loads((RAW / 'ia-cache.json').read_text(encoding='utf-8'))
+# The sweep records the printed page each phrase was taken from. An answer is placed on or beside that page, because
+# the book prints a few lines twice: the Foreword to the Second Edition quotes page 162, for one.
+expected = {}
 for sweep in sorted((RAW / 'ia-sweep').glob('*.jsonl')):  # written by sweep_scans.py
     for line in sweep.read_text(encoding='utf-8').split('\n'):
         if line.strip():
-            cache.setdefault(json.loads(line)['key'], json.loads(line)['fragments'])
+            row = json.loads(line)
+            cache.setdefault(row['key'], row['fragments'])
+            if row.get('page') is not None:
+                expected.setdefault(row['key'], str(row['page']))
 covered = collections.defaultdict(set)  # scan -> positions in the text's letter stream it was seen to print
 found = collections.defaultdict(list)   # (position, ours, theirs) -> [(scan, scan context, our context)]
-fragments = unplaced = 0
+fragments = unplaced = elsewhere = 0
 for key, answers in cache.items():
     scan = key.split('|', 1)[0]
+    want = expected.get(key)
+    if want is not None and want not in page_first:
+        fragments += len(answers)
+        elsewhere += len(answers)  # asked about a part of the book this text does not hold
+        continue
     for fragment in answers:
         fragments += 1
         text = tidy(fragment)
@@ -121,6 +144,14 @@ for key, answers in cache.items():
             while hit >= 0:
                 votes[hit - start] += 1
                 hit = LOWER.find(piece, hit + 1)
+        if want is not None and votes:
+            # Search can answer from another page that prints the same words. Then the fragment matches there better.
+            low_spot, high_spot = near(want)
+            inside = collections.Counter({o: n for o, n in votes.items() if low_spot - len(theirs) <= o <= high_spot})
+            if not inside or max(inside.values()) < max(votes.values()):
+                elsewhere += 1
+                continue
+            votes = inside
         if not votes:
             unplaced += 1
             continue
@@ -193,11 +224,6 @@ for row in rows:
         differences.append(dict(row))
 
 # Every decision the import recorded: do both scans print what the text ended up with?
-page_first = {}
-for spot, number in enumerate(pages):
-    page_first.setdefault(number, spot)
-
-
 def locate(reading, number):
     wanted = ''.join(ch for ch in re.sub(r'</?i>', '', reading) if ch.isalnum()).lower()
     start = page_first.get(str(number), 0)
@@ -243,12 +269,13 @@ for scan in scans:
             gaps.append(dict(scan=scan, page=pages[spot], letters=end - spot, text=re.sub(r'\x00[^\x00]*\x00|[\x01\x02]', ' ', around)))
         spot = end
 
-summary = dict(fragments=fragments, unplaced=unplaced, letters=len(TEXT), covered={scan: len(spots) for scan, spots in covered.items()},
+summary = dict(fragments=fragments, unplaced=unplaced, elsewhere=elsewhere, letters=len(TEXT), covered={scan: len(spots) for scan, spots in covered.items()},
                either=len(either), both=len(both), noise=len(rows) - len(differences), differences=differences, decisions=dict(tally), gaps=gaps)
 (RAW / ('scan-audit.json' if not ELSEWHERE else f'scan-audit-{pathlib.Path(ELSEWHERE).name}.json')).write_text(
     json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
 
-print(f'{fragments} fragments, {unplaced} not placed. The text has {len(TEXT):,} letters and digits.')
+print(f'{fragments} fragments: {unplaced} not placed, and {elsewhere} printed on another page or asked about one. '
+      f'The text has {len(TEXT):,} letters and digits.')
 for scan in scans:
     print(f'  {scan}: {len(covered[scan]):,} seen ({100 * len(covered[scan]) / len(TEXT):.1f}%)')
 print(f'  either scan: {len(either):,} ({100 * len(either) / len(TEXT):.1f}%)   both: {len(both):,} ({100 * len(both) / len(TEXT):.1f}%)')
