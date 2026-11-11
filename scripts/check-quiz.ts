@@ -81,7 +81,7 @@ if (mode === 'quiz') {
     asked = items.filter((entry) => before[entry.item] !== print(entry))
   }
   await writeFile(snapshotUrl(round), JSON.stringify(Object.fromEntries(items.map((entry) => [entry.item, print(entry)])), null, 1))
-  const lines = [`# Blind read: ${section.label}, ${section.title}`, '',
+  const lines = [`# Blind read: ${[section.label, section.title].filter(Boolean).join(', ')}`, '',
     `${asked.length} questions. Answer each one from the text printed above it and nothing else.`, '']
   for (const entry of asked) {
     lines.push(`## ${entry.item.startsWith('page') ? `Page ${entry.item.slice(5)}` : `Passage ${entry.item}`}`, '', ...entry.text, '',
