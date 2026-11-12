@@ -5,7 +5,7 @@ import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { pageLabel } from '../src/core/content/page-labels'
 import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
-import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'
+import { drainVoice, emitVoiceWord, failVoice, finishVoice, rateIn, startVoice, voiceHistory } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
 const checkSelector = (id: string) => `[data-check="${id}"]`
@@ -222,7 +222,7 @@ test('settings work by keyboard, restore focus, and persist theme and reading mo
   await expect(page.locator('[data-check]')).toHaveCount(0)
   expect((await savedState(page)).preferences).toMatchObject({ theme: 'night', mode: 'quiet', voiceURI: 'test-local-en-gb', rate: 1.25 })
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
-  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb', rate: 1.25 })
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb', rate: await rateIn(page, 1.25) })
 })
 
 test('single-key shortcuts can be disabled and stay inactive inside forms and dialogs', async ({ page }) => {
@@ -821,8 +821,30 @@ test('reading speed is a slider from half speed to double, and its number sets i
   await expect(page.getByRole('button', { name: 'Speed 1.65×. Reset to 1×', exact: true })).toBeVisible()
   await expect.poll(rate).toBe(1.65)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
-  expect((await voiceHistory(page)).at(-1)).toMatchObject({ rate: 1.65 })
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ rate: await rateIn(page, 1.65) })
   await page.getByRole('button', { name: 'Speed 1.65×. Reset to 1×', exact: true }).click()
   await expect.poll(rate).toBe(1)
   await expect(slider).toHaveValue('1')
+})
+
+test('the voice is given the rate that plays at the speed shown, which depends on the browser', async ({ page }, testInfo) => {
+  // Chrome on Windows, which the desktop project says it is, passes a rate on as it is. Safari's engine plays a rate of 2
+  // at four times normal speed and 0.5 at three quarters, and every iPhone browser runs on it, so the other projects
+  // are given a converted rate.
+  const [double, slow] = testInfo.project.name === 'desktop' ? [2, 0.75] : [1.333, 0.5]
+  await openReader(page, { seed: seedState({}, { rate: 2 }) })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-us', rate: double })
+  expect(await rateIn(page, 2)).toBe(double)
+  // A sample plays at the reading speed, converted the same way.
+  const settings = await openSettings(page)
+  await settings.getByLabel('Speed', { exact: true }).fill('0.75')
+  await expect.poll(async () => (await savedState(page)).preferences.rate).toBe(0.75)
+  await settings.getByRole('button', { name: 'Hear Test UK Local', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb', rate: slow })
+  await settings.getByRole('button', { name: 'Hear Test US Network', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-network-en-us', rate: slow })
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-us', rate: slow })
 })

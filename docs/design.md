@@ -22,6 +22,10 @@ On November 12, 2026, after the first round went live:
 11. "make speed a whole spectrum"
 12. "do remove as an eraser you can click with, same as highlighter"
 
+Later on November 12, after the slider went live:
+
+13. "2x speed sounds like the words are just all being slurred together"
+
 ## The book look
 
 From the owner's mock of the white and black theme:
@@ -71,8 +75,30 @@ Settings has a reading font: Source Serif (the default), Literata, and Atkinson 
 ## Listening
 
 - Speed is a slider from half speed to double, in steps of 0.05 (note 11). It sits beside Listen, and in Settings on phones. The number beside it shows the speed and sets it back to 1×. The voice takes a new speed when the thumb rests.
+- The number on the slider is the speed that plays (note 13). A browser is meant to take a rate of 2 as twice as fast. On Apple devices the browsers hand the rate to Apple's synthesizer, each by its own rule, and until November 12 the reader passed the slider's number straight through. In Safari's engine and in Firefox on a Mac, "2×" then played at more than four times normal speed, about 800 words a minute, which is the slur of note 13. Every iPhone browser runs on Safari's engine. The reader now turns the number into the rate each browser needs. "What a speed plays at" below has the timings.
 - Voices (note 9). The voices are the device's own, so how good they are depends on the device. Settings lists every English voice it finds under the place its accent is from, best first, each with a button to hear it read a line. Premium, Natural, and Enhanced voices rank first. Apple's older robotic voices sit in a group of their own at the end, and novelty voices are left out. Automatic follows the best voice found. A line under the list says where that device keeps its better voices.
 - What the list cannot do is add voices a device does not have. The owner's Mac offers one plain US voice, five plain voices with other accents, and the robotic ones. Truly better voices on every device, with many kinds to choose from, means the app carrying its own recorded narration: each paragraph read ahead of time by a natural voice, with the timing of every word, so the word highlight is exact everywhere. That needs the owner's decision on the voices, the cost, and where the audio is kept. It is not built.
+
+### What a speed plays at
+
+Samantha, the voice Automatic picks on the owner's Mac, reading two sentences of page 58. Each run is timed from the first word to the last with the volume at zero, and set against the same run at 1×.
+
+| Slider | Safari's engine, before | Chrome on a Mac, before | Safari's engine, now | Chrome on a Mac, now |
+| --- | --- | --- | --- | --- |
+| 0.5× | 0.77× | 0.77× | 0.55× | 0.55× |
+| 0.75× | 0.91× | 0.91× | 0.77× | 0.76× |
+| 1× | 1× | 1× | 1× | 1× |
+| 1.25× | 1.73× | 1.24× | 1.24× | 1.23× |
+| 1.5× | 2.54× | 1.43× | 1.51× | 1.43× |
+| 1.75× | 3.19× | 1.73× | 1.73× | 1.72× |
+| 2× | 4.19× | 1.98× | 1.98× | 1.98× |
+
+- Firefox on a Mac timed the same as Safari's engine, before and now.
+- Daniel, Karen, Moira, Rishi, and Tessa, the other standard voices on that Mac, played "2×" at about 4.2 times in Safari's engine. The converted rate plays them at 1.97 to 1.98 times.
+- Apple's standard voices go no slower than about 0.55×, so the slider's last step sounds like the one before it. They also change speed in small steps, so a speed can play a few hundredths off.
+- The older robotic voices follow a curve of their own. In Chrome, Eddy plays 2× at about 2.2 times and 0.75× at about 0.6 times.
+- Not timed: Enhanced and Premium voices, since that Mac has none, a real iPhone, Windows, and Android. An iPhone browser runs on Safari's engine with the same synthesizer, so it gets Safari's conversion. Away from Apple devices the number is passed on as it is.
+- A true 2× is still fast. Samantha speaks about 190 words a minute at 1× and about 400 at 2×. If that still runs together, the limit is the voice, and recorded narration (note 9) would be the fix.
 
 ## Motion and pictures
 
@@ -115,6 +141,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | A voice list with every English voice on the device, a sample of each, and better ranking (note 9) | Done on November 12 |
 | Better voices than the device has: recorded narration (note 9) | Waiting on the owner's decision |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
+| A speed that plays as the number shown: 2× is twice as fast in Safari's engine and in Firefox on a Mac, where it had played at four times. iPhones get the same conversion and are not yet timed (note 13) | Done on November 12 |
 
 ## How it was built
 
@@ -126,6 +153,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 - The pointer shows the tool in hand: a marker or an eraser, drawn in black over white so it reads on every theme.
 - Safari takes focus off a button as a press begins. The paragraph tools that show on keyboard focus used to hide at that moment and lose the click, so they now stay while pressed.
 - `npm run test:e2e:safari` runs the browser tests in Safari's engine, on a desktop and an iPhone, after `npx playwright install webkit`. The everyday `npm run test:e2e` uses Chrome. On a Mac the Safari run needs the display awake: with the screen asleep, Safari's engine sends every click to the root of the page, and every test times out.
+- Each browser's rule for a rate is in `src/core/narration/pace.ts`: one for Safari's engine and Firefox on Apple devices, one for Chrome on a Mac, and none anywhere else. A rate reaches a voice only through `rateFor`. The rules come from the browsers' own source and from timing real voices, and `npm run voices:pace` takes the timings again with the volume at zero. Run it when a browser changes how it treats a rate, because a fix on their side would make ours wrong.
 - The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
 - Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.
 - The chapter pictures are in `src/core/content/emblems.ts`: a picture, a line, and its page for each section. `emblems.test.ts` checks that every section has one and that each line is copied exactly from text printed on its page, so a new section, such as the front matter or a story, needs its own. The drawings come from the Lucide icon set (ISC license) and live in `src/components/emblem.tsx`, with every line written as a path of `pathLength` 1. The stylesheet draws them in with a dash offset, so the animation runs from the first paint with nothing measured in script.

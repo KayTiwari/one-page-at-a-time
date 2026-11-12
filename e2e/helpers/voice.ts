@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { engineRate, paceOf } from '../../src/core/narration/pace'
 
 type Voice = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI' | 'localService' | 'default'>
 
@@ -136,6 +137,10 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
 }
 
 export const voiceHistory = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__readerVoice.history())
+
+/** The rate the app should give one of the device's own voices for a speed, which depends on what the browser says it is. */
+export const rateIn = async (page: Page, speed: number) =>
+  engineRate(speed, paceOf(await page.evaluate(() => ({ agent: navigator.userAgent, vendor: navigator.vendor })), { localService: true }))
 
 export const startVoice = (page: Page, index?: number) => page.evaluate((at) => (window as unknown as TestWindow).__readerVoice.start(at), index)
 

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { ALargeSmall, ArrowRight, Asterisk, AudioLines, Gauge, Highlighter, Keyboard, MessageCircleQuestionMark, Play, Square, SunMoon, Type } from 'lucide-react'
 import { EMBLEMS } from '@/core/content/emblems'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
-import { describeVoice } from '@/core/narration/web-speech'
+import { describeVoice, rateFor } from '@/core/narration/web-speech'
 import { FONT_SIZES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
 import { EmblemArt } from './emblem'
 import { RateSlider } from './reader-parts'
@@ -118,7 +118,7 @@ function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate
     const sample = new SpeechSynthesisUtterance(SAMPLE)
     sample.voice = voice
     sample.lang = voice.lang
-    sample.rate = rate
+    sample.rate = rateFor(rate, voice)
     const done = () => { sounding.current = false; setHearing((uri) => uri === voice.voiceURI ? '' : uri) }
     sample.onend = done
     sample.onerror = done

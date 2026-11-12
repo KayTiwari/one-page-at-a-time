@@ -1,6 +1,8 @@
+import { rateFor } from './pace'
 import { sentenceRanges, speechText, trimRange } from './sentences'
 import { pickVoice } from './voices'
 
+export { rateFor } from './pace'
 export { sentenceAt, sentenceRanges, speechText, trimRange, type TextRange } from './sentences'
 export { describeVoice, pickVoice, rankVoices, type VoiceInfo } from './voices'
 
@@ -59,7 +61,8 @@ export class WebSpeechNarrator {
     if (WebSpeechNarrator.supported()) window.speechSynthesis.cancel()
   }
 
-  speak(text: string, rate: number, voiceURI: string, callbacks: NarrationCallbacks) {
+  /** `speed` is a multiple of the voice's normal pace: 2 is twice as fast. */
+  speak(text: string, speed: number, voiceURI: string, callbacks: NarrationCallbacks) {
     this.stop()
     if (!WebSpeechNarrator.supported()) {
       callbacks.onError('Read-aloud is unavailable in this browser. You can still read and reflect at your own pace.')
@@ -68,6 +71,8 @@ export class WebSpeechNarrator {
     const generation = this.generation
     const chunks = sentenceRanges(text).map((range) => trimRange(text, range)).filter((range) => range.end > range.start)
     const voice = pickVoice(window.speechSynthesis.getVoices(), voiceURI)
+    // Browsers disagree on what a rate means, so the speed is converted for this one.
+    const rate = rateFor(speed, voice)
     if (voiceURI !== this.voiceURI) {
       this.voiceURI = voiceURI
       this.tracking = null

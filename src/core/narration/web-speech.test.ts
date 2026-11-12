@@ -239,6 +239,20 @@ describe('web speech narration', () => {
     expect(utterances.at(-1)!.lang).toBe('en-US')
   })
 
+  it('gives the voice the rate that plays at the chosen speed in this browser', () => {
+    // Safari plays a rate of 2 at four times normal speed, so double speed there is a rate of 1.333.
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15',
+      vendor: 'Apple Computer, Inc.',
+    })
+    narrator.speak('Hello. Goodbye.', 2, '', callbacks())
+    expect(utterances[0].rate).toBe(1.333)
+    end(utterances[0])
+    expect(utterances[1].rate).toBe(1.333)
+    narrator.speak('Hello.', 1, '', callbacks())
+    expect(utterances.at(-1)!.rate).toBe(1)
+  })
+
   it('finishes at once when there is nothing to read', () => {
     const cb = callbacks()
     narrator.speak('  ', 1, '', cb)
