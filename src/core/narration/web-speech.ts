@@ -25,6 +25,21 @@ export type NarrationCallbacks = {
 /** How long a sentence may play without a word boundary before the reader follows sentences instead. */
 const WORD_TIMING_WAIT = 1200
 
+/**
+ * The pauses to leave after a part of a long sentence, after a sentence, and after a passage, in milliseconds at
+ * normal speed. A voice makes these pauses itself when it reads sentences together: Samantha leaves about 350 ms
+ * between two sentences. Speaking one sentence at a time loses them, and without them fast speech runs together.
+ */
+const PAUSE = { part: 120, sentence: 250, passage: 500 }
+
+/** A pause at `speed`. It shortens more slowly than the speech does, because fast speech needs its pauses most. */
+export const pauseAt = (ms: number, speed: number) => Math.round(ms / Math.sqrt(speed))
+
+const ENDS_SENTENCE = /[.!?…]["”’')\]]*$/
+
+/** A hidden page's timers run late, so there the next sentence follows at once. */
+const visible = () => typeof document !== 'undefined' && document.visibilityState === 'visible'
+
 /** Length of the word that starts `rest`, for voices that leave charLength empty. */
 function wordLength(rest: string) {
   const word = /^[^\s\u2014\u2013|]+/.exec(rest)?.[0] ?? ''
@@ -36,6 +51,10 @@ export class WebSpeechNarrator {
   private generation = 0
   private utterance: SpeechSynthesisUtterance | null = null
   private timer: ReturnType<typeof setTimeout> | null = null
+  /** The pause running before the next sentence. */
+  private gap: ReturnType<typeof setTimeout> | null = null
+  /** True while onEnd runs. A passage spoken from inside it follows straight on from the last, after a passage's pause. */
+  private ending = false
   /** Word or sentence tracking. A voice keeps its timing from one passage to the next, so this lasts until the voice changes. */
   private tracking: Tracking | null = null
   private voiceURI: string | null = null
@@ -61,7 +80,15 @@ export class WebSpeechNarrator {
   private halt() {
     this.generation++
     this.clearTimer()
+    if (this.gap) clearTimeout(this.gap)
+    this.gap = null
     this.utterance = null
+  }
+
+  /** Runs `then` after a pause, or at once on a hidden page. */
+  private pause(ms: number, then: () => void) {
+    if (!visible()) { then(); return }
+    this.gap = setTimeout(() => { this.gap = null; then() }, ms)
   }
 
   stop() {
@@ -71,6 +98,7 @@ export class WebSpeechNarrator {
 
   /** `speed` is a multiple of the voice's normal pace: 2 is twice as fast. */
   speak(text: string, speed: number, voiceURI: string, callbacks: NarrationCallbacks) {
+    const follows = this.ending
     this.stop()
     if (!WebSpeechNarrator.supported()) {
       callbacks.onError('Read-aloud is unavailable in this browser. You can still read and reflect at your own pace.')
@@ -92,7 +120,12 @@ export class WebSpeechNarrator {
     const run = (index: number) => {
       if (generation !== this.generation) return
       const chunk = chunks[index]
-      if (!chunk) { this.utterance = null; callbacks.onEnd(); return }
+      if (!chunk) {
+        this.utterance = null
+        this.ending = true
+        try { callbacks.onEnd() } finally { this.ending = false }
+        return
+      }
       // Same-length text, so boundary charIndex values stay aligned with the original.
       const utterance = new SpeechSynthesisUtterance(speechText(text.slice(chunk.start, chunk.end)))
       this.utterance = utterance // Retain a strong reference until the voice finishes.
@@ -122,7 +155,9 @@ export class WebSpeechNarrator {
       utterance.onend = () => {
         if (!live()) return
         this.clearTimer()
-        run(index + 1)
+        if (index + 1 >= chunks.length) { run(index + 1); return }
+        const whole = ENDS_SENTENCE.test(text.slice(chunk.start, chunk.end))
+        this.pause(pauseAt(whole ? PAUSE.sentence : PAUSE.part, speed), () => run(index + 1))
       }
       utterance.onerror = (event) => {
         if (!live()) return
@@ -139,6 +174,7 @@ export class WebSpeechNarrator {
       try { window.speechSynthesis.speak(utterance) }
       catch { this.stop(); callbacks.onError('Read-aloud could not start. Try another voice or continue reading silently.') }
     }
-    run(0)
+    if (follows) this.pause(pauseAt(PAUSE.passage, speed), () => run(0))
+    else run(0)
   }
 }

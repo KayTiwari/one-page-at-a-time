@@ -21,6 +21,8 @@ type VoiceHarness = {
   setVoices: (voices: Voice[]) => void
   cancelCount: () => number
   voicesListed: () => boolean
+  pauses: () => number[]
+  passPauses: () => void
 }
 
 type TestWindow = Window & { __readerVoice: VoiceHarness }
@@ -39,6 +41,31 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
     let current: number | null = null
     let cancellations = 0
     let paused = false
+
+    // The reader leaves a pause before the next sentence or passage. A timer set while an utterance's end is being
+    // handled is one of those pauses. It runs when its time comes, or at once when a test lets the pauses pass.
+    type Pause = { id: number; ms: number; done: boolean; run: () => void }
+    const pauses: Pause[] = []
+    let ending = false
+    const setTimer = window.setTimeout.bind(window)
+    const clearTimer = window.clearTimeout.bind(window)
+    window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+      if (!ending || typeof handler !== 'function') return setTimer(handler, ms, ...args)
+      const pause: Pause = { id: 0, ms: ms ?? 0, done: false, run: () => {
+        if (pause.done) return
+        pause.done = true
+        clearTimer(pause.id)
+        handler(...args)
+      } }
+      pause.id = setTimer(pause.run, ms)
+      pauses.push(pause)
+      return pause.id
+    }) as typeof window.setTimeout
+    window.clearTimeout = ((id?: number) => {
+      const pause = pauses.find((each) => each.id === id)
+      if (pause) pause.done = true
+      clearTimer(id)
+    }) as typeof window.clearTimeout
 
     // A test utterance accepts fixture voice objects and exposes standard event hooks.
     class TestUtterance extends EventTarget {
@@ -68,8 +95,11 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
       const event = Object.assign(new Event(type), {
         utterance: record.utterance, name: '', charIndex: 0, charLength: 0, elapsedTime: 0, ...values,
       }) as SpeechSynthesisEvent
-      record.utterance[`on${type}`]?.call(record.utterance, event)
-      record.utterance.dispatchEvent(event)
+      ending = type === 'end'
+      try {
+        record.utterance[`on${type}`]?.call(record.utterance, event)
+        record.utterance.dispatchEvent(event)
+      } finally { ending = false }
     }
 
     const harness: VoiceHarness = {
@@ -102,6 +132,8 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
       },
       cancelCount: () => cancellations,
       voicesListed: () => listed,
+      pauses: () => pauses.filter((pause) => !pause.done).map((pause) => pause.ms),
+      passPauses: () => { for (const pause of [...pauses]) pause.run() },
     }
 
     class TestSynthesis extends EventTarget {
@@ -121,7 +153,7 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
         records.push({ utterance, started: false, ended: false, canceled: false })
         current = index
         paused = false
-        if (autoStart) window.setTimeout(() => {
+        if (autoStart) setTimer(() => {
           if (!records[index].canceled && !records[index].ended) harness.start(index)
         }, 0)
       }
@@ -161,7 +193,19 @@ export const rateIn = async (page: Page, speed: number) =>
 
 export const startVoice = (page: Page, index?: number) => page.evaluate((at) => (window as unknown as TestWindow).__readerVoice.start(at), index)
 
-export const finishVoice = (page: Page, index?: number) => page.evaluate((at) => (window as unknown as TestWindow).__readerVoice.end(at), index)
+/** Ends an utterance and lets the pause after it pass at once, so the next sentence follows. */
+export const finishVoice = (page: Page, index?: number) => page.evaluate((at) => {
+  const voice = (window as unknown as TestWindow).__readerVoice
+  voice.end(at)
+  voice.passPauses()
+}, index)
+
+/** Ends an utterance and leaves the pause after it running. Returns the pauses now running, in milliseconds. */
+export const endVoice = (page: Page, index?: number) => page.evaluate((at) => {
+  const voice = (window as unknown as TestWindow).__readerVoice
+  voice.end(at)
+  return voice.pauses()
+}, index)
 
 export const emitVoiceWord = (page: Page, start: number, length: number, index?: number) =>
   page.evaluate(({ start, length, index }) => (window as unknown as TestWindow).__readerVoice.word(start, length, index), { start, length, index })
@@ -174,6 +218,7 @@ export const drainVoice = (page: Page, limit = 100) => page.evaluate((max) => {
   const voice = (window as unknown as TestWindow).__readerVoice
   let count = 0
   while (count < max) {
+    voice.passPauses()
     const history = voice.history()
     const last = history.at(-1)
     if (!last || last.ended || last.canceled) break

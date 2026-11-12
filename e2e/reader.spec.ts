@@ -5,7 +5,7 @@ import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { pageLabel } from '../src/core/content/page-labels'
 import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
-import { drainVoice, emitVoiceWord, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
+import { drainVoice, emitVoiceWord, endVoice, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
 const checkSelector = (id: string) => `[data-check="${id}"]`
@@ -815,6 +815,25 @@ test('the chosen voice reads from the first Listen, in a browser that lists its 
   await expect.poll(() => voicesListed(page)).toBe(true)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
   expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb' })
+})
+
+test('narration leaves a pause after a sentence and a longer one after a passage, each shorter at speed', async ({ page }) => {
+  // A voice makes these pauses itself when it reads sentences together. The reader speaks one sentence at a time, so
+  // the pauses are the reader's to leave: 250 ms and 500 ms at 1×, divided by the square root of the speed.
+  await openReader(page, { seed: seedState({}, { mode: 'quiet', rate: 2 }) })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect(await endVoice(page)).toEqual([177])
+  await expect.poll(async () => (await voiceHistory(page)).length).toBe(2)
+  const passage = block('58.1').text.trimEnd()
+  while (!passage.endsWith((await voiceHistory(page)).at(-1)!.text)) await finishVoice(page)
+  expect(await endVoice(page)).toEqual([354])
+  await expect.poll(async () => (await voiceHistory(page)).at(-1)!.text).toMatch(/^Our stories/)
+  // Pausing the reading during a pause ends it there.
+  expect(await endVoice(page)).toEqual([177])
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  const spoken = (await voiceHistory(page)).length
+  await page.waitForTimeout(300)
+  expect(await voiceHistory(page)).toHaveLength(spoken)
 })
 
 test('reading speed is a slider from half speed to double, and its number sets it back', async ({ page, isMobile }) => {

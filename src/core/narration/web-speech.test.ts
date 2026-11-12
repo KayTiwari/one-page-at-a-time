@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WebSpeechNarrator } from './web-speech'
+import { pauseAt, WebSpeechNarrator } from './web-speech'
 
 describe('web speech narration', () => {
   let utterances: SpeechSynthesisUtterance[]
@@ -273,6 +273,73 @@ describe('web speech narration', () => {
     expect(utterances[1].rate).toBe(1.333)
     narrator.speak('Hello.', 1, '', callbacks())
     expect(utterances.at(-1)!.rate).toBe(1)
+  })
+
+  describe('pauses, on a page that is showing', () => {
+    beforeEach(() => vi.stubGlobal('document', { visibilityState: 'visible' }))
+
+    it('leaves a pause after a sentence, and starts the first one at once', () => {
+      narrator.speak('One. Two. Three.', 1, '', callbacks())
+      expect(utterances).toHaveLength(1)
+      end(utterances[0])
+      vi.advanceTimersByTime(249)
+      expect(utterances).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(utterances.map((u) => u.text)).toEqual(['One.', 'Two.'])
+    })
+
+    it('shortens a pause more slowly than the speech as the speed rises', () => {
+      expect([0.5, 1, 2].map((speed) => pauseAt(250, speed))).toEqual([354, 250, 177])
+      narrator.speak('One. Two.', 2, '', callbacks())
+      end(utterances[0])
+      vi.advanceTimersByTime(176)
+      expect(utterances).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(utterances).toHaveLength(2)
+    })
+
+    it('leaves a shorter pause inside a long sentence that is spoken in parts', () => {
+      const long = `${'We went on and on about it, '.repeat(9)}and then we stopped.`
+      narrator.speak(long, 1, '', callbacks())
+      expect(utterances[0].text.endsWith(',')).toBe(true)
+      end(utterances[0])
+      vi.advanceTimersByTime(119)
+      expect(utterances).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(utterances).toHaveLength(2)
+    })
+
+    it('leaves a longer pause before a passage that follows straight on from the last', () => {
+      const cb = callbacks()
+      cb.onEnd.mockImplementationOnce(() => narrator.speak('Next passage.', 1, '', callbacks()))
+      narrator.speak('Last words.', 1, '', cb)
+      end(utterances[0])
+      expect(cb.onEnd).toHaveBeenCalledTimes(1)
+      vi.advanceTimersByTime(499)
+      expect(utterances).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(utterances[1].text).toBe('Next passage.')
+      // A passage the reader starts later begins at once.
+      narrator.speak('Another.', 1, '', callbacks())
+      expect(utterances).toHaveLength(3)
+    })
+
+    it('says nothing more when reading stops during a pause', () => {
+      const cb = callbacks()
+      narrator.speak('One. Two.', 1, '', cb)
+      end(utterances[0])
+      narrator.stop()
+      vi.advanceTimersByTime(1000)
+      expect(utterances).toHaveLength(1)
+      expect(cb.onEnd).not.toHaveBeenCalled()
+    })
+
+    it('goes straight on when the page is hidden, where timers run late', () => {
+      vi.stubGlobal('document', { visibilityState: 'hidden' })
+      narrator.speak('One. Two.', 1, '', callbacks())
+      end(utterances[0])
+      expect(utterances).toHaveLength(2)
+    })
   })
 
   it('finishes at once when there is nothing to read', () => {
