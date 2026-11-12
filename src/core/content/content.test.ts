@@ -73,8 +73,9 @@ describe('book content and original page references', () => {
 
   it('asks a question after every passage and on every page of the book', () => {
     expect([...sectionsWithChecks].sort()).toEqual(book.map((section) => section.id).sort())
-    expect(Object.keys(paragraphQuestions)).toHaveLength(508)
-    expect(pages.filter((page) => pageQuestion(page))).toHaveLength(164)
+    // 49 passages and 19 pages of front matter, then 508 passages and 164 pages of chapters.
+    expect(Object.keys(paragraphQuestions)).toHaveLength(557)
+    expect(pages.filter((page) => pageQuestion(page))).toHaveLength(183)
   })
 
   it('shows table quotes without their raw cell separators', () => {
@@ -130,6 +131,7 @@ describe('book content and original page references', () => {
     expect(section.blocks.map((block) => block.kind)).toEqual(['paragraph', 'verse', 'paragraph'])
     expect(section.blocks[1].text).toBe('First line\nSecond line.')
     expect(section.blocks[1].emphasis).toEqual([{ start: 0, end: 22 }])
-    expect(blocks.filter((block) => block.kind === 'verse').map((block) => block.id)).toEqual(['1.3', '135.5'])
+    // Lines the book sets one under another: the note over the first Foreword, the doctor's signature, and two verses.
+    expect(blocks.filter((block) => block.kind === 'verse').map((block) => block.id)).toEqual(['xiii.1', 'xxiv.2', '1.3', '135.5'])
   })
 })

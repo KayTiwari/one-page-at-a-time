@@ -1,0 +1,105 @@
+{
+  "section": "foreword-to-first-edition",
+  "paragraphs": [
+    {
+      "covers": [
+        "xiii.1",
+        "xiii.2"
+      ],
+      "prompt": "What do the writers name as the main purpose of the book?",
+      "options": [
+        "To give the public a full history of the fellowship",
+        "To show other alcoholics precisely how the writers recovered",
+        "To prove to medical men that the writers’ recovery is genuine"
+      ],
+      "answer": 1,
+      "explanation": "The writers say that showing other alcoholics precisely how they recovered is the main purpose of the book. Helping everyone understand the alcoholic is a further hope.",
+      "quote": "To show other alcoholics precisely how we have recovered is the main purpose of this book."
+    },
+    {
+      "covers": [
+        "xiii.3"
+      ],
+      "prompt": "What reason do the writers give for remaining anonymous?",
+      "options": [
+        "They are too few to handle the appeals the book may bring",
+        "They fear what others would think of their past drinking",
+        "Their employers have forbidden them to speak about drinking"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says the writers are too few to handle the overwhelming number of personal appeals the book may bring, and as working people they could not keep up their occupations.",
+      "quote": "we are too few, at present to handle the overwhelming number of personal appeals which may result from this publication"
+    },
+    {
+      "covers": [
+        "xiii.4",
+        "xiii.5"
+      ],
+      "prompt": "When alcoholism is discussed in public, what do the writers ask of members and the press?",
+      "options": [
+        "That members give their full names so their stories are believed",
+        "That members never speak or write about alcoholism in public",
+        "That members leave out their names and the press respect this"
+      ],
+      "answer": 2,
+      "explanation": "The text urges each member speaking or writing publicly to omit his personal name and say instead “a member of Alcoholics Anonymous,” and asks the press to observe this request.",
+      "quote": "we urge each of our Fellowship to omit his personal name"
+    },
+    {
+      "covers": [
+        "xiii.6"
+      ],
+      "prompt": "According to the paragraph, what does membership require?",
+      "options": [
+        "Having already stopped drinking for good",
+        "An honest desire to stop drinking",
+        "Belonging to one particular faith or church"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the only requirement for membership is an honest desire to stop drinking. There are no fees or dues, and the writers are allied with no particular faith.",
+      "quote": "The only requirement for membership is an honest desire to stop drinking."
+    },
+    {
+      "covers": [
+        "xiv.1",
+        "xiv.2",
+        "xiv.3"
+      ],
+      "prompt": "In closing, which readers do the writers most want to hear from?",
+      "options": [
+        "Those getting results, especially those helping other alcoholics",
+        "Those who wish to give money toward the fellowship’s work",
+        "Members of the press who want to write about the fellowship"
+      ],
+      "answer": 0,
+      "explanation": "The writers say they want to hear from those getting results from the book, particularly those who have begun work with other alcoholics, and would like to help them.",
+      "quote": "particularly from those who have commenced work with other alcoholics"
+    }
+  ],
+  "pages": [
+    {
+      "page": "xiii",
+      "prompt": "How do the writers present themselves on this page?",
+      "options": [
+        "As medical experts reporting on patients they have treated",
+        "As a large organization seeking public notice for its work",
+        "As over a hundred recovered alcoholics who stay unnamed"
+      ],
+      "answer": 2,
+      "explanation": "The page says the writers are more than one hundred men and women who have recovered, and that it is important they remain anonymous while they are so few.",
+      "quote": "We, of Alcoholics Anonymous, are more than one hundred men and women who have recovered from a seemingly hopeless state of mind and body."
+    },
+    {
+      "page": "xiv",
+      "prompt": "What attitude toward people outside the fellowship runs through this page?",
+      "options": [
+        "They turn away outside questions to protect their privacy",
+        "They oppose no one and welcome inquiry from other fields",
+        "They compete with churches and doctors for the same people"
+      ],
+      "answer": 1,
+      "explanation": "The page says the writers are allied with no faith and oppose no one, wish simply to be helpful, and will welcome inquiry by scientific, medical, and religious societies.",
+      "quote": "Inquiry by scientific, medical, and religious societies will be welcomed."
+    }
+  ]
+}

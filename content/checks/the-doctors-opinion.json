@@ -1,0 +1,456 @@
+{
+  "section": "the-doctors-opinion",
+  "paragraphs": [
+    {
+      "covers": [
+        "xxiii.1"
+      ],
+      "prompt": "Why do the writers offer a doctor’s letter at this point in the book?",
+      "options": [
+        "The doctor had designed the very plan of recovery the book describes",
+        "Doctors who saw them suffer and recover make convincing witnesses",
+        "Their own stories had failed to convince the doctors they knew"
+      ],
+      "answer": 1,
+      "explanation": "The writers say convincing testimony must come from medical men who have seen their members suffer and witnessed their return to health, so they share a well-known doctor’s letter.",
+      "quote": "Convincing testimony must surely come from medical men who have had experience with the sufferings of our members and have witnessed our return to health."
+    },
+    {
+      "covers": [
+        "xxiii.2",
+        "xxiii.3",
+        "xxiii.4"
+      ],
+      "prompt": "How did the doctor who wrote this letter, Dr. Silkworth, regard the patient he attended in late 1934?",
+      "options": [
+        "As an alcoholic of a type he had come to see as hopeless",
+        "As a capable businessman whose drinking was still mild",
+        "As a man whose business troubles had caused his drinking"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that this patient, Bill, had been a competent businessman of good earning capacity, yet was an alcoholic of a type he had come to regard as hopeless.",
+      "quote": "was an alcoholic of a type I had come to regard as hopeless"
+    },
+    {
+      "covers": [
+        "xxiii.5"
+      ],
+      "prompt": "What did the patient, Bill, do with the ideas he acquired during his third treatment?",
+      "options": [
+        "Kept them to himself until he could be sure that they worked",
+        "Handed them to Dr. Silkworth to use with all of his own patients",
+        "Shared them with alcoholics, who were to pass them on to others"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that Bill presented his ideas to other alcoholics, impressing on them that they must do likewise with still others. This became the basis of a growing fellowship.",
+      "quote": "impressing upon them that they must do likewise with still others"
+    },
+    {
+      "covers": [
+        "xxiii.6",
+        "xxiii.7"
+      ],
+      "prompt": "Why does the letter’s writer, Dr. Silkworth, think these facts may mark a new epoch for alcoholism?",
+      "options": [
+        "The group has found a new medicine that ends the craving",
+        "The group may grow fast and bring a remedy to thousands",
+        "The group has proved that only the mildest cases can recover"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth writes that because of the group’s extraordinary possibilities of rapid growth these facts may mark a new epoch, and that these men may well have a remedy for thousands of such situations.",
+      "quote": "because of the extraordinary possibilities of rapid growth inherent in this group they may mark a new epoch in the annals of alcoholism"
+    },
+    {
+      "covers": [
+        "xxiv.1",
+        "xxiv.2",
+        "xxiv.3"
+      ],
+      "prompt": "What do the writers say is missing from explanations that blame only the alcoholic’s mind?",
+      "options": [
+        "The physical factor: their bodies were sickened as well",
+        "The spiritual factor: they had lost touch with their faith",
+        "The social factor: their families and friends had failed them"
+      ],
+      "answer": 0,
+      "explanation": "The writers say mental explanations were true to some extent, but their bodies were sickened as well, and any picture of the alcoholic leaving out this physical factor is incomplete.",
+      "quote": "In our belief, any picture of the alcoholic which leaves out this physical factor is incomplete."
+    },
+    {
+      "covers": [
+        "xxiv.4"
+      ],
+      "prompt": "How do the writers weigh the doctor’s theory that they have an allergy to alcohol?",
+      "options": [
+        "As experts they have tested it and found it to be scientifically sound",
+        "As drinkers they doubt it, since it does not fit what they have lived",
+        "As laymen they claim little authority, but it fits their experience"
+      ],
+      "answer": 2,
+      "explanation": "The writers say their opinion of its soundness may mean little since they are laymen, but as ex-problem drinkers they find it makes good sense and explains many things.",
+      "quote": "But as ex-problem drinkers, we can say that his explanation makes good sense."
+    },
+    {
+      "covers": [
+        "xxiv.5"
+      ],
+      "prompt": "Why do the writers favor hospital care for an alcoholic who is very jittery or befogged?",
+      "options": [
+        "Hospital care can take the place of their spiritual solution",
+        "A cleared mind can better understand and accept their message",
+        "He must be fully recovered before anyone at all may approach him"
+      ],
+      "answer": 1,
+      "explanation": "The writers say that, though their solution is spiritual and altruistic, a man’s brain must often be cleared before he is approached, so he can better understand and accept their offer.",
+      "quote": "it is imperative that a man’s brain be cleared before he is approached"
+    },
+    {
+      "covers": [
+        "xxv.1",
+        "xxv.2",
+        "xxv.3"
+      ],
+      "prompt": "On what does Dr. Silkworth base his view that the book’s subject is of paramount importance?",
+      "options": [
+        "His many years as medical director of a hospital for addiction",
+        "His own recovery from alcoholic addiction a great many years before",
+        "A survey of hospitals across the country that treat addiction"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that he says this after many years’ experience as Medical Director of one of the oldest hospitals in the country treating alcoholic and drug addiction.",
+      "quote": "I say this after many years’ experience as Medical Director of one of the oldest hospitals in the country treating alcoholic and drug addiction."
+    },
+    {
+      "covers": [
+        "xxv.4",
+        "xxv.5"
+      ],
+      "prompt": "What does Dr. Silkworth say doctors long knew alcoholics needed but found hard to apply?",
+      "options": [
+        "Stronger medicines for the craving",
+        "Longer stays in the hospital",
+        "Some form of moral psychology"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that doctors long realized some form of moral psychology was of urgent importance to alcoholics, but applying it presented difficulties beyond their conception.",
+      "quote": "some form of moral psychology was of urgent importance to alcoholics, but its application presented difficulties beyond our conception"
+    },
+    {
+      "covers": [
+        "xxv.6",
+        "xxv.7"
+      ],
+      "prompt": "What inspires Dr. Silkworth about the men who carry this work to his patients?",
+      "options": [
+        "Their unselfishness, lack of profit motive, and community spirit",
+        "Their medical training and their careful, scientific methods",
+        "The fees they bring in, which help keep the hospital running"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that the unselfishness of these men, the entire absence of profit motive, and their community spirit inspire one who has labored long in this field.",
+      "quote": "The unselfishness of these men as we have come to know them, the entire absence of profit motive, and their community spirit, is indeed inspiring"
+    },
+    {
+      "covers": [
+        "xxv.8",
+        "xxvi.1"
+      ],
+      "prompt": "According to Dr. Silkworth, how does the phenomenon of craving differ between chronic alcoholics and temperate drinkers?",
+      "options": [
+        "It occurs in every drinker, though most master it with effort",
+        "It is limited to the chronic alcoholic type",
+        "It is strongest in temperate drinkers, who simply hide it better"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth writes that he believes the craving is limited to this class and never occurs in the average temperate drinker, and that these allergic types can never safely use alcohol.",
+      "quote": "the phenomenon of craving is limited to this class and never occurs in the average temperate drinker"
+    },
+    {
+      "covers": [
+        "xxvi.2"
+      ],
+      "prompt": "What kind of message does Dr. Silkworth say can interest and hold these alcoholics?",
+      "options": [
+        "A stirring emotional appeal that moves them in the moment",
+        "A plain medical warning about the harm alcohol does to the body",
+        "One with depth and weight, resting on a greater power"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that frothy emotional appeal seldom suffices. The message must have depth and weight, and in nearly all cases their ideals must be grounded in a power greater than themselves.",
+      "quote": "The message which can interest and hold these alcoholic people must have depth and weight."
+    },
+    {
+      "covers": [
+        "xxvi.3"
+      ],
+      "prompt": "After many years of experience, what does Dr. Silkworth conclude about the altruistic movement?",
+      "options": [
+        "It helps a few men, but less than hospital care does",
+        "It is too sentimental to be of real medical value",
+        "Nothing has done more to rehabilitate these men"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that, after many years of experience, the doctors have found nothing that has contributed more to the rehabilitation of these men than the altruistic movement growing up among them.",
+      "quote": "we have found nothing which has contributed more to the rehabilitation of these men than the altruistic movement now growing up among them"
+    },
+    {
+      "covers": [
+        "xxvi.4"
+      ],
+      "prompt": "After describing the cycle of drinking and remorse, what does Dr. Silkworth say recovery depends on?",
+      "options": [
+        "An entire psychic change within him",
+        "A firmer resolution never to drink",
+        "Deeper remorse after every single spree"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that the spree, remorse, and firm resolution are repeated over and over, and that unless the person experiences an entire psychic change there is very little hope.",
+      "quote": "unless this person can experience an entire psychic change there is very little hope of his recovery"
+    },
+    {
+      "covers": [
+        "xxvii.1"
+      ],
+      "prompt": "What does Dr. Silkworth say happens to a person once a psychic change has occurred?",
+      "options": [
+        "The person must stay in a hospital to keep the desire away",
+        "The person easily controls the desire, following a few simple rules",
+        "The person’s problems vanish, and no further effort is ever needed"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth writes that once a psychic change has occurred, the person who seemed doomed finds himself easily able to control his desire for alcohol, needing only to follow a few simple rules.",
+      "quote": "suddenly finds himself easily able to control his desire for alcohol, the only effort necessary being that required to follow a few simple rules"
+    },
+    {
+      "covers": [
+        "xxvii.2",
+        "xxvii.3"
+      ],
+      "prompt": "Faced with men who cannot stop, what does Dr. Silkworth feel is needed for the psychic change?",
+      "options": [
+        "Firmer resolutions from the men themselves",
+        "Something more than human power",
+        "More skill and effort from the doctor"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth writes that men cry out that they must stop but cannot, and that one feels something more than human power is needed to produce the essential psychic change.",
+      "quote": "One feels that something more than human power is needed to produce the essential psychic change."
+    },
+    {
+      "covers": [
+        "xxvii.4"
+      ],
+      "prompt": "What does Dr. Silkworth’s example of the missed business appointment show?",
+      "options": [
+        "Once they drank, a craving took over beyond their mental control",
+        "The men drank to escape the stress of a deal going badly",
+        "The men had lost interest in the business and let the deal slide"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that the deal was to be settled in the men’s favor, yet after a drink the craving became paramount. They were drinking to overcome a craving beyond their mental control.",
+      "quote": "they were drinking to overcome a craving beyond their mental control"
+    },
+    {
+      "covers": [
+        "xxviii.1",
+        "xxviii.2"
+      ],
+      "prompt": "How does Dr. Silkworth describe the emotionally unstable type of alcoholic?",
+      "options": [
+        "Calm and steady until a single drink sets off the craving",
+        "Unwilling to admit that he cannot take a drink",
+        "Over-remorseful, with many resolutions and no decision"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that this type is always “going on the wagon for keeps,” is over-remorseful, and makes many resolutions without ever reaching a decision.",
+      "quote": "They are over-remorseful and make many resolutions, but never a decision."
+    },
+    {
+      "covers": [
+        "xxviii.3"
+      ],
+      "prompt": "What do the first two types in this paragraph have in common, as Dr. Silkworth describes them?",
+      "options": [
+        "Each has fully accepted that he can never take a drink again",
+        "Each holds on to the idea that he can still drink safely",
+        "Each is the type least understood by his own friends"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth describes a man unwilling to admit he cannot take a drink, and one who believes that after a period free from alcohol he can drink without danger.",
+      "quote": "There is the type of man who is unwilling to admit that he cannot take a drink."
+    },
+    {
+      "covers": [
+        "xxviii.4",
+        "xxviii.5"
+      ],
+      "prompt": "What relief does Dr. Silkworth suggest for the craving these types share?",
+      "options": [
+        "Entire abstinence from alcohol",
+        "A treatment that removes the craving",
+        "Stronger will power, built up over time"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that all these types develop the craving once they start drinking, that no treatment he knows has permanently eradicated it, and that the only relief he suggests is entire abstinence.",
+      "quote": "The only relief we have to suggest is entire abstinence."
+    },
+    {
+      "covers": [
+        "xxviii.6",
+        "xxix.1"
+      ],
+      "prompt": "After giving the general opinion among physicians, how does Dr. Silkworth propose to answer “What is the solution?”",
+      "options": [
+        "By citing what other physicians have written, pro and con",
+        "By describing a new medicine for the craving",
+        "By relating one of his own experiences"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth notes the general opinion among physicians, then asks, “What is the solution?” He says he can perhaps best answer by relating one of his experiences.",
+      "quote": "Perhaps I can best answer this by relating one of my experiences."
+    },
+    {
+      "covers": [
+        "xxix.2"
+      ],
+      "prompt": "Why did the man seem a stranger to Dr. Silkworth a year later?",
+      "options": [
+        "The doctor had seen so many patients that he forgot this one",
+        "He had changed from a despairing wreck to a contented man",
+        "Drinking had aged him so much that his face had changed"
+      ],
+      "answer": 1,
+      "explanation": "Dr. Silkworth writes that from a trembling, despairing, nervous wreck had emerged a man brimming over with self-reliance and contentment, so he could not feel he had known him before.",
+      "quote": "From a trembling, despairing, nervous wreck, had emerged a man brimming over with self-reliance and contentment."
+    },
+    {
+      "covers": [
+        "xxix.3"
+      ],
+      "prompt": "After his physical recovery, what did this patient say would make the treatment worthwhile?",
+      "options": [
+        "An assurance he would have the will power to resist drinking",
+        "A longer hospital stay so that his body could recover completely",
+        "A chance to tell his own story to the other patients in the ward"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that the patient thought the treatment a waste of effort unless he could be assured, as no one ever had, of the “will power” to resist the impulse to drink.",
+      "quote": "unless I could assure him, which no one ever had, that in the future he would have the “will power” to resist the impulse to drink"
+    },
+    {
+      "covers": [
+        "xxix.4",
+        "xxx.1",
+        "xxx.2",
+        "xxx.3"
+      ],
+      "prompt": "What became of the patient the doctors doubted even “moral psychology” could help?",
+      "options": [
+        "He recovered for a time but returned to drinking within a year",
+        "He stayed in the hospital, where his depression slowly lifted",
+        "He took to the book’s ideas and has not drunk for many years"
+      ],
+      "answer": 2,
+      "explanation": "Dr. Silkworth writes that the patient became “sold” on the ideas in this book and has not had a drink for a great many years.",
+      "quote": "However, he did become “sold” on the ideas contained in this book."
+    }
+  ],
+  "pages": [
+    {
+      "page": "xxiii",
+      "prompt": "According to the letter on this page, what kind of cases have recovered?",
+      "options": [
+        "Mild cases, caught well before drinking had taken a firm hold",
+        "Cases of a type that other methods had failed completely",
+        "Cases already improving under ordinary hospital care"
+      ],
+      "answer": 1,
+      "explanation": "The letter says Dr. Silkworth regarded his patient’s type as hopeless, that over a hundred others appear to have recovered, and that he knows scores of cases where other methods failed completely.",
+      "quote": "I personally know scores of cases who were of the type with whom other methods had failed completely."
+    },
+    {
+      "page": "xxiv",
+      "prompt": "As his letter closes on this page, what does Dr. Silkworth vouch for?",
+      "options": [
+        "That the men can be relied on in all they say of themselves",
+        "That his hospital’s own treatment alone can cure these men",
+        "That the allergy theory has now been proved beyond any doubt"
+      ],
+      "answer": 0,
+      "explanation": "The page closes the letter: these men may well have a remedy for thousands, and readers may rely absolutely on anything they say about themselves.",
+      "quote": "You may rely absolutely on anything they say about themselves."
+    },
+    {
+      "page": "xxv",
+      "prompt": "On this page, what followed when the doctors let the patient, Bill, tell his story to others?",
+      "options": [
+        "The doctors’ misgivings proved right, and the talks were stopped",
+        "The patients heard him out, and nothing more came of it",
+        "The doctors followed cases, many of which they found amazing"
+      ],
+      "answer": 2,
+      "explanation": "The page says the doctors consented with some misgiving, and that the cases they followed through were most interesting, many of them amazing.",
+      "quote": "The cases we have followed through have been most interesting; in fact, many of them are amazing."
+    },
+    {
+      "page": "xxvi",
+      "prompt": "On this page, what does Dr. Silkworth say these alcoholics have lost by the time their problems pile up?",
+      "options": [
+        "Their jobs and the trust of their employers",
+        "Their self-confidence and their reliance upon things human",
+        "Their access to doctors and to hospital care"
+      ],
+      "answer": 1,
+      "explanation": "The page says that once they have lost their self-confidence and their reliance upon things human, their problems pile up. It then says their ideals must be grounded in a power greater than themselves.",
+      "quote": "once having lost their self-confidence, their reliance upon things human, their problems pile up on them and become astonishingly difficult to solve"
+    },
+    {
+      "page": "xxvii",
+      "prompt": "What do the drinker’s firm resolutions and the doctor’s best efforts on this page have in common?",
+      "options": [
+        "Both often fall short of ending the drinking",
+        "Both succeed once the drinker truly means to stop",
+        "Both work best without any spiritual help at all"
+      ],
+      "answer": 0,
+      "explanation": "The page says the spree and firm resolution are repeated over and over, and that although a doctor gives all that is in him, it often is not enough.",
+      "quote": "Although he gives all that is in him, it often is not enough."
+    },
+    {
+      "page": "xxviii",
+      "prompt": "This page names many types of alcoholic. What does Dr. Silkworth say they all share?",
+      "options": [
+        "They are all emotionally unstable and always over-remorseful",
+        "They all drink to escape problems they cannot face",
+        "They cannot start drinking without developing the craving"
+      ],
+      "answer": 2,
+      "explanation": "The page describes several very different types, then says all these, and many others, have one symptom in common: they cannot start drinking without developing the phenomenon of craving.",
+      "quote": "All these, and many others, have one symptom in common: they cannot start drinking without developing the phenomenon of craving."
+    },
+    {
+      "page": "xxix",
+      "prompt": "On this page, what came between the first man’s despair and the change seen a year later?",
+      "options": [
+        "He took a long course of new medicine for the craving",
+        "He accepted the plan outlined in this book",
+        "He moved away from the city and his old friends"
+      ],
+      "answer": 1,
+      "explanation": "The page says the man believed there was no hope for him, then accepted the plan outlined in this book, and a year later was brimming over with self-reliance and contentment.",
+      "quote": "He accepted the plan outlined in this book."
+    },
+    {
+      "page": "xxx",
+      "prompt": "What does Dr. Silkworth earnestly advise every alcoholic to do, even one who came to scoff?",
+      "options": [
+        "Read this book through, all the way to the end",
+        "Read only the parts of this book that seem to fit him",
+        "Seek hospital treatment before opening this book"
+      ],
+      "answer": 0,
+      "explanation": "Dr. Silkworth writes that he earnestly advises every alcoholic to read this book through, and that a reader who perhaps came to scoff may remain to pray.",
+      "quote": "I earnestly advise every alcoholic to read this book through, and though perhaps he came to scoff, he may remain to pray."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "section": "preface",
+  "paragraphs": [
+    {
+      "covers": [
+        "xi.1",
+        "xi.2"
+      ],
+      "prompt": "Why was the part of the book describing the recovery program left largely untouched?",
+      "options": [
+        "Members wanted it to match the fellowship as it is today",
+        "It had become the basic text and helped many to recover",
+        "So many copies were in print that changes would confuse readers"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the book had become the basic text and helped large numbers to recover, so there was a sentiment against radical changes in it.",
+      "quote": "Because this book has become the basic text for our Society and has helped such large numbers of alcoholic men and women to recovery"
+    },
+    {
+      "covers": [
+        "xi.3"
+      ],
+      "prompt": "What was the aim of revising and enlarging the section of personal stories?",
+      "options": [
+        "To keep the focus on the almost hopeless early cases",
+        "To give women and young people a separate section of their own",
+        "To let readers of every kind see themselves in the stories"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the fellowship now helps alcoholics in all stages and at every level of life, so the story section was broadened for every reader to find a reflection of him or herself.",
+      "quote": "Therefore the range of the story section has been broadened so that every alcoholic reader may find a reflection of him or herself in it."
+    },
+    {
+      "covers": [
+        "xi.4",
+        "xii.1",
+        "xii.2"
+      ],
+      "prompt": "What does the second edition do with the original Foreword and “The Doctor’s Opinion”?",
+      "options": [
+        "Keeps both as first written, with new material added",
+        "Rewrites both so that they describe the fellowship of 1955",
+        "Moves both to the Appendices with the newer endorsements"
+      ],
+      "answer": 0,
+      "explanation": "The text says the original Foreword was preserved as a souvenir and Dr. Silkworth’s statement kept intact as written in 1939, with a second Foreword and endorsements added.",
+      "quote": "This also has been kept intact, just as it was originally written in 1939"
+    }
+  ],
+  "pages": [
+    {
+      "page": "xi",
+      "prompt": "On this page, how does the second edition treat its program and its stories?",
+      "options": [
+        "It revises the program and keeps the stories as they were",
+        "It revises both to describe the fellowship as it is today",
+        "It keeps the program as it was and broadens the stories"
+      ],
+      "answer": 2,
+      "explanation": "The page says the first portion, describing the program, was left largely untouched, but the personal history section was considerably revised and enlarged to represent today’s membership.",
+      "quote": "But the personal history section has been considerably revised and enlarged"
+    },
+    {
+      "page": "xii",
+      "prompt": "According to this page, what are the Twelve Traditions?",
+      "options": [
+        "Endorsements from medical and religious friends",
+        "The principles on which the groups function",
+        "The steps each member takes to recover"
+      ],
+      "answer": 1,
+      "explanation": "The page says the Twelve Traditions, found on the last pages of the second edition, are the principles upon which the groups function.",
+      "quote": "the principles upon which our A.A. groups function"
+    }
+  ]
+}

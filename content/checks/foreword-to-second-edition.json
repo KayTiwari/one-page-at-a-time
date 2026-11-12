@@ -1,0 +1,330 @@
+{
+  "section": "foreword-to-second-edition",
+  "paragraphs": [
+    {
+      "covers": [
+        "xv.1"
+      ],
+      "prompt": "What hope from the earliest printing does the paragraph recall?",
+      "options": [
+        "That the fellowship would stay in the few places where it began",
+        "That a traveling alcoholic would find the fellowship where he went",
+        "That each alcoholic would find his own way to recover alone"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph quotes the first printing’s hope that every alcoholic who journeys will find the fellowship at his destination, and says a wholesale miracle has taken place since.",
+      "quote": "that every alcoholic who journeys will find the Fellowship of Alcoholics Anonymous at his destination"
+    },
+    {
+      "covers": [
+        "xv.2"
+      ],
+      "prompt": "How does the paragraph describe the fellowship’s growth between the two editions?",
+      "options": [
+        "Rapid and worldwide, with friends calling it only a beginning",
+        "Steady, but still limited to the United States and Canada",
+        "Strong at first, then leveling off as the early groups aged"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that in sixteen years the fellowship mushroomed into nearly 6,000 groups in many countries, and that friends call this but a beginning.",
+      "quote": "In that brief space, Alcoholics Anonymous has mushroomed into nearly 6,000 groups whose membership is far above 150,000 recovered alcoholics."
+    },
+    {
+      "covers": [
+        "xv.3"
+      ],
+      "prompt": "What does the paragraph say the broker, Bill, learned from Dr. Silkworth?",
+      "options": [
+        "Moral inventory and amends to those harmed",
+        "A treatment that ended his drink obsession",
+        "The grave nature of alcoholism"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says that from Dr. Silkworth, Bill learned the grave nature of alcoholism. His drink obsession had been relieved by a sudden spiritual experience.",
+      "quote": "From this doctor, the broker had learned the grave nature of alcoholism."
+    },
+    {
+      "covers": [
+        "xvi.1"
+      ],
+      "prompt": "Why did Bill, the broker, seek out another alcoholic while he was in Akron?",
+      "options": [
+        "He felt sure of his own sobriety and free to help others",
+        "He saw that to save himself he must carry his message",
+        "He hoped to repeat his many successes with alcoholics in New York"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the collapse of his business venture left Bill afraid he might drink again, and he realized that to save himself he must carry his message to another alcoholic.",
+      "quote": "He suddenly realized that in order to save himself he must carry his message to another alcoholic."
+    },
+    {
+      "covers": [
+        "xvi.2"
+      ],
+      "prompt": "According to the paragraph, what did the lasting sobriety of the physician, Dr. Bob, seem to prove?",
+      "options": [
+        "That spiritual means work best when a man tries them on his own",
+        "That a doctor’s description of the illness is enough by itself",
+        "That one alcoholic could reach another as no nonalcoholic could"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says Dr. Bob had failed with spiritual means, then sobered for good once Bill reached him. This seemed to prove one alcoholic could affect another as no nonalcoholic could.",
+      "quote": "This seemed to prove that one alcoholic could affect another as no nonalcoholic could."
+    },
+    {
+      "covers": [
+        "xvii.1"
+      ],
+      "prompt": "By the time Bill, the broker, returned to New York, what had come of the Akron work?",
+      "options": [
+        "The first group had formed, though no one realized it yet",
+        "Nearly every patient they approached had stayed sober for good",
+        "The work had failed, and both men had set it aside for good"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says their first case became A.A. number three, and that when Bill returned to New York in the fall, the first group had formed, though no one realized it.",
+      "quote": "the first A.A. group had actually been formed, though no one realized it at the time"
+    },
+    {
+      "covers": [
+        "xvii.2"
+      ],
+      "prompt": "What convinced the members, by late 1937, that a new light had entered the alcoholic’s world?",
+      "options": [
+        "The number of members with substantial sobriety behind them",
+        "Public praise for their work from doctors and clergymen",
+        "The publication of their book and the many letters it brought"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that by late 1937 enough members had substantial sobriety time behind them to convince the membership that a new light had entered the dark world of the alcoholic.",
+      "quote": "the number of members having substantial sobriety time behind them was sufficient to convince the membership"
+    },
+    {
+      "covers": [
+        "xvii.3"
+      ],
+      "prompt": "According to the paragraph, what did publishing the book in 1939 do for the fellowship?",
+      "options": [
+        "It made the founders’ names known to the general public",
+        "It put their message before the world and gave them a name",
+        "It replaced the groups, since readers could now recover alone"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says the struggling groups published the book to place their message before the world, and the nameless society began to be called Alcoholics Anonymous from its title.",
+      "quote": "The fledgling society, which had been nameless, now began to be called Alcoholics Anonymous, from the title of its own book."
+    },
+    {
+      "covers": [
+        "xvii.4"
+      ],
+      "prompt": "As letters poured in after the magazine piece, what did the fellowship find to everyone’s astonishment?",
+      "options": [
+        "That the little office could answer only a few of all the letters",
+        "That its message could be carried by mail as well as in person",
+        "That most of the letters came from doctors and clergymen"
+      ],
+      "answer": 1,
+      "explanation": "The paragraph says each inquiry was answered and new groups started, and it was found, to everyone’s astonishment, that the message could be transmitted in the mail as well as by word of mouth.",
+      "quote": "A.A.’s message could be transmitted in the mail as well as by word of mouth"
+    },
+    {
+      "covers": [
+        "xviii.1"
+      ],
+      "prompt": "What does the paragraph show about the effect of public attention in 1940 and 1941?",
+      "options": [
+        "It brought a flood of alcoholics, and membership soared",
+        "It threatened members’ anonymity, so growth slowed for a time",
+        "It brought praise but few new members, as alcoholics stayed away"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says a dinner and a magazine article brought floods of inquiries, membership reached 8,000 by the close of 1941, and the fellowship had become a national institution.",
+      "quote": "placed such a compelling picture of A.A. before the general public that alcoholics in need of help really deluged us"
+    },
+    {
+      "covers": [
+        "xviii.2"
+      ],
+      "prompt": "What conviction grew out of the fellowship’s troubled adolescent period?",
+      "options": [
+        "That large groups should split into smaller, separate ones",
+        "That strong leaders were needed to settle each group’s quarrels",
+        "That they must stay united or the fellowship would not survive"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says the fellowship was beset by quarrels and strivings for power, and out of this the conviction grew that members had to hang together or die separately.",
+      "quote": "the conviction grew that A.A.’s had to hang together or die separately"
+    },
+    {
+      "covers": [
+        "xix.1"
+      ],
+      "prompt": "Which of these was among the principles the fellowship evolved for its groups?",
+      "options": [
+        "Each group would follow rules set by a central office",
+        "Leaders might serve the groups but never govern them",
+        "Members would pay dues to cover the fellowship’s costs"
+      ],
+      "answer": 1,
+      "explanation": "Among the principles the paragraph lists are that leaders might serve but never govern, each group was to be autonomous, and there were to be no fees or dues.",
+      "quote": "that our leaders might serve but never govern"
+    },
+    {
+      "covers": [
+        "xix.2"
+      ],
+      "prompt": "How does the paragraph describe the standing of the Twelve Traditions?",
+      "options": [
+        "Binding rules that every group was required by law to obey",
+        "Suggestions that most groups quietly set aside after 1950",
+        "Widely accepted principles without the force of law"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph says none of the principles had the force of rules or laws, yet by 1950 they were so widely accepted that the first International Conference confirmed them.",
+      "quote": "Though none of these principles had the force of rules or laws, they had become so widely accepted"
+    },
+    {
+      "covers": [
+        "xix.3"
+      ],
+      "prompt": "According to the paragraph, what happened to alcoholics who came and really tried?",
+      "options": [
+        "Half sobered at once, and a quarter after some relapses",
+        "Nearly all of them sobered at once and never drank again",
+        "Most sobered slowly, over many months of meetings"
+      ],
+      "answer": 0,
+      "explanation": "The paragraph says that of those who really tried, 50% got sober at once, 25% after some relapses, and those who stayed among the rest showed improvement.",
+      "quote": "Of alcoholics who came to A.A. and really tried, 50% got sober at once and remained that way: 25% sobered up after some relapses"
+    },
+    {
+      "covers": [
+        "xx.1"
+      ],
+      "prompt": "What does the paragraph give as another reason for the fellowship’s wide acceptance?",
+      "options": [
+        "A paid campaign that spread word of the program widely",
+        "Members setting aside anonymity to tell their stories in public",
+        "Support from friends in medicine, religion, and the press"
+      ],
+      "answer": 2,
+      "explanation": "The paragraph names the ministration of friends in medicine, religion, and the press, and says that without such support the fellowship could have made only the slowest progress.",
+      "quote": "Without such support, A.A. could have made only the slowest progress."
+    },
+    {
+      "covers": [
+        "xx.2",
+        "xx.3"
+      ],
+      "prompt": "What does the passage say about the fellowship and religion?",
+      "options": [
+        "It is a religious body whose members all share a single church",
+        "It is not a religious body, and its members hold many faiths",
+        "It works with doctors but keeps well apart from the clergy"
+      ],
+      "answer": 1,
+      "explanation": "The text says the fellowship is not a religious organization and cooperates with men of religion and medicine. Its members include Catholics, Protestants, Jews, Hindus, Moslems, and Buddhists.",
+      "quote": "Alcoholics Anonymous is not a religious organization."
+    },
+    {
+      "covers": [
+        "xx.4"
+      ],
+      "prompt": "How do the writers judge what the fellowship has done about the whole alcohol problem?",
+      "options": [
+        "It has solved most of the problem and needs only more time",
+        "It offers the one therapy that truly works for the alcoholic",
+        "It has made only a scratch and has no monopoly on therapy"
+      ],
+      "answer": 2,
+      "explanation": "The writers say they have made only a scratch on the problem and surely have no monopoly on therapy. They hope those without an answer may begin to find one in the book.",
+      "quote": "So far, upon the total problem of several million actual and potential alcoholics in the world, we have made only a scratch."
+    }
+  ],
+  "pages": [
+    {
+      "page": "xv",
+      "prompt": "How does this page move from the fellowship of 1955 back to its beginnings?",
+      "options": [
+        "From worldwide growth back to a single talk between two men",
+        "From early setbacks back to a large meeting that founded it",
+        "From slow, uncertain growth back to a well-planned launch"
+      ],
+      "answer": 0,
+      "explanation": "The page describes nearly 6,000 groups in many countries, then traces the first group to a talk at Akron between Bill, a New York stockbroker, and Dr. Bob, an Akron physician.",
+      "quote": "during a talk between a New York stockbroker and an Akron physician"
+    },
+    {
+      "page": "xvi",
+      "prompt": "On this page, what did Bill, the broker, pass on that gave Dr. Bob, the physician, a new willingness?",
+      "options": [
+        "The Oxford Groups’ tenets, all of which Bill had now accepted",
+        "Dr. Silkworth’s account of alcoholism and its hopelessness",
+        "A hospital treatment that Bill had been given in New York"
+      ],
+      "answer": 1,
+      "explanation": "The page says that when Bill gave Dr. Bob Dr. Silkworth’s description of alcoholism and its hopelessness, Dr. Bob pursued the spiritual remedy with a willingness he had never had before.",
+      "quote": "when the broker gave him Dr. Silkworth’s description of alcoholism and its hopelessness"
+    },
+    {
+      "page": "xvii",
+      "prompt": "This page opens by calling work with other alcoholics vital. How do the two men act on it?",
+      "options": [
+        "They hand the work over to the doctors at the city hospital",
+        "They wait to help others until their book is in print",
+        "They set to work on alcoholics, and groups begin to form"
+      ],
+      "answer": 2,
+      "explanation": "The page says strenuous work, one alcoholic with another, was vital, so the two men set to work almost frantically at the hospital, and groups formed in Akron, New York, and Cleveland.",
+      "quote": "Hence the two men set to work almost frantically upon alcoholics arriving in the ward of the Akron City Hospital."
+    },
+    {
+      "page": "xviii",
+      "prompt": "On this page, what test does the fellowship’s rapid growth bring with it?",
+      "options": [
+        "Whether so many formerly erratic alcoholics could work together",
+        "Whether enough copies of the book could be printed for all",
+        "Whether doctors would accept the fellowship’s new methods"
+      ],
+      "answer": 0,
+      "explanation": "The page describes inquiries pouring in and membership reaching 8,000, then says the fellowship entered an adolescent period whose test was whether so many formerly erratic alcoholics could meet and work together.",
+      "quote": "Could these large numbers of erstwhile erratic alcoholics successfully meet and work together?"
+    },
+    {
+      "page": "xix",
+      "prompt": "How does this page connect the fellowship’s early quarrels with its Twelve Traditions?",
+      "options": [
+        "The Traditions came first, and the quarrels came from ignoring them",
+        "The quarrels ended once leaders were given the power to govern",
+        "The danger of splitting apart led to principles that unify it"
+      ],
+      "answer": 2,
+      "explanation": "The page says the fellowship had to unify or pass off the scene, so it evolved principles for its groups. These became the substance of the Twelve Traditions.",
+      "quote": "so we had to evolve principles by which the A.A. groups and A.A. as a whole could survive and function effectively"
+    },
+    {
+      "page": "xx",
+      "prompt": "What reasons does this page give for the public’s growing acceptance of the fellowship?",
+      "options": [
+        "Many recoveries, reunited homes, and the support of friends",
+        "Its ties to a single church and to one medical treatment",
+        "Its promise that every newcomer would get sober immediately"
+      ],
+      "answer": 0,
+      "explanation": "The page names two principal reasons, the large numbers of recoveries and reunited homes, and adds the ministration of friends in medicine, religion, and the press.",
+      "quote": "For this there were two principal reasons: the large numbers of recoveries, and reunited homes."
+    },
+    {
+      "page": "xxi",
+      "prompt": "After admitting the fellowship’s limits, what hope does this page end on?",
+      "options": [
+        "That the fellowship will soon reach every alcoholic in the world",
+        "That those with no answer yet may begin to find one in this book",
+        "That other treatments will give way to the fellowship’s approach"
+      ],
+      "answer": 1,
+      "explanation": "The page says the fellowship has made only a scratch and has no monopoly on therapy, yet hopes those who have found no answer may begin to find one in this book.",
+      "quote": "Yet it is our great hope that all those who have as yet found no answer may begin to find one in the pages of this book"
+    }
+  ]
+}

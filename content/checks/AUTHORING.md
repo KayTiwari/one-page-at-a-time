@@ -57,6 +57,9 @@ A passage is one or more blocks that share a check. The worksheet applies these 
 - One check per passage. Ask about the passage's main point, or the key reason or claim it gives, in plain words.
 - Three options. Exactly one is best according to the text. The other two are plausible misreadings a skimming reader might choose: the point reversed, the point overstated, a detail from somewhere else, or an assumption the text does not make. No joke options and no absurd options.
 - Keep options parallel in grammar and close in length. The right answer should not stand out as the longest or the most qualified.
+- A wrong option is never something the same passage states as true. When a passage gives a main purpose and a further hope, the further hope is a poor wrong answer, because only one word of the prompt rules it out.
+- Every option is read by someone who may be early in recovery, the wrong ones too. No option says the program fails people, that most who try relapse, or that a daily struggle with the desire to drink is a mistake. Pick a neutral misreading: a wrong place, a wrong order, a wrong person.
+- When a passage states something grim, such as an opinion that most alcoholics are doomed, ask where the passage goes next.
 - When the content is a belief or a spiritual claim, attribute it: "According to the text", "the writers say", "the paragraph describes". Never ask the reader to affirm a belief.
 - No trivia. No counting, exact-word recall, or names, dates, and numbers unless they carry the point. Step numbers are fine when the text names them.
 - Prompt: at most 20 words. Each option: at most 16 words.
@@ -70,6 +73,7 @@ Bill's Story and long stretches of other chapters tell what happened to someone.
 
 - Ask what happened and why it mattered to the person telling it: what they decided, what changed, what they came to see. Skip the color: place names, sums of money, brands, dates.
 - Name people wherever the book identifies them. Bill is named in Bill's Story, and Jim and Fred in chapter 3. The book's footnotes on pages 155 and 156 name Bill and Dr. Bob, so name them in A Vision for You and in the Foreword to Second Edition. The front matter names Dr. Silkworth as Bill's doctor. Where the book gives no name, describe the person as the text does: "his friend", "the man", "the wives", and "the writer" of To Employers. Never bring in a name from outside the book. (The owner asked for this on November 11, 2026.)
+- Where the passage uses another word for a named person, pair the name with that word the first time a check uses it: “Bill, the broker”, “the physician, Dr. Bob”, “the patient, Bill”, “the letter’s writer, Dr. Silkworth”. Then a reader can tell which person in the passage is meant, and no check leans on the wording of another. The Doctor’s Opinion calls its first patient “one of the leading contributors to this book”, and the Foreword to Second Edition says Dr. Silkworth helped the broker, so that patient is Bill.
 - A passage that only moves the story along still has a point a reader should catch, such as which way the person's drinking or thinking is heading. Ask about that.
 - Dialogue: ask what the speaker meant or what the exchange showed, in your own words.
 
