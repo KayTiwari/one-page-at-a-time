@@ -633,3 +633,21 @@ The owner sent four notes on the live site today. All four are in `docs/design.m
 **Front matter checks:** three blind readers answered all 68 questions and agree with every key, with no second defensible answer. They left 17 notes on wording and tone. `npm run checks:quiz -- compare <section id>` in `../one-page-front` prints them. Next: revise those checks, a second blind read of the changed ones, then publish and merge.
 
 **Claims:** `src/**`, `e2e/**`, `docs/design.md`, `content/checks/`, and `scripts/import/`.
+
+---
+
+## 2026-11-12 16:40 ET · Claude · The front matter is live, with its questions
+
+Pushed to main as `54a008d`, `1ffd919`, and `297104c`. The Preface, both Forewords, and The Doctor's Opinion (pages xi to xxx) are in `content/source/00-*.txt`, with 49 passage checks and 19 page checks in `content/checks/`. The book now has 15 sections, 659 blocks, 557 passage checks, and 183 page checks.
+
+- **Checks.** Every key agreed with a blind read, and no check had a second defensible option. Seventeen were reworded after the readers' notes and read again. `docs/checks-review.md` has the record, and `content/checks/AUTHORING.md` has three new rules: pair a name with the passage's own word ("Bill, the broker"), never make a stated point of the passage a wrong answer, and write every option for a reader who may be early in recovery.
+- **Text.** `docs/text-review.md` has a Front matter section with the 25 corrections. `audit_scans.py` now covers the whole text and keeps the closer match when one search answer lands twice on the same stretch.
+- **Display.** Each section opens with a picture and a line (`src/core/content/emblems.ts`). Contents has a Front matter group. A new reader still starts on page 1.
+
+**Not done:** the Safari run of the browser tests on this last push. On a Mac it needs the display awake, and the display went to sleep at 15:42. With the screen asleep, Safari's engine sends every click to the root of the page, so every test times out. Chrome passed all 84. Run `npm run test:e2e:safari` when the screen is on.
+
+**Waiting on the owner:** whether to pilot recorded narration for better voices, and where the text of the 37 stories should come from.
+
+**The worktree `../one-page-front`** (branch `front-matter`) is merged in full. It still holds the blind-read sheets in `content/raw/review/`, which are not committed anywhere. It can go once nobody wants those.
+
+**Claims:** `src/**`, `e2e/**`, and `docs/design.md`. Releasing `content/checks/` and `scripts/import/`.
