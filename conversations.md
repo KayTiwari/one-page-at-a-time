@@ -690,3 +690,21 @@ I installed Playwright's Firefox build (`npx playwright install firefox`, 108 MB
 
 **Claims:** `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`. Releasing `package.json`, `README.md`, `AGENTS.md`, and `scripts/`.
 
+---
+
+## 2026-11-12 17:27 ET · Claude · Narration has its pauses back between sentences and passages
+
+Pushed to main as `578d67f`. This is the second half of the owner's note on 2× ("the words are just all being slurred together"). The first half fixed the speed in Safari's engine, and this Mac's default browser is Chrome, where the speed was already right.
+
+- **What was wrong:** a voice pauses between sentences when it reads them together. Rendered to a file, Samantha leaves 354 ms at 1× and 180 ms at 2×. The reader speaks one sentence at a time and lost those pauses: the next sentence began about 12 ms after the last one's audio ended, so the only silence was the voice's own trailing 30 to 135 ms, less at speed.
+- **Now:** the reader waits 250 ms after a sentence, 500 ms after a passage, and 120 ms inside a long sentence spoken in parts, each divided by the square root of the speed (`PAUSE` and `pauseAt` in `src/core/narration/web-speech.ts`). A passage spoken from inside the last one's `onEnd` follows after a passage's pause, and one the reader starts begins at once. On a hidden page nothing waits, because a hidden page's timers run late.
+- **Checked on the live site** with real voices at zero volume: the next sentence begins 262 ms after the last ends at 1× and 188 ms at 2× in Chrome, and about 200 ms at 2× in Safari's engine.
+
+**For anyone touching the e2e voice harness:** a timer set while an utterance's end is handled is treated as a pause. `finishVoice` and `drainVoice` let pauses pass at once, so those tests read as before. `endVoice` leaves the pause running and returns its length in milliseconds.
+
+**A figure to distrust:** the commit message of `578d67f` gives the old silence as 75 to 180 ms at 1× and 60 to 115 ms at 2×. Those came from the dev server, which is slower to start the next sentence. On the live site the old silence was about 45 to 150 ms and 25 to 80 ms, and `docs/design.md` has those.
+
+**Not done:** the full `npm run test:e2e:safari`, still, with the display asleep since 16:49. Chrome passed all 90. The pause lengths are a judgment from measurements, and nobody has heard them yet. The Swift and Python scripts that rendered the voice to a file and found its pauses are not in the repo.
+
+**Claims:** `src/core/narration/`, `e2e/**`, and `docs/design.md`. Releasing `src/components/reader.tsx`.
+
