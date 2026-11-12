@@ -1,11 +1,13 @@
 'use client'
 
-import { useId } from 'react'
-import { ALargeSmall, ArrowRight, Asterisk, AudioLines, Gauge, Highlighter, Keyboard, MessageCircleQuestionMark, SunMoon, Type } from 'lucide-react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { ALargeSmall, ArrowRight, Asterisk, AudioLines, Gauge, Highlighter, Keyboard, MessageCircleQuestionMark, Play, Square, SunMoon, Type } from 'lucide-react'
 import { EMBLEMS } from '@/core/content/emblems'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
-import { FONT_SIZES, RATES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
+import { describeVoice } from '@/core/narration/web-speech'
+import { FONT_SIZES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
 import { EmblemArt } from './emblem'
+import { RateSlider } from './reader-parts'
 import { useVoices } from './reader-store'
 
 /** The book's sections under the part each belongs to, with the page grid of the one being read. */
@@ -68,9 +70,100 @@ const MODES: [CheckMode, string, string][] = [
   ['quiet', 'Off', 'No questions while you read.'],
 ]
 
-export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChange: (patch: Partial<Preferences>) => void }) {
+/** The line a voice reads when the reader asks to hear it: the first sentence of How It Works. */
+const SAMPLE = 'Rarely have we seen a person fail who has thoroughly followed our path.'
+
+function regionName(code: string) {
+  if (!code) return 'English'
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code } catch { return code }
+}
+
+/** Where this device keeps its better voices. Voices come from the device and the browser, so the way to more of them differs. */
+function moreVoices() {
+  const agent = navigator.userAgent
+  if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) {
+    return 'For more natural voices, open the Settings app, then Accessibility, Spoken Content, Voices, English. Download an Enhanced or Premium voice, then open this page again.'
+  }
+  if (/Macintosh/.test(agent)) {
+    return 'For more natural voices, open System Settings, then Accessibility, Spoken Content, System voice, Manage Voices. Download an Enhanced or Premium English voice, then restart the browser.'
+  }
+  if (/Edg\//.test(agent)) return ''
+  if (/Windows/.test(agent)) return 'Microsoft Edge has many more natural voices than other browsers on Windows.'
+  if (/Android/.test(agent)) return 'For more voices, open Settings, then Accessibility, Text-to-speech output, and install English voice data.'
+  return ''
+}
+
+/**
+ * Every English voice on the device, best first under the place its accent is from, each with a button to hear it.
+ * Automatic follows the best one found.
+ */
+function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate: number; onChange: (voiceURI: string) => void; onPreview: () => void }) {
   const voices = useVoices()
-  const voice = voices.some((v) => v.voiceURI === prefs.voiceURI) ? prefs.voiceURI : ''
+  const chosen = voices.some((v) => v.voiceURI === value) ? value : ''
+  const [hearing, setHearing] = useState('')
+  const sounding = useRef(false)
+  // A sample still sounding stops when Settings closes.
+  useEffect(() => () => { if (sounding.current) window.speechSynthesis?.cancel() }, [])
+  const hear = (voice: SpeechSynthesisVoice) => {
+    const synth = window.speechSynthesis
+    if (!synth) return
+    const again = hearing === voice.voiceURI
+    onPreview()
+    synth.cancel()
+    sounding.current = !again
+    setHearing(again ? '' : voice.voiceURI)
+    if (again) return
+    const sample = new SpeechSynthesisUtterance(SAMPLE)
+    sample.voice = voice
+    sample.lang = voice.lang
+    sample.rate = rate
+    const done = () => { sounding.current = false; setHearing((uri) => uri === voice.voiceURI ? '' : uri) }
+    sample.onend = done
+    sample.onerror = done
+    synth.speak(sample)
+  }
+  // Voices under the place each accent is from, best first. The older robotic ones go in a group of their own at the end.
+  const described = voices.map((voice) => ({ voice, ...describeVoice(voice) }))
+  const groups = [
+    ...[...new Set(described.filter((v) => !v.robotic).map((v) => v.region))]
+      .map((region) => ({ title: regionName(region), rows: described.filter((v) => !v.robotic && v.region === region), place: false })),
+    { title: 'Older, robotic voices', rows: described.filter((v) => v.robotic), place: true },
+  ].filter((group) => group.rows.length)
+  const best = described[0]?.name
+  const hint = moreVoices()
+  return <>
+    <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
+      <label className="voice-row voice-auto">
+        <input type="radio" name="reading-voice" checked={chosen === ''} onChange={() => onChange('')} aria-label="Automatic" aria-describedby="voice-auto-hint" />
+        <span className="voice-name">Automatic</span>
+        <span className="hint" id="voice-auto-hint">{best ? `The best voice found on this device: ${best}` : 'No English voice was found on this device.'}</span>
+      </label>
+      {groups.map((group) => <Fragment key={group.title}>
+        <p className="label voice-region">{group.title}</p>
+        {group.rows.map(({ voice, name, quality, region }) => {
+          const tags = [quality, group.place && regionName(region), !voice.localService && 'Needs a connection'].filter(Boolean).join(', ')
+          return <div key={voice.voiceURI} className="voice-row">
+            <label>
+              <input type="radio" name="reading-voice" checked={chosen === voice.voiceURI} onChange={() => onChange(voice.voiceURI)} />
+              <span className="voice-name">{name}</span>
+              {tags && <span className="voice-tags">{tags}</span>}
+            </label>
+            <button type="button" className="icon-btn" aria-label={hearing === voice.voiceURI ? `Stop ${name}` : `Hear ${name}`} onClick={() => hear(voice)}>
+              {hearing === voice.voiceURI ? <Square size={14} fill="currentColor" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+            </button>
+          </div>
+        })}
+      </Fragment>)}
+    </div>
+    <p className="hint">{voices.length === 1 ? 'One English voice' : `${voices.length} English voices`} on this device. {hint}</p>
+  </>
+}
+
+export function SettingsPanel({ prefs, onChange, onPreview }: {
+  prefs: Preferences; onChange: (patch: Partial<Preferences>) => void
+  /** A voice sample is about to play, so narration should stop. */
+  onPreview: () => void
+}) {
   return <div className="settings">
     <fieldset className="field">
       <legend className="field-label"><ALargeSmall size={18} aria-hidden="true" />Text size</legend>
@@ -106,16 +199,14 @@ export function SettingsPanel({ prefs, onChange }: { prefs: Preferences; onChang
       </label>)}
     </fieldset>
     <div className="field">
-      <label className="field-label" htmlFor="reading-voice"><AudioLines size={18} aria-hidden="true" />Voice</label>
-      <select id="reading-voice" className="select" value={voice} onChange={(event) => onChange({ voiceURI: event.target.value })}>
-        <option value="">Automatic</option>
-        {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
-      </select>
-      <label className="field-label" htmlFor="reading-speed"><Gauge size={18} aria-hidden="true" />Speed</label>
-      <select id="reading-speed" className="select" value={prefs.rate} onChange={(event) => onChange({ rate: Number(event.target.value) })}>
-        {RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
-      </select>
+      <p className="field-label" id="voice-label"><AudioLines size={18} aria-hidden="true" />Voice</p>
+      <VoicePicker value={prefs.voiceURI} rate={prefs.rate} onChange={(voiceURI) => onChange({ voiceURI })} onPreview={onPreview} />
       <p className="hint">Words are highlighted when the voice reports them. With voices that do not, the current sentence is highlighted.</p>
+    </div>
+    <div className="field">
+      <label className="field-label" htmlFor="reading-speed"><Gauge size={18} aria-hidden="true" />Speed</label>
+      <RateSlider id="reading-speed" rate={prefs.rate} onChange={(rate) => onChange({ rate })} />
+      <p className="hint">From half speed to double. The number sets it back to 1×.</p>
     </div>
     <fieldset className="field">
       <legend className="field-label"><Asterisk size={18} aria-hidden="true" />Footnotes</legend>

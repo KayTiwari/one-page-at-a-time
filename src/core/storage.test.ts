@@ -83,8 +83,15 @@ describe('private reading state', () => {
     expect(JSON.parse(encodeState({ ...loaded, page: 59 }))).toMatchObject({ futureField: { kept: true }, page: 59, version: 1 })
   })
 
+  it('keeps any reading speed from half to double, on a step of 0.05', () => {
+    const rate = (saved: unknown) => load({ preferences: { rate: saved } }).preferences.rate
+    expect([0.5, 0.85, 1.15, 2].map(rate)).toEqual([0.5, 0.85, 1.15, 2])
+    expect([0.1, 99, 1.234, 1.26].map(rate)).toEqual([0.5, 2, 1.25, 1.25])
+    expect([undefined, '1.5', NaN, null].map(rate)).toEqual([1, 1, 1, 1])
+  })
+
   it('sanitizes invalid preferences, positions, and answers without discarding valid notes', () => {
-    const loaded = load({ page: -9, blockId: 'missing', offset: Infinity, preferences: { rate: 99, fontSize: -10, mode: 'invalid' }, answers: { a: 'kept', b: 3, c: null }, annotations: [annotation] })
+    const loaded = load({ page: -9, blockId: 'missing', offset: Infinity, preferences: { rate: 'fast', fontSize: -10, mode: 'invalid' }, answers: { a: 'kept', b: 3, c: null }, annotations: [annotation] })
     expect(loaded.page).toBe(initialState.page)
     expect(loaded.blockId).toBe(initialState.blockId)
     expect(loaded.preferences).toEqual(initialState.preferences)

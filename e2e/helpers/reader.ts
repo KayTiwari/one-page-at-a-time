@@ -111,9 +111,9 @@ export async function highlightText(page: Page, blockId: string, start: number, 
   return quote
 }
 
-/** Drags across the text with the Highlighter on, from the word at one offset to the word at another. */
-export async function drawHighlight(page: Page, blockId: string, from: number, to: number) {
-  const point = (offset: number) => page.locator(`[data-passage="${blockId}"]`).evaluate((passage, at) => {
+/** The middle of the character at an offset of a block's text, on screen. */
+export function textPoint(page: Page, blockId: string, offset: number) {
+  return page.locator(`[data-passage="${blockId}"]`).evaluate((passage, at) => {
     const base = Number((passage as HTMLElement).dataset.start)
     const walker = document.createTreeWalker(passage, NodeFilter.SHOW_TEXT)
     let remaining = at - base
@@ -130,9 +130,20 @@ export async function drawHighlight(page: Page, blockId: string, from: number, t
     }
     throw new Error(`Offset ${at} is outside ${(passage as HTMLElement).dataset.passage}`)
   }, offset)
+}
+
+/** A click on the text at an offset, as a mouse makes it: on a highlight, or with the Highlighter or the eraser in hand. */
+export async function clickText(page: Page, blockId: string, offset: number) {
   await page.locator(`[data-passage="${blockId}"]`).scrollIntoViewIfNeeded()
-  const start = await point(from)
-  const end = await point(to)
+  const at = await textPoint(page, blockId, offset)
+  await page.mouse.click(at.x, at.y)
+}
+
+/** Drags across the text with the Highlighter or the eraser, from the word at one offset to the word at another. */
+export async function drawHighlight(page: Page, blockId: string, from: number, to: number) {
+  await page.locator(`[data-passage="${blockId}"]`).scrollIntoViewIfNeeded()
+  const start = await textPoint(page, blockId, from)
+  const end = await textPoint(page, blockId, to)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, { steps: 4 })

@@ -1,11 +1,14 @@
 import { blockById, EARLIER_EDITION_IDS, EDITION_ID, pages, slicesForPage, startPage } from './content/pages'
+import { mergeHighlights } from './highlights'
 
 export type Anchor = { blockId: string; start: number; end: number; quote: string }
 /** gold fills the passage over a gold line, ink draws a solid line under it, and dotted a dotted one. */
 export type HighlightStyle = 'gold' | 'ink' | 'dotted'
+/** 'none' is a note with no highlight: a note on a whole paragraph, which shows as a small mark at its end. */
+export type AnnotationStyle = HighlightStyle | 'none'
 export type Annotation = {
   id: string; editionId: string; anchors: Anchor[]; quote: string;
-  note: string; color: HighlightStyle; createdAt: string
+  note: string; color: AnnotationStyle; createdAt: string
 }
 /** Paper is white and black, Warm and Dusk cut blue light for day and night, Night is dark. System follows the device. */
 export type Theme = 'system' | 'paper' | 'warm' | 'night' | 'dusk'
@@ -40,11 +43,17 @@ export type ReaderState = {
 
 export const STORAGE_KEY = 'one-page-at-a-time:v1'
 export const FONT_SIZES = [18, 20, 22, 24, 26]
-export const RATES = [0.75, 1, 1.25, 1.5]
+/** Reading speed runs from half speed to double, in steps of 0.05. */
+export const RATE_MIN = 0.5
+export const RATE_MAX = 2
+export const RATE_STEP = 0.05
+/** A speed inside the range and on a step, or 1 for anything that is not a number. */
+export const clampRate = (rate: unknown) => typeof rate === 'number' && Number.isFinite(rate)
+  ? Math.round(Math.min(RATE_MAX, Math.max(RATE_MIN, rate)) * 20) / 20 : 1
 export const HIGHLIGHT_STYLES: HighlightStyle[] = ['gold', 'ink', 'dotted']
 // Earlier builds saved sage, gold, and rose, then gold, ink, and accent (a blue underline).
-const STYLE_MIGRATION = new Map<unknown, HighlightStyle>([
-  ['sage', 'ink'], ['rose', 'dotted'], ['accent', 'dotted'], ['gold', 'gold'], ['ink', 'ink'], ['dotted', 'dotted'],
+const STYLE_MIGRATION = new Map<unknown, AnnotationStyle>([
+  ['sage', 'ink'], ['rose', 'dotted'], ['accent', 'dotted'], ['gold', 'gold'], ['ink', 'ink'], ['dotted', 'dotted'], ['none', 'none'],
 ])
 const EDITIONS = new Set<unknown>([EDITION_ID, ...EARLIER_EDITION_IDS])
 const FIELDS = new Set(['version', 'page', 'blockId', 'offset', 'preferences', 'annotations', 'completed', 'answers'])
@@ -118,7 +127,7 @@ export function decodeState(raw: string | null): ReaderState {
       fontSize: FONT_SIZES.includes(p.fontSize) ? p.fontSize : 20,
       // Earlier builds had light and dark, which are Paper and Night now.
       theme: p.theme === 'light' ? 'paper' : p.theme === 'dark' ? 'night' : THEMES.includes(p.theme) ? p.theme : 'system',
-      rate: RATES.includes(p.rate) ? p.rate : 1,
+      rate: clampRate(p.rate),
       mode: ['guided', 'page', 'quiet'].includes(p.mode) ? p.mode : 'guided',
       voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',
       shortcuts: typeof p.shortcuts === 'boolean' ? p.shortcuts : true,
@@ -129,7 +138,8 @@ export function decodeState(raw: string | null): ReaderState {
     },
     completed: !legacy && Array.isArray(value.completed) ? [...new Set<string>(value.completed.filter((s: unknown) => typeof s === 'string'))] : [],
     answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
-    annotations, unreadable,
+    // Highlights that overlap are one highlight, so a pile left by an earlier build comes apart in one removal.
+    annotations: mergeHighlights(annotations), unreadable,
     extra: Object.fromEntries(Object.entries(value).filter(([key]) => !FIELDS.has(key))),
   }
 }

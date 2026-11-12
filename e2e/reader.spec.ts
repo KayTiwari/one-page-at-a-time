@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
-import { drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
+import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
 import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
@@ -117,7 +117,8 @@ test('selected text anchors, note edits, and styles survive text size changes an
   const quote = await selectText(page, '58.1', 0, 24)
   await page.getByRole('toolbar', { name: 'Selected text' }).getByRole('button', { name: 'Highlight', exact: true }).click()
   await expect(page.locator('[data-passage="58.1"] .hl-gold').first()).toBeVisible()
-  await paragraphAction(page, 'Add a note to paragraph 2')
+  await selectText(page, '58.2', 0, 30)
+  await page.getByRole('toolbar', { name: 'Selected text' }).getByRole('button', { name: 'Add note', exact: true }).click()
   await page.getByLabel('Note', { exact: true }).fill('What does willingness mean for me today?')
   await page.getByRole('radio', { name: 'Ink', exact: true }).check()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -208,8 +209,9 @@ test('settings work by keyboard, restore focus, and persist theme and reading mo
   await settings.getByRole('button', { name: 'Night', exact: true }).focus()
   await page.keyboard.press('Enter')
   await settings.getByRole('radio', { name: 'Off', exact: true }).check()
-  await settings.getByLabel('Voice', { exact: true }).selectOption('test-local-en-gb')
-  await settings.getByLabel('Speed', { exact: true }).selectOption('1.25')
+  await settings.getByRole('radio', { name: 'Test UK Local', exact: true }).check()
+  // Settings closes before the slider has rested, and the speed still counts.
+  await settings.getByLabel('Speed', { exact: true }).fill('1.25')
   await page.keyboard.press('Escape')
   await expect(settings).not.toBeVisible()
   await expect(opener).toBeFocused()
@@ -607,19 +609,108 @@ test('the Highlighter draws whole words, and a tap on a highlight changes or rem
   expect((await savedState(page)).annotations.map((a) => a.color)).toEqual(['dotted'])
 })
 
-test('a note on a highlighted paragraph opens that highlight with its own style', async ({ page }) => {
-  await openReader(page)
-  await highlightText(page, '58.1', 0, 20)
-  await page.locator('[data-passage="58.1"] [data-annotation]').first().click()
-  const bar = page.getByRole('toolbar', { name: 'Highlight', exact: true })
-  await bar.getByRole('button', { name: 'Ink', exact: true }).click()
-  await bar.getByRole('button', { name: 'Close', exact: true }).click()
+const wholeParagraph = (id: string, color: string, blockId = '58.1') => ({
+  id, color, editionId: EDITION_ID, anchors: [{ blockId, start: 0, end: block(blockId).text.length, quote: block(blockId).text }],
+  quote: block(blockId).text, note: '', createdAt: '2026-11-09T12:00:00.000Z',
+})
+
+test('a note on a paragraph an earlier build highlighted opens that highlight with its own style', async ({ page }) => {
+  await openReader(page, { seed: seedState({ annotations: [wholeParagraph('old', 'ink')] }) })
   await paragraphAction(page, 'Add a note to paragraph 1')
   const editor = page.getByRole('dialog', { name: 'Add a note', exact: true })
   await expect(editor.getByRole('radio', { name: 'Ink', exact: true })).toBeChecked()
   await editor.getByLabel('Note', { exact: true }).fill('Kept with its style.')
   await editor.getByRole('button', { name: 'Save', exact: true }).click()
   expect((await savedState(page)).annotations.map((a) => [a.color, a.note])).toEqual([['ink', 'Kept with its style.']])
+})
+
+test('a note on a paragraph highlights nothing, and shows as a mark that opens it', async ({ page }) => {
+  await openReader(page)
+  // Save with nothing written saves nothing.
+  await paragraphAction(page, 'Add a note to paragraph 1')
+  const editor = page.getByRole('dialog', { name: 'Add a note', exact: true })
+  await expect(editor.getByRole('radio')).toHaveCount(0)
+  await editor.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(editor).toHaveCount(0)
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBeNull()
+  await paragraphAction(page, 'Add a note to paragraph 1')
+  await editor.getByLabel('Note', { exact: true }).fill('Honesty is the whole of it.')
+  await editor.getByRole('button', { name: 'Save', exact: true }).click()
+  expect((await savedState(page)).annotations.map((a) => [a.color, a.note])).toEqual([['none', 'Honesty is the whole of it.']])
+  await expect(page.locator('[data-passage="58.1"] .hl')).toHaveCount(0)
+  // The paragraph's note button opens the same note again.
+  await paragraphAction(page, 'Add a note to paragraph 1')
+  await expect(page.getByRole('dialog', { name: 'Edit note', exact: true }).getByLabel('Note', { exact: true })).toHaveValue('Honesty is the whole of it.')
+  await page.getByRole('dialog', { name: 'Edit note', exact: true }).getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.locator('[data-passage="58.1"]').getByRole('button', { name: 'Your note', exact: true }).click()
+  const bar = page.getByRole('toolbar', { name: 'Note', exact: true })
+  await expect(bar.getByRole('button', { name: 'Gold', exact: true })).toHaveCount(0)
+  await bar.getByRole('button', { name: 'Remove note', exact: true }).click()
+  expect((await savedState(page)).annotations).toEqual([])
+  await page.locator('.toast').getByRole('button', { name: 'Undo', exact: true }).click()
+  expect((await savedState(page)).annotations.map((a) => a.note)).toEqual(['Honesty is the whole of it.'])
+})
+
+test('highlights piled on one paragraph are one highlight, and one removal clears the paragraph', async ({ page }) => {
+  await openReader(page, { seed: seedState({ annotations: [wholeParagraph('a', 'gold'), wholeParagraph('b', 'gold'), wholeParagraph('c', 'gold')] }) })
+  await clickText(page, '58.1', 40)
+  await page.getByRole('toolbar', { name: 'Highlight', exact: true }).getByRole('button', { name: 'Remove highlight', exact: true }).click()
+  await expect(page.locator('[data-passage="58.1"] .hl')).toHaveCount(0)
+  expect((await savedState(page)).annotations).toEqual([])
+  // A highlight drawn over another joins it.
+  await highlightText(page, '58.2', 0, 20)
+  await highlightText(page, '58.2', 10, 40)
+  expect((await savedState(page)).annotations.map((a) => a.anchors.map((x) => [x.start, x.end]))).toEqual([[[0, 40]]])
+})
+
+test('the eraser removes a highlight with a click, and clears only the words it is dragged across', async ({ page }) => {
+  await openReader(page)
+  const words = [...block('58.1').text.matchAll(/\S+/g)].map((word) => ({ start: word.index, end: word.index + word[0].length }))
+  const spans = async () => (await savedState(page)).annotations.map((a) => a.anchors.map((x) => [x.start, x.end]))
+  await page.getByRole('button', { name: 'Highlighter', exact: true }).click()
+  const pen = page.getByRole('toolbar', { name: 'Highlighter', exact: true })
+  await drawHighlight(page, '58.1', words[0].start + 1, words[9].end - 2)
+  expect(await spans()).toEqual([[[0, words[9].end]]])
+  await pen.getByRole('button', { name: 'Eraser', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-pen', 'erase')
+  // A drag across two words in the middle leaves a highlight on either side.
+  await drawHighlight(page, '58.1', words[4].start, words[5].end - 1)
+  expect(await spans()).toEqual([[[0, words[3].end]], [[words[6].start, words[9].end]]])
+  // A click removes the highlight under it, whole. A click on plain text does nothing.
+  await clickText(page, '58.1', words[1].start + 1)
+  expect(await spans()).toEqual([[[words[6].start, words[9].end]]])
+  await clickText(page, '58.1', words[14].start + 1)
+  expect(await spans()).toEqual([[[words[6].start, words[9].end]]])
+  await clickText(page, '58.1', words[7].start + 1)
+  expect(await spans()).toEqual([])
+  await page.locator('.toast').getByRole('button', { name: 'Undo', exact: true }).click()
+  expect(await spans()).toEqual([[[words[6].start, words[9].end]]])
+  // A marker style puts the eraser down.
+  await pen.getByRole('button', { name: 'New highlights in Gold', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-pen', 'draw')
+  await pen.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-pen')
+})
+
+test('with a highlight open, a tap elsewhere only closes it, and selected text takes over its bar', async ({ page }) => {
+  await openReader(page, { seed: seedState({ annotations: [{ ...wholeParagraph('a', 'gold'), anchors: [{ blockId: '58.1', start: 0, end: 20, quote: block('58.1').text.slice(0, 20) }], quote: block('58.1').text.slice(0, 20) }] }) })
+  const bar = page.getByRole('toolbar', { name: 'Highlight', exact: true })
+  await page.getByRole('button', { name: 'Highlighter', exact: true }).click()
+  await clickText(page, '58.1', 5)
+  await expect(bar).toBeVisible()
+  await clickText(page, '58.1', 200)
+  await expect(bar).toHaveCount(0)
+  expect((await savedState(page)).annotations).toHaveLength(1)
+  // A short stroke that stays inside a highlight opens it, as a tap does.
+  await drawHighlight(page, '58.1', 2, 12)
+  await expect(bar).toBeVisible()
+  expect((await savedState(page)).annotations).toHaveLength(1)
+  await page.getByRole('toolbar', { name: 'Highlighter', exact: true }).getByRole('button', { name: 'Done', exact: true }).click()
+  // Without the Highlighter: a tap opens the bar, and selecting text swaps it for the selection's toolbar.
+  await clickText(page, '58.1', 5)
+  await expect(bar).toBeVisible()
+  await selectText(page, '58.1', 30, 60)
+  await expect(bar).toHaveCount(0)
 })
 
 test('on wide screens Contents opens beside the page, retracts, and stays as the reader left it', async ({ page, isMobile }) => {
@@ -676,4 +767,37 @@ test('a chapter picture draws itself in, and is whole at once under reduced moti
   expect(await line.evaluate((el) => getComputedStyle(el).strokeDasharray)).toBe('none')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   expect(await line.evaluate((el) => getComputedStyle(el).strokeDasharray)).not.toBe('none')
+})
+
+test('Settings lists the voices on the device, plays a sample of each, and saves the one chosen', async ({ page }) => {
+  await openReader(page)
+  const settings = await openSettings(page)
+  const voices = settings.getByRole('radiogroup', { name: 'Voice', exact: true })
+  await expect(voices.getByRole('radio')).toHaveCount(4)
+  await expect(voices.getByRole('radio', { name: 'Automatic', exact: true })).toBeChecked()
+  await expect(voices).toContainText('The best voice found on this device: Test US Local')
+  await expect(voices).toContainText('United Kingdom')
+  await voices.getByRole('button', { name: 'Hear Test UK Local', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb', text: 'Rarely have we seen a person fail who has thoroughly followed our path.' })
+  await expect(voices.getByRole('button', { name: 'Stop Test UK Local', exact: true })).toBeVisible()
+  await voices.getByRole('radio', { name: 'Test US Network Needs a connection', exact: true }).check()
+  expect((await savedState(page)).preferences.voiceURI).toBe('test-network-en-us')
+})
+
+test('reading speed is a slider from half speed to double, and its number sets it back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones set the speed in Settings')
+  await openReader(page)
+  const slider = page.getByRole('slider', { name: 'Reading speed', exact: true })
+  await expect(slider).toHaveAttribute('min', '0.5')
+  await expect(slider).toHaveAttribute('max', '2')
+  // Nothing is saved until the first change, so this reads the speed without assuming there is saved data.
+  const rate = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').preferences?.rate, KEY)
+  await slider.fill('1.65')
+  await expect(page.getByRole('button', { name: 'Speed 1.65×. Reset to 1×', exact: true })).toBeVisible()
+  await expect.poll(rate).toBe(1.65)
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ rate: 1.65 })
+  await page.getByRole('button', { name: 'Speed 1.65×. Reset to 1×', exact: true }).click()
+  await expect.poll(rate).toBe(1)
+  await expect(slider).toHaveValue('1')
 })

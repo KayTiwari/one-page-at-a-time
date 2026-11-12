@@ -1,10 +1,10 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, NotebookPen, X } from 'lucide-react'
 import { readableQuote, type PageSlice } from '@/core/content/pages'
 import type { Question } from '@/core/content/questions'
-import { HIGHLIGHT_STYLES, type Annotation, type HighlightStyle } from '@/core/storage'
+import { HIGHLIGHT_STYLES, RATE_MAX, RATE_MIN, RATE_STEP, type Annotation, type HighlightStyle } from '@/core/storage'
 
 type Range = { start: number; end: number }
 export type Spoken = { blockId: string; sentence: Range | null; word: Range | null }
@@ -63,6 +63,50 @@ const overlaps = (r: Range | null | undefined, at: number, to: number) => !!r &&
 
 /** The id of the highlight a reader is drawing, shown in the text before it is saved. */
 export const DRAWING = 'drawing'
+/** The id of the words under the eraser while it is dragged. They show bare, with a dashed line under them. */
+export const ERASING = 'erasing'
+const STROKES = new Set([DRAWING, ERASING])
+
+/**
+ * The reading speed, anywhere from half speed to double. The number follows the thumb, and the voice takes the new
+ * speed once the thumb rests, so a drag does not restart the sentence at every step. The number resets to 1×.
+ */
+export function RateSlider({ rate, onChange, id }: { rate: number; onChange: (rate: number) => void; id?: string }) {
+  const [value, setValue] = useState(rate)
+  const [saved, setSaved] = useState(rate)
+  // The saved speed changed somewhere else: the other control, or another tab.
+  if (saved !== rate) {
+    setSaved(rate)
+    setValue(rate)
+  }
+  const change = useRef(onChange)
+  useEffect(() => { change.current = onChange })
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** A speed chosen and not yet handed on. */
+  const waiting = useRef<number | null>(null)
+  const hand = () => {
+    clearTimeout(timer.current)
+    if (waiting.current === null) return
+    const next = waiting.current
+    waiting.current = null
+    change.current(next)
+  }
+  // Settings can close before the thumb has rested, and the speed chosen still counts.
+  useEffect(() => hand, [])
+  const settle = (next: number, wait: number) => {
+    setValue(next)
+    waiting.current = next
+    clearTimeout(timer.current)
+    timer.current = setTimeout(hand, wait)
+  }
+  const shown = `${value.toFixed(2)}×`
+  return <span className="rate">
+    <input id={id} className="range" type="range" min={RATE_MIN} max={RATE_MAX} step={RATE_STEP} value={value}
+      aria-label={id ? undefined : 'Reading speed'} aria-valuetext={`${value.toFixed(2)} times`}
+      onChange={(event) => settle(Number(event.target.value), 250)} />
+    <button type="button" className="rate-value" aria-label={`Speed ${shown}. Reset to 1×`} title="Reset to 1×" onClick={() => settle(1, 0)}>{shown}</button>
+  </span>
+}
 
 /** The footnotes whose asterisks are printed in this page's part of a block. */
 export const notesIn = ({ block, start, end }: PageSlice) => (block.notes ?? []).filter((note) => note.at > start && note.at <= end)
@@ -77,7 +121,10 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
   const { block, start, end } = slice
   const marks = new Set(footnotes ? notesIn(slice).map((note) => note.at) : [])
   const saved = annotations.flatMap((a) => a.anchors.filter((x) => x.blockId === block.id)
-    .map((x) => ({ id: a.id, start: x.start, end: x.end, style: a.color, note: a.note })))
+    .map((x) => ({ id: a.id, start: x.start, end: x.end, style: a.color, note: a.note, last: x === a.anchors.at(-1) })))
+  // A note shows a small mark after the last word it is on. A note on a whole paragraph has no highlight, so the mark is all it shows.
+  const noted = new Map<number, typeof saved>()
+  for (const r of saved) if (r.note && r.last && r.end > start && r.end <= end) noted.set(r.end, [...(noted.get(r.end) ?? []), r])
   const voice = spoken?.blockId === block.id ? spoken : null
   const checks = quotes.filter((q) => q.blockId === block.id)
   const cuts = new Set([start, end])
@@ -89,16 +136,26 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
   const points = [...cuts].sort((a, b) => a - b)
   const pieces = points.slice(0, -1).map((at, i) => {
     const to = points[i + 1]
-    const mark = saved.findLast((r) => overlaps(r, at, to))
+    const mark = saved.findLast((r) => r.style !== 'none' && overlaps(r, at, to))
     const className = [
-      mark && `hl hl-${mark.style}`, mark?.id === DRAWING && 'hl-drawing', checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
+      mark && `hl hl-${mark.style}`, mark?.id === DRAWING && 'hl-drawing', mark?.id === ERASING && 'hl-erasing',
+      checks.some((q) => overlaps(q, at, to)) && 'check-quote', overlaps(voice?.sentence, at, to) && 'spoken-sentence',
       overlaps(voice?.word, at, to) && 'spoken-word', block.emphasis.some((r) => overlaps(r, at, to)) && 'em',
     ].filter(Boolean).join(' ')
     // A saved highlight names its annotation, so a tap on it can open that highlight.
     const text = <span key={at} data-offset={at} className={className || undefined} title={mark?.note || undefined}
-      data-annotation={mark && mark.id !== DRAWING ? mark.id : undefined}>{block.text.slice(at, to)}</span>
-    // The asterisk is drawn by CSS, so it is no part of the text a selection measures. A screen reader meets the note at the foot of the page.
-    return { at, node: marks.has(to) ? <Fragment key={at}>{text}<sup className="note-mark" aria-hidden="true" /></Fragment> : text }
+      data-annotation={mark && !STROKES.has(mark.id) ? mark.id : undefined}>{block.text.slice(at, to)}</span>
+    const notes = noted.get(to)
+    if (!marks.has(to) && !notes) return { at, node: text }
+    // The asterisk is drawn by CSS, and the note mark holds no text, so neither is part of the text a selection measures.
+    // A screen reader meets a footnote at the foot of the page.
+    return { at, node: <Fragment key={at}>
+      {text}
+      {marks.has(to) && <sup className="note-mark" aria-hidden="true" />}
+      {notes?.map((r) => <button key={r.id} type="button" className="reader-note" data-annotation={r.id} aria-label="Your note" title={r.note}>
+        <NotebookPen size={13} aria-hidden="true" />
+      </button>)}
+    </Fragment> }
   })
   if (!block.cells) return <>{pieces.map((p) => p.node)}</>
   // A table renders as rows of cells, with table roles for screen readers. Its | and line-break separators stay in
@@ -196,7 +253,8 @@ export function NoteEditor({ annotation, onSave, onClose }: {
       <blockquote className="quote">{readableQuote(annotation.quote)}</blockquote>
       <label className="field-label" htmlFor="note-body">Note</label>
       <textarea id="note-body" ref={field} data-autofocus rows={5} maxLength={10000} value={note} onChange={(event) => setNote(event.target.value)} />
-      <fieldset className="field">
+      {/* A note on a whole paragraph has no highlight to style. */}
+      {annotation.color !== 'none' && <fieldset className="field">
         <legend className="field-label">Highlight</legend>
         <div className="style-options">
           {HIGHLIGHT_STYLES.map((value) => <label key={value} className="style-option">
@@ -204,7 +262,7 @@ export function NoteEditor({ annotation, onSave, onClose }: {
             <span className={`hl hl-${value}`}>{STYLE_LABELS[value]}</span>
           </label>)}
         </div>
-      </fieldset>
+      </fieldset>}
       {confirming
         ? <div className="discard" role="group" aria-labelledby="discard-prompt">
           <p id="discard-prompt" className="discard-prompt">{!annotation.note && note.trim() ? 'Discard this note?' : 'Discard your changes?'}</p>

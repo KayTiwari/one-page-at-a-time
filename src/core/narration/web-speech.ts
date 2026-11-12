@@ -2,7 +2,7 @@ import { sentenceRanges, speechText, trimRange } from './sentences'
 import { pickVoice } from './voices'
 
 export { sentenceAt, sentenceRanges, speechText, trimRange, type TextRange } from './sentences'
-export { pickVoice, rankVoices, type VoiceInfo } from './voices'
+export { describeVoice, pickVoice, rankVoices, type VoiceInfo } from './voices'
 
 export type Tracking = 'word' | 'sentence'
 

@@ -1,14 +1,15 @@
 'use client'
 
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Highlighter, List, NotebookPen, PanelLeftClose, Pause, Play, Settings, SkipBack, SkipForward, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eraser, Highlighter, List, NotebookPen, PanelLeftClose, Pause, Play, Settings, SkipBack, SkipForward, Trash2, X } from 'lucide-react'
 import { APP_NAME } from '@/core/brand'
-import { blockById, blockIndex, blocks, EDITION_ID, firstPage, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
+import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
+import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
-import { HIGHLIGHT_STYLES, RATES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { ChapterEmblem } from './emblem'
-import { checkDomId, CheckCard, DRAWING, Modal, NoteEditor, notesIn, PassageText, type CheckView, type Spoken } from './reader-parts'
+import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
 import { readerStore, useHydrated, useReaderSnapshot, useSpeechSupported, type Place } from './reader-store'
 
@@ -30,46 +31,38 @@ const questionFor = (id: string) => id.startsWith('page:') ? pageQuestion(pageOf
 /** Passage checks show only after each paragraph. Page checks show unless questions are off. */
 const shownIn = (mode: CheckMode, id: string) => id.startsWith('page:') ? mode !== 'quiet' : mode === 'guided'
 const blockText = (id: string) => blockById(id)!.text
-const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-const makeAnnotation = (anchors: Anchor[], color: HighlightStyle): Annotation => ({
-  id: newId(), editionId: EDITION_ID, anchors, quote: anchors.map((a) => a.quote).join('\n\n'),
-  note: '', color, createdAt: new Date().toISOString(),
-})
 const STYLE_NAMES: Record<HighlightStyle, string> = { gold: 'Gold', ink: 'Ink', dotted: 'Dotted' }
 
 /** A place in the text: a block and an offset into its text. */
 type Point = { blockId: string; offset: number }
-/** A highlight being drawn with the Highlighter: where it started and where the pointer is now. */
-type Stroke = { pointerId: number; from: Point; to: Point; x: number; y: number; moved: boolean }
+/**
+ * A stroke of the Highlighter or the eraser: where it started and where the pointer is now. `closing` is set when
+ * it began with a highlight's bar open, so a tap that only puts the bar away marks nothing.
+ */
+type Stroke = { pointerId: number; from: Point; to: Point; x: number; y: number; moved: boolean; closing: boolean }
 
-/** The text position under a point on screen, or null off the text. */
+/**
+ * The text position under a point on screen, or null off the text. Every word of a passage, and every space between
+ * words, is its own element, so the element under the pointer names the word exactly. A caret position would round to
+ * the nearest gap between letters, and so give the next word for the last half of a word's last letter. Between two
+ * lines of a paragraph the pointer is on neither, so this also looks just above and below.
+ */
 function pointAt(x: number, y: number, root: HTMLElement | null): Point | null {
-  const d = document as Document & {
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
-    caretRangeFromPoint?: (x: number, y: number) => Range | null
+  for (const nudge of [0, -5, 5, -10, 10]) {
+    const piece = document.elementFromPoint(x, y + nudge)?.closest<HTMLElement>('[data-offset]')
+    const passage = piece?.closest<HTMLElement>('[data-passage]')
+    if (piece && passage && root?.contains(passage)) return { blockId: passage.dataset.passage!, offset: Number(piece.dataset.offset) }
   }
-  let node: Node | undefined
-  let offset = 0
-  if (d.caretPositionFromPoint) {
-    const position = d.caretPositionFromPoint(x, y)
-    if (position) ({ offsetNode: node, offset } = position)
-  } else if (d.caretRangeFromPoint) {
-    const range = d.caretRangeFromPoint(x, y)
-    if (range) { node = range.startContainer; offset = range.startOffset }
-  }
-  if (!node) return null
-  const element = (node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement)?.closest<HTMLElement>('[data-passage]')
-  if (!element || !root?.contains(element)) return null
-  const prefix = document.createRange()
-  prefix.selectNodeContents(element)
-  try { prefix.setEnd(node, offset) } catch { return null }
-  return { blockId: element.dataset.passage!, offset: Number(element.dataset.start) + prefix.toString().length }
+  return null
 }
 
-/** The word around an offset, or the nearest one when the offset falls between words. */
-function wordAt(text: string, at: number) {
+/**
+ * The word at an offset. An offset in the space between two words takes the word after it, or with `back` the word
+ * before, so a stroke that starts or ends in a space keeps to the words inside it.
+ */
+function wordAt(text: string, at: number, back = false) {
   const words = [...text.matchAll(/\S+/g)]
-  const word = words.find((match) => match.index + match[0].length > at) ?? words.at(-1)
+  const word = back ? words.findLast((match) => match.index <= at) ?? words[0] : words.find((match) => match.index + match[0].length > at) ?? words.at(-1)
   return word ? { start: word.index, end: word.index + word[0].length } : null
 }
 
@@ -135,11 +128,15 @@ export default function Reader() {
   const [toast, setToast] = useState('')
   /** The Highlighter: while it is on, a drag across words draws a highlight. */
   const [pen, setPen] = useState(false)
+  /** The eraser, the Highlighter's other tool: a click removes a highlight, and a drag clears the words it crosses. */
+  const [erasing, setErasing] = useState(false)
   const [drawing, setDrawing] = useState<Anchor[] | null>(null)
   /** The highlight whose bar is open, after a tap on it. */
   const [active, setActive] = useState<Annotation | null>(null)
-  /** A highlight just removed from the text, which the toast offers to put back. */
-  const [removed, setRemoved] = useState<{ annotation: Annotation; index: number } | null>(null)
+  /** What the last removal took from the text, which the toast offers to put back. */
+  const [undo, setUndo] = useState<Undo | null>(null)
+  /** The hint about changing a highlight shows once, with the first one drawn. */
+  const hinted = useRef(false)
   /** Which way the last page turn went, for its motion. */
   const [turn, setTurn] = useState<'next' | 'prev'>('next')
   const stroke = useRef<Stroke | null>(null)
@@ -485,6 +482,8 @@ export default function Reader() {
       if (end > start) anchors.push({ blockId: block.id, start, end, quote: block.text.slice(start, end) })
     })
     setSelection(anchors)
+    // One bar at a time: the toolbar for selected text takes the place of an open highlight's bar.
+    if (anchors.length) setActive(null)
     // Near the bottom controls the toolbar would cover the selection, so it moves under the header.
     if (anchors.length) setSelectionAtTop(range.getBoundingClientRect().bottom > readingBand().bottom - 46)
     if (anchors.length && playingRef.current) stop()
@@ -506,14 +505,26 @@ export default function Reader() {
   })
 
   const saveAnnotation = (annotation: Annotation) => {
-    const existing = readerStore.get().annotations.some((a) => a.id === annotation.id)
-    // The style chosen here becomes the style of the next new highlight.
-    readerStore.update((s) => ({
-      ...s, preferences: { ...s.preferences, highlightStyle: annotation.color },
-      annotations: existing ? s.annotations.map((a) => a.id === annotation.id ? annotation : a) : [...s.annotations, annotation],
-    }))
+    const before = readerStore.get().annotations.find((a) => a.id === annotation.id)
+    const existing = !!before
     setEditing(null)
     clearSelection()
+    // A paragraph note has no highlight, so with no words in it there is nothing to keep.
+    if (annotation.color === 'none' && !annotation.note) {
+      if (before) {
+        readerStore.update((s) => ({ ...s, annotations: s.annotations.filter((a) => a.id !== annotation.id) }))
+        setUndo({ restore: [before], drop: [] })
+        setToast('Note removed.')
+      }
+      refocus(annotation)
+      return
+    }
+    const style = annotation.color
+    readerStore.update((s) => ({
+      // The style chosen here becomes the style of the next new highlight.
+      ...s, preferences: style === 'none' ? s.preferences : { ...s.preferences, highlightStyle: style },
+      annotations: mergeHighlights(existing ? s.annotations.map((a) => a.id === annotation.id ? annotation : a) : [...s.annotations, annotation]),
+    }))
     setToast(annotation.note ? 'Note saved.' : existing ? 'Saved.' : 'Highlighted.')
     refocus(annotation)
   }
@@ -532,24 +543,32 @@ export default function Reader() {
   const undoDelete = (annotation: Annotation) => {
     const index = deleted.find((d) => d.annotation.id === annotation.id)?.index ?? 0
     readerStore.update((s) => s.annotations.some((a) => a.id === annotation.id) ? s
-      : { ...s, annotations: [...s.annotations.slice(0, index), annotation, ...s.annotations.slice(index)] })
+      : { ...s, annotations: mergeHighlights([...s.annotations.slice(0, index), annotation, ...s.annotations.slice(index)]) })
     setDeleted((d) => d.filter((x) => x.annotation.id !== annotation.id))
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-annotation="${annotation.id}"] button`)?.focus())
   }
 
-  /** A note on a paragraph opens the highlight already there, with its own style, or starts one in the reader's last style. */
+  /**
+   * A note on a paragraph highlights nothing: it shows as a small mark at the paragraph's end. This opens the note
+   * already on the whole paragraph, or a highlight an earlier build put over all of it, or starts a new note.
+   */
   const noteOnSlice = (slice: PageSlice) => {
     stop()
-    const existing = readerStore.get().annotations.findLast((a) => a.anchors.some((x) => x.blockId === slice.block.id && x.start < slice.end && x.end > slice.start))
-    setEditing(existing ?? makeAnnotation([{ blockId: slice.block.id, start: slice.start, end: slice.end, quote: slice.block.text.slice(slice.start, slice.end) }], prefs.highlightStyle))
+    const existing = readerStore.get().annotations.findLast((a) => a.anchors.some((x) => x.blockId === slice.block.id && x.start <= slice.start && x.end >= slice.end))
+    setEditing(existing ?? makeAnnotation([{ blockId: slice.block.id, start: slice.start, end: slice.end, quote: slice.block.text.slice(slice.start, slice.end) }], 'none'))
   }
 
   // ---- Highlighter -----------------------------------------------------------------------------
 
   const togglePen = () => {
     setPen((on) => !on)
+    setErasing(false)
     setActive(null)
     clearSelection()
+  }
+  const closePen = () => {
+    setPen(false)
+    setErasing(false)
   }
 
   /** Whole words from one point to another on this page, in reading order, one anchor per block. */
@@ -558,8 +577,9 @@ export default function Reader() {
     const ib = blockIndex(b.blockId)
     const [from, to] = ia < ib || (ia === ib && a.offset <= b.offset) ? [a, b] : [b, a]
     const first = wordAt(blockText(from.blockId), from.offset)
-    const last = wordAt(blockText(to.blockId), to.offset)
-    if (!first || !last) return []
+    const last = wordAt(blockText(to.blockId), to.offset, true)
+    // Both ends in the same space between two words: there is no word to take.
+    if (!first || !last || (from.blockId === to.blockId && last.end <= first.start)) return []
     const lo = blockIndex(from.blockId)
     const hi = blockIndex(to.blockId)
     return slices.flatMap((slice) => {
@@ -573,7 +593,10 @@ export default function Reader() {
     })
   }
   const annotationAt = (point: Point) => readerStore.get().annotations
-    .findLast((a) => a.anchors.some((x) => x.blockId === point.blockId && x.start <= point.offset && point.offset < x.end))
+    .findLast((a) => a.color !== 'none' && a.anchors.some((x) => x.blockId === point.blockId && x.start <= point.offset && point.offset < x.end))
+  /** The highlight a stroke lies wholly inside. Such a stroke marks nothing new, so it opens that highlight, as a tap does. */
+  const covering = (anchors: Anchor[]) => anchors.length ? readerStore.get().annotations.findLast((a) => !a.note
+    && anchors.every((x) => a.anchors.some((y) => y.blockId === x.blockId && y.start <= x.start && x.end <= y.end))) : undefined
 
   const openHighlight = (annotation: Annotation) => {
     clearSelection()
@@ -581,9 +604,11 @@ export default function Reader() {
   }
   const addHighlight = (anchors: Anchor[]) => {
     const annotation = makeAnnotation(anchors, readerStore.get().preferences.highlightStyle)
-    readerStore.update((s) => ({ ...s, annotations: [...s.annotations, annotation] }))
-    setRemoved(null)
-    setToast('Highlighted. Tap it to change or remove it.')
+    // A stroke over a highlight already there joins it, so highlights never pile up.
+    readerStore.update((s) => ({ ...s, annotations: mergeHighlights([...s.annotations, annotation]) }))
+    setUndo(null)
+    if (!hinted.current) setToast('Highlighted. Tap a highlight to change it, or use the eraser to remove it.')
+    hinted.current = true
   }
   const restyle = (annotation: Annotation, color: HighlightStyle) => {
     const next = { ...annotation, color }
@@ -593,20 +618,35 @@ export default function Reader() {
     }))
     setActive(next)
   }
+  /** Says what a removal took, and offers to put it back. */
+  const noteRemoval = (taken: Undo, left: Annotation[], message: string) => {
+    const kept = new Set(left.map((a) => a.id))
+    const notes = taken.restore.filter((a) => a.note && !kept.has(a.id)).length
+    setUndo(taken)
+    setToast(`${message}${notes === 1 ? ' Its note was removed too.' : notes ? ` ${notes} notes were removed too.` : ''}`)
+  }
   const removeHighlight = (annotation: Annotation) => {
-    const index = readerStore.get().annotations.findIndex((a) => a.id === annotation.id)
+    const left = readerStore.get().annotations.filter((a) => a.id !== annotation.id)
     readerStore.update((s) => ({ ...s, annotations: s.annotations.filter((a) => a.id !== annotation.id) }))
     setActive(null)
-    setRemoved({ annotation, index: Math.max(0, index) })
-    setToast('Highlight removed.')
+    if (annotation.color !== 'none') { noteRemoval({ restore: [annotation], drop: [] }, left, 'Highlight removed.'); return }
+    setUndo({ restore: [annotation], drop: [] })
+    setToast('Note removed.')
+  }
+  /** The eraser. A click removes every highlight under it, whole. A drag clears only the words it crossed. */
+  const erase = (spans: Anchor[], click: boolean) => {
+    const from = readerStore.get().annotations
+    const result = click ? removeAt(from, spans) : eraseSpans(from, spans)
+    const count = result.undo.restore.length
+    if (!count) return
+    readerStore.update((s) => ({ ...s, annotations: result.annotations }))
+    noteRemoval(result.undo, result.annotations, !click ? 'Highlighting erased.' : count > 1 ? `${count} highlights removed.` : 'Highlight removed.')
   }
   const undoRemove = () => {
-    if (!removed) return
-    const { annotation, index } = removed
-    readerStore.update((s) => s.annotations.some((a) => a.id === annotation.id) ? s
-      : { ...s, annotations: [...s.annotations.slice(0, index), annotation, ...s.annotations.slice(index)] })
-    setRemoved(null)
-    setToast('Highlight restored.')
+    if (!undo) return
+    readerStore.update((s) => ({ ...s, annotations: undoErase(s.annotations, undo) }))
+    setUndo(null)
+    setToast(undo.restore.length > 1 ? 'Highlights restored.' : 'Highlight restored.')
   }
 
   // A drag across the text draws. With touch, a drag that starts sideways draws and one that starts up or down
@@ -619,7 +659,7 @@ export default function Reader() {
     if (!at) return
     if (event.pointerType === 'mouse') event.preventDefault()
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    stroke.current = { pointerId: event.pointerId, from: at, to: at, x: event.clientX, y: event.clientY, moved: false }
+    stroke.current = { pointerId: event.pointerId, from: at, to: at, x: event.clientX, y: event.clientY, moved: false, closing: !!active }
     setActive(null)
   }
   const onPenMove = (event: React.PointerEvent<HTMLElement>) => {
@@ -639,20 +679,30 @@ export default function Reader() {
     if (!current || current.pointerId !== event.pointerId) return
     stroke.current = null
     setDrawing(null)
-    // A tap on a highlight opens it. A tap anywhere else marks the word under it.
-    const hit = !current.moved ? annotationAt(current.from) : undefined
-    if (hit) { openHighlight(hit); return }
     const anchors = strokeAnchors(current.from, current.to)
+    if (erasing) {
+      // A click in the space between two words of a highlight still removes it.
+      const { blockId, offset } = current.from
+      if (!current.moved) erase(anchors.length ? anchors : [{ blockId, start: offset, end: offset + 1, quote: '' }], true)
+      else if (anchors.length) erase(anchors, false)
+      return
+    }
+    // A tap on a highlight opens it, and so does a stroke that stays inside one.
+    const hit = current.moved ? covering(anchors) : annotationAt(current.from)
+    if (hit) { openHighlight(hit); return }
+    // With a highlight's bar open, a tap elsewhere only puts the bar away. Otherwise a tap marks the word under it.
+    if (!current.moved && current.closing) return
     if (anchors.length) addHighlight(anchors)
   }
   const onPenCancel = () => {
     stroke.current = null
     setDrawing(null)
   }
-  /** Without the Highlighter, a tap on a highlight opens its bar. */
+  /** Without the Highlighter, a tap on a highlight opens its bar. A note's mark opens its note whichever tool is in hand. */
   const onTextClick = (event: React.MouseEvent<HTMLElement>) => {
-    if (pen || !window.getSelection()?.isCollapsed) return
-    const id = (event.target as Element).closest<HTMLElement>('[data-annotation]')?.dataset.annotation
+    const target = event.target as Element
+    if (!target.closest('.reader-note') && (pen || !window.getSelection()?.isCollapsed)) return
+    const id = target.closest<HTMLElement>('[data-annotation]')?.dataset.annotation
     const hit = id ? readerStore.get().annotations.find((a) => a.id === id) : undefined
     if (hit) openHighlight(hit)
   }
@@ -677,7 +727,12 @@ export default function Reader() {
     root.dataset.font = prefs.font
     root.dataset.contents = prefs.contentsOpen ? 'open' : 'closed'
   }, [hydrated, prefs.font, prefs.contentsOpen])
-  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-pen', pen) }, [pen])
+  // The stylesheet turns off text selection and sets the cursor for the tool in hand.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (pen) root.dataset.pen = erasing ? 'erase' : 'draw'
+    else delete root.dataset.pen
+  }, [pen, erasing])
 
   // Returning readers land on their saved paragraph before the page shows. A ?page link has been applied by now,
   // so it leaves the address bar, and a bookmark made later opens the saved place.
@@ -697,9 +752,9 @@ export default function Reader() {
 
   useEffect(() => {
     if (!toast) return
-    const timer = setTimeout(() => { setToast(''); setRemoved(null) }, removed ? 7000 : 4000)
+    const timer = setTimeout(() => { setToast(''); setUndo(null) }, undo ? 7000 : 4000)
     return () => clearTimeout(timer)
-  }, [toast, removed])
+  }, [toast, undo])
 
   // Escape puts the Highlighter down and closes a highlight's bar, whatever the shortcut setting.
   useEffect(() => {
@@ -707,6 +762,7 @@ export default function Reader() {
       if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
       setActive(null)
       setPen(false)
+      setErasing(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -835,27 +891,33 @@ export default function Reader() {
   </div>
 
   const activeEnd = active && !editing && !panel ? active.anchors.findLast((a) => slices.some((s) => s.block.id === a.blockId))?.blockId : null
-  const highlightBar = active && <div className="selection-bar highlight-bar" role="toolbar" aria-label="Highlight" onMouseDown={(event) => event.preventDefault()}>
-    {HIGHLIGHT_STYLES.map((style) => <button key={style} className="style-swatch" aria-label={STYLE_NAMES[style]} aria-pressed={active.color === style}
+  // A note on a whole paragraph has no highlight, so its bar has no styles.
+  const plainNote = active?.color === 'none'
+  const highlightBar = active && <div className="selection-bar highlight-bar" role="toolbar" aria-label={plainNote ? 'Note' : 'Highlight'} onMouseDown={(event) => event.preventDefault()}>
+    {!plainNote && HIGHLIGHT_STYLES.map((style) => <button key={style} className="style-swatch" aria-label={STYLE_NAMES[style]} aria-pressed={active.color === style}
       onClick={() => restyle(active, style)}><span className={`hl hl-${style}`}>Aa</span></button>)}
     <button aria-label={active.note ? 'Edit note' : 'Add note'} onClick={() => { const annotation = active; setActive(null); stop(); setEditing(annotation) }}>
       <NotebookPen size={18} aria-hidden="true" /><span className="bar-text">{active.note ? 'Edit note' : 'Add note'}</span></button>
-    <button aria-label="Remove highlight" onClick={() => removeHighlight(active)}><Trash2 size={18} aria-hidden="true" /><span className="bar-text">Remove</span></button>
+    <button aria-label={plainNote ? 'Remove note' : 'Remove highlight'} onClick={() => removeHighlight(active)}><Trash2 size={18} aria-hidden="true" /><span className="bar-text">Remove</span></button>
     <button className="selection-icon" aria-label="Close" onClick={() => setActive(null)}><X size={18} aria-hidden="true" /></button>
   </div>
   const penTools = (where: string) => <div className={`pen-tools pen-tools-${where}`} role="toolbar" aria-label="Highlighter">
-    <span className="pen-hint"><Highlighter size={17} aria-hidden="true" /><span>Drag across words</span></span>
+    <span className="pen-hint">
+      {erasing ? <Eraser size={17} aria-hidden="true" /> : <Highlighter size={17} aria-hidden="true" />}
+      <span>{erasing ? 'Tap a highlight, or drag across words' : 'Drag across words'}</span>
+    </span>
     {HIGHLIGHT_STYLES.map((style) => <button key={style} className="style-swatch" aria-label={`New highlights in ${STYLE_NAMES[style]}`}
-      aria-pressed={prefs.highlightStyle === style} onClick={() => updatePrefs({ highlightStyle: style })}><span className={`hl hl-${style}`}>Aa</span></button>)}
-    <button className="pen-done" onClick={() => setPen(false)}>Done</button>
+      aria-pressed={!erasing && prefs.highlightStyle === style} onClick={() => { setErasing(false); updatePrefs({ highlightStyle: style }) }}><span className={`hl hl-${style}`}>Aa</span></button>)}
+    <button className="pen-eraser" aria-label="Eraser" aria-pressed={erasing} onClick={() => { setErasing((on) => !on); setActive(null) }}><Eraser size={18} aria-hidden="true" /><span className="bar-text">Eraser</span></button>
+    <button className="pen-done" onClick={closePen}>Done</button>
   </div>
   const toggleContents = () => {
     if (window.matchMedia('(min-width: 1200px)').matches) updatePrefs({ contentsOpen: !prefs.contentsOpen })
     else openPanel('contents')
   }
-  // The text the voice and the page show, plus the highlight being drawn.
+  // The highlights the page shows, plus the stroke in progress: a highlight being drawn, or words under the eraser.
   const shownAnnotations = drawing?.length
-    ? [...state.annotations, { ...makeAnnotation(drawing, prefs.highlightStyle), id: DRAWING }]
+    ? [...state.annotations, { ...makeAnnotation(drawing, prefs.highlightStyle), id: erasing ? ERASING : DRAWING }]
     : state.annotations
 
   return <div className="app">
@@ -879,9 +941,7 @@ export default function Reader() {
         </button>
         <button className="icon-btn" aria-label="Previous paragraph" onClick={() => stepParagraph(-1)}><SkipBack size={17} aria-hidden="true" /></button>
         <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={17} aria-hidden="true" /></button>
-        <div className="speeds" role="group" aria-label="Reading speed">
-          {RATES.map((rate) => <button key={rate} className="speed" aria-pressed={prefs.rate === rate} onClick={() => setRate(rate)}>{rate}×</button>)}
-        </div>
+        <RateSlider rate={prefs.rate} onChange={setRate} />
         <p className="dock-status" id="read-aloud-status">{status}</p>
         {pen && penTools('row')}
       </section>
@@ -973,7 +1033,7 @@ export default function Reader() {
 
     {panel && !editing && <Modal key={panel} title={PANEL_TITLES[panel]} wide={panel === 'notes'} onClose={() => changePanel(null)}>
       {panel === 'contents' && <Contents page={page} done={pagesDone} onPage={(p) => goTo(p, { focus: true })} onSource={() => changePanel('source')} heading={false} />}
-      {panel === 'settings' && <SettingsPanel prefs={prefs} onChange={(patch) => patch.rate ? setRate(patch.rate) : updatePrefs(patch)} />}
+      {panel === 'settings' && <SettingsPanel prefs={prefs} onChange={(patch) => patch.rate ? setRate(patch.rate) : updatePrefs(patch)} onPreview={stop} />}
       {panel === 'notes' && <NotesList annotations={state.annotations} unreadable={state.unreadable} deleted={deleted}
         onEdit={setEditing} onDelete={deleteAnnotation} onUndo={undoDelete}
         onGo={(a) => goTo(pageAt(a.anchors[0].blockId, a.anchors[0].start), { blockId: a.anchors[0].blockId, offset: a.anchors[0].start, focus: true })} />}
@@ -982,8 +1042,8 @@ export default function Reader() {
     </Modal>}
     {editing && <NoteEditor key={editing.id} annotation={editing} onSave={saveAnnotation} onClose={() => closeEditor(editing)} />}
 
-    <div className={`toast${toast ? ' is-visible' : ''}${toast && removed ? ' has-action' : ''}`} role="status" aria-live="polite">
-      {toast}{toast && removed && <button className="toast-action" onClick={undoRemove}>Undo</button>}
+    <div className={`toast${toast ? ' is-visible' : ''}${toast && undo ? ' has-action' : ''}`} role="status" aria-live="polite">
+      {toast}{toast && undo && <button className="toast-action" onClick={undoRemove}>Undo</button>}
     </div>
   </div>
 }
