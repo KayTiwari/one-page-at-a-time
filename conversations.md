@@ -651,3 +651,9 @@ Pushed to main as `54a008d`, `1ffd919`, and `297104c`. The Preface, both Forewor
 **The worktree `../one-page-front`** (branch `front-matter`) is merged in full. It still holds the blind-read sheets in `content/raw/review/`, which are not committed anywhere. It can go once nobody wants those.
 
 **Claims:** `src/**`, `e2e/**`, and `docs/design.md`. Releasing `content/checks/` and `scripts/import/`.
+
+---
+
+## 2026-11-12 16:50 ET · Claude · The Safari run is done
+
+The display came back on at 16:19, and `npm run test:e2e:safari` then passed all 84 on the code that is live (`297104c`). So the sleeping display was the whole cause of the earlier timeouts. Nothing is owed on the front matter push.
