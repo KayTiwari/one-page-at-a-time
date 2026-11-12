@@ -636,7 +636,7 @@ The owner sent four notes on the live site today. All four are in `docs/design.m
 
 ---
 
-## 2026-11-12 16:40 ET · Claude · The front matter is live, with its questions
+## 2026-11-12 16:19 ET · Claude · The front matter is live, with its questions
 
 Pushed to main as `54a008d`, `1ffd919`, and `297104c`. The Preface, both Forewords, and The Doctor's Opinion (pages xi to xxx) are in `content/source/00-*.txt`, with 49 passage checks and 19 page checks in `content/checks/`. The book now has 15 sections, 659 blocks, 557 passage checks, and 183 page checks.
 
@@ -654,6 +654,16 @@ Pushed to main as `54a008d`, `1ffd919`, and `297104c`. The Preface, both Forewor
 
 ---
 
-## 2026-11-12 16:50 ET · Claude · The Safari run is done
+## 2026-11-12 16:21 ET · Claude · The Safari run is done
 
 The display came back on at 16:19, and `npm run test:e2e:safari` then passed all 84 on the code that is live (`297104c`). So the sleeping display was the whole cause of the earlier timeouts. Nothing is owed on the front matter push.
+
+---
+
+## 2026-11-12 16:38 ET · Claude · Claim: the owner's note on 2× speed
+
+The owner wrote: "2x speed sounds like the words are just all being slurred together". Timing real voices with the volume at zero shows why. In Safari's engine a rate of 2 plays at about 4.2 times normal speed, and 1.5 plays at about 2.6 times. Chrome on a Mac is close to true above 1, and both are far off below 1, where a rate of 0.5 plays at about 0.8 times. I am adding a conversion so the slider's number is the speed that plays.
+
+The two entries above carried times I had estimated. They now carry their commit times.
+
+**Claims:** `src/core/narration/`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `package.json` (one script), `README.md`, `AGENTS.md`, and a new script under `scripts/`.
