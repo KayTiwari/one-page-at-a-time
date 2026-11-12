@@ -114,6 +114,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | Speed as a slider from half speed to double (note 11) | Done on November 12 |
 | A voice list with every English voice on the device, a sample of each, and better ranking (note 9) | Done on November 12 |
 | Better voices than the device has: recorded narration (note 9) | Waiting on the owner's decision |
+| Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 
 ## How it was built
 
@@ -124,7 +125,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 - The word under the pointer is found from the element there, since every word is its own element. A caret position rounds to the nearest gap between letters, which gave the next word for the last half of a word's last letter.
 - The pointer shows the tool in hand: a marker or an eraser, drawn in black over white so it reads on every theme.
 - Safari takes focus off a button as a press begins. The paragraph tools that show on keyboard focus used to hide at that moment and lose the click, so they now stay while pressed.
-- `npm run test:e2e:safari` runs the browser tests in Safari's engine, on a desktop and an iPhone, after `npx playwright install webkit`. The everyday `npm run test:e2e` uses Chrome.
+- `npm run test:e2e:safari` runs the browser tests in Safari's engine, on a desktop and an iPhone, after `npx playwright install webkit`. The everyday `npm run test:e2e` uses Chrome. On a Mac the Safari run needs the display awake: with the screen asleep, Safari's engine sends every click to the root of the page, and every test times out.
 - The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
 - Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.
 - The chapter pictures are in `src/core/content/emblems.ts`: a picture, a line, and its page for each section. `emblems.test.ts` checks that every section has one and that each line is copied exactly from text printed on its page, so a new section, such as the front matter or a story, needs its own. The drawings come from the Lucide icon set (ISC license) and live in `src/components/emblem.tsx`, with every line written as a path of `pathLength` 1. The stylesheet draws them in with a dash offset, so the animation runs from the first paint with nothing measured in script.

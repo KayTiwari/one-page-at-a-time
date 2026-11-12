@@ -83,7 +83,8 @@ export function ChapterEmblem({ sectionId }: { sectionId: string }) {
   if (!emblem) return null
   return <figure className="emblem">
     <span className="ornament emblem-art"><EmblemArt picture={emblem.picture} size={48} line={1.25} /></span>
-    <blockquote className="emblem-quote"><p>{emblem.quote}</p></blockquote>
+    {/* A line that stops before its sentence does says so. */}
+    <blockquote className="emblem-quote"><p>{emblem.quote}{/[.?!”’]$/.test(emblem.quote) ? '' : '…'}</p></blockquote>
     <figcaption className="emblem-source">Page {pageLabel(emblem.page)}</figcaption>
   </figure>
 }

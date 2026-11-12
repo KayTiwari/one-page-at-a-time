@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
+import { pageLabel } from '../src/core/content/page-labels'
 import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
 import { drainVoice, emitVoiceWord, failVoice, finishVoice, startVoice, voiceHistory } from './helpers/voice'
 
@@ -451,7 +452,6 @@ test('a new reader starts at page 1 and moves between chapters from Contents', a
   await openReader(page, { path: '/' })
   await expect(page.getByRole('article', { name: 'Page 1', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Bill’s Story', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Previous page', exact: true })).toBeDisabled()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await openChapter(page, 'How It Works')
   await expect(page.getByRole('article', { name: 'Page 58', exact: true })).toBeVisible()
@@ -459,10 +459,34 @@ test('a new reader starts at page 1 and moves between chapters from Contents', a
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await openChapter(page, 'A Vision for You')
   await expect(page.getByRole('article', { name: 'Page 151', exact: true })).toBeVisible()
-  await expect((await showContents(page)).locator('.toc-row')).toHaveCount(11)
+  await expect((await showContents(page)).locator('.toc-row')).toHaveCount(15)
   await expect(page.getByRole('group', { name: 'Pages 151 to 164', exact: true }).last()).toBeVisible()
   await expect(page.getByText('Page 151 of 164', { exact: true }).last()).toBeVisible()
   expect((await savedState(page)).page).toBe(151)
+})
+
+test('the front matter comes before page 1, in Contents, by turning back, and by a page link', async ({ page }) => {
+  await openReader(page, { path: '/' })
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'Page xxx', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The Doctor’s Opinion', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'Page 1', exact: true })).toBeVisible()
+  await openChapter(page, 'Preface')
+  await expect(page.getByRole('article', { name: 'Page xi', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous page', exact: true })).toBeDisabled()
+  await expect(page.getByRole('figure')).toContainText('every alcoholic reader may find a reflection of him or herself in it.')
+  const contents = await showContents(page)
+  await expect(contents.getByText('Front matter', { exact: true })).toBeVisible()
+  await expect(contents.getByText('Page xi, before page 1', { exact: true })).toBeVisible()
+  expect((await savedState(page)).page).toBe(-989)
+  // The blank page xxii is skipped, and a link can name a page in roman numerals.
+  await page.goto('/?page=xxi')
+  await ready(page)
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.getByRole('article', { name: 'Page xxiii', exact: true })).toBeVisible()
+  await expect(page.getByRole('figure')).toContainText('I earnestly advise every alcoholic to read this book through')
+  await expect(page.locator(checkSelector('page:xxiii'))).toBeVisible()
 })
 
 test('page keys and buttons cross from one chapter into the next', async ({ page }) => {
@@ -514,7 +538,8 @@ test('a highlight saved by the one-chapter build still shows', async ({ page }) 
 test('every chapter asks its questions on its first and last page', async ({ page }) => {
   await openReader(page, { path: '/' })
   for (const chapter of chapters) {
-    for (const number of [chapter.firstPage, chapter.lastPage]) {
+    // Front matter pages are numbered in roman numerals, in links, labels, and check ids alike.
+    for (const number of [chapter.firstPage, chapter.lastPage].map(pageLabel)) {
       await page.goto(`/?page=${number}`)
       await ready(page)
       await expect(page.getByRole('article', { name: `Page ${number}`, exact: true })).toBeVisible()
@@ -756,7 +781,7 @@ test('a chapter opens with its picture and the line it is drawn from, and Conten
   await expect(page.getByRole('figure')).toHaveCount(0)
   await openChapter(page, 'There Is a Solution')
   await expect(page.getByRole('figure')).toContainText('We are like the passengers of a great liner')
-  await expect((await showContents(page)).locator('.toc-art svg')).toHaveCount(11)
+  await expect((await showContents(page)).locator('.toc-art svg')).toHaveCount(15)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 

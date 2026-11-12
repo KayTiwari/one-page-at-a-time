@@ -1,6 +1,6 @@
 # One Page at a Time
 
-A reader for the basic text of the Big Book, chapters 1 to 11 (printed pages 1 to 164), with optional read-aloud word highlighting and a short comprehension check after each passage and each printed page. The name is set in `src/core/brand.ts`.
+A reader for the basic text of the Big Book: the Preface, both Forewords, The Doctor's Opinion, and chapters 1 to 11 (printed pages xi to xxx and 1 to 164), with optional read-aloud word highlighting and a short comprehension check after each passage and each printed page. The name is set in `src/core/brand.ts`.
 
 ## Run locally
 
@@ -15,10 +15,10 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 
 ## What it does
 
-- **Reading.** The printed page is the unit: the page number on each page, Previous and Next page, and a contents list of the eleven chapters with a page grid for the one being read. Each chapter opens with a line picture drawn from one of its own images, with the line of the book it comes from, and the same picture marks it in Contents. A new reader starts on page 1. A `?page=N` link opens that page once, and a notice offers your saved page if it differs. A paragraph that crosses a page break is marked where it continues.
+- **Reading.** The printed page is the unit: the page number on each page, Previous and Next page, and a contents list of the front matter and the eleven chapters, with a page grid for the one being read. Each chapter opens with a line picture drawn from one of its own images, with the line of the book it comes from, and the same picture marks it in Contents. A new reader starts on page 1. A `?page=N` link opens that page once, and a notice offers your saved page if it differs. A paragraph that crosses a page break is marked where it continues.
 - **Listening.** Browser speech, one sentence at a time. Voices that report word timing get word highlighting. Voices that do not get sentence highlighting from each sentence's real start and end events, so no timing is invented. Speed is a slider from half speed to double. Settings lists every English voice on the device, best first, with a button to hear each, and "Automatic" follows the best one found. The voices are the device's own, so their quality depends on the device. Narration reads on from one chapter into the next and stops at the end of page 164.
-- **Checks.** 508 passage checks and 164 page checks, three options each. One tap answers. The explanation appears and the supporting line is underlined in the text. Settings offer "After each paragraph", "At the end of each page", or "Off". Any check can be skipped. Completion is saved and nothing is scored.
-- **Passages.** A passage is usually one paragraph. A paragraph under 40 words shares a check with the one after it, and a list, the inventory table, or lines of verse share one with the sentence that introduces them. That is why 585 paragraphs and list items carry 508 checks.
+- **Checks.** 557 passage checks and 183 page checks, three options each. One tap answers. The explanation appears and the supporting line is underlined in the text. Settings offer "After each paragraph", "At the end of each page", or "Off". Any check can be skipped. Completion is saved and nothing is scored.
+- **Passages.** A passage is usually one paragraph. A paragraph under 40 words shares a check with the one after it, and a list, the inventory table, or lines of verse share one with the sentence that introduces them. That is why 659 paragraphs and list items carry 557 checks.
 - **Narration and checks together.** In "After each paragraph" mode narration stops at an unanswered check and Continue resumes it. In the other modes it reads on across pages.
 - **Highlights and notes.** Turn on the Highlighter and drag across words, or select text to highlight it, add a note, or read aloud from there. The Highlighter's eraser removes a highlight with a click and clears only the words it is dragged across. Tapping a highlight changes its style, adds a note, or removes it. Every removal offers Undo. Highlights that overlap join into one. A note on a whole paragraph highlights nothing and shows as a small mark at its end. Notes lists everything, with a link back to each passage. Deleting offers Undo, and the note editor asks before discarding typed text.
 - **Look.** Five themes (Paper, Warm, Night, Dusk, and Match system) and three typefaces, in Settings. `docs/design.md` has the design and the owner's notes behind it.
@@ -29,8 +29,8 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 
 ## Content and rights
 
-- The text is `content/source/01-bills-story.txt` to `11-a-vision-for-you.txt`: chapters 1 to 11 with the page numbers of the second edition of 1955, which later editions kept. The edition's ten footnotes are in the text as `@note` lines, and Settings has a switch that shows them, off by default.
-- It was merged from three public transcriptions. Every place where they differed was checked against Internet Archive scans of two second edition printings, and all 153 page starts were confirmed against the scans' running heads. `docs/text-review.md` has the method, each correction with its evidence, and the limits. `scripts/import/` holds the tools and the decision record.
+- The text is `content/source/00-1-preface.txt` to `11-a-vision-for-you.txt`: the front matter (pages xi to xxx) and chapters 1 to 11 (pages 1 to 164), with the page numbers of the second edition of 1955, which later editions kept. The edition's ten footnotes are in the text as `@note` lines, and Settings has a switch that shows them, off by default.
+- The chapters were merged from three public transcriptions. Every place where they differed was checked against Internet Archive scans of two second edition printings, and all 153 page starts were confirmed against the scans' running heads. The front matter was built from one transcription, with 25 corrections. Then both scans were searched for every stretch of the whole text, which they answered for 95% of it, and each difference was read. `docs/text-review.md` has the method, each correction with its evidence, and the limits. `scripts/import/` holds the tools and the decision record.
 - A.A.W.S. states that the first and second editions are public domain in the United States only, and asks for permission before any Internet posting of any edition. A public deployment needs a distribution decision first: see `docs/distribution.md`.
 - Questions and explanations are written for this app. They live in `content/checks/`, one file per chapter, and `content/checks/AUTHORING.md` has the rules and the review process. Each chapter's checks were answered by a second reader who had not seen the answer key. `docs/checks-review.md` has the results and the limits: every writer and reader so far was a language model.
 - This project is not affiliated with or endorsed by Alcoholics Anonymous World Services, Inc.
@@ -43,7 +43,7 @@ npm run lint
 npm test          # unit tests, content validation, and house copy rules
 npm run build
 npm run test:e2e  # Playwright flows in e2e/, in Chrome
-npm run test:e2e:safari  # the same flows in Safari's engine, after: npx playwright install webkit
+npm run test:e2e:safari  # the same flows in Safari's engine, after: npx playwright install webkit. On a Mac it needs the display awake.
 ```
 
 Working on checks:

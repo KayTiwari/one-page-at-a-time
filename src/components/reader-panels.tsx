@@ -15,7 +15,9 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
   page: number; done: Set<number>; onPage: (page: number) => void; onSource: () => void; heading?: boolean
 }) {
   const doneNote = useId()
-  const at = pages.indexOf(page) + 1
+  // Progress counts the numbered pages, as its words do. The front matter comes before page 1, so there it is empty.
+  const numbered = pages.filter((p) => p > 0)
+  const share = page > 0 ? (numbered.indexOf(page) + 1) / numbered.length : 0
   const groups = [...new Set(book.map((section) => section.group))]
   return <nav className="contents" aria-label="Contents">
     {heading && <p className="label">Contents</p>}
@@ -45,7 +47,7 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
     </div>)}
     <div className="progress">
       <p>{page > 0 ? `Page ${pageLabel(page)} of ${pageLabel(lastPage)}` : `Page ${pageLabel(page)}, before page 1`}</p>
-      <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(at / pages.length) * 100}%` }} /></div>
+      <div className="progress-bar" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></div>
     </div>
     <button className="btn-text" onClick={onSource}>Source and edition</button>
     <span id={doneNote} hidden>Page question done</span>
@@ -315,8 +317,8 @@ export function ShortcutsPanel({ enabled }: { enabled: boolean }) {
 
 export function SourcePanel() {
   return <div className="source">
-    <p>The text is chapters 1 to 11 of <cite>Alcoholics Anonymous</cite>, pages 1 to 164, with the page numbers of the second edition of 1955, which later editions kept.</p>
-    <p>It was put together from three public transcriptions. Every place where they differed was checked against scans of second edition printings held by the Internet Archive. The edition’s footnotes can be turned on in Settings.</p>
+    <p>The text is the Preface, both Forewords, The Doctor’s Opinion, and chapters 1 to 11 of <cite>Alcoholics Anonymous</cite>: pages xi to xxx and pages 1 to 164, with the page numbers of the second edition of 1955, which later editions kept.</p>
+    <p>It was put together from public transcriptions, then compared with scans of two second edition printings held by the Internet Archive. The edition’s footnotes can be turned on in Settings.</p>
     <p>Alcoholics Anonymous World Services, Inc. (A.A.W.S.) states that the first and second editions of the book are in the public domain in the United States only.</p>
     <p>The questions and explanations are written for this app.</p>
     <p>This app is not affiliated with or endorsed by Alcoholics Anonymous World Services, Inc.</p>
