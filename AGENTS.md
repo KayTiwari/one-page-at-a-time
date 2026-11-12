@@ -28,7 +28,8 @@ On November 11, 2026 the owner set this app's own direction, which replaces the 
 - Themes: Paper (white and black), Warm, Night, Dusk, and Match system. Every color is a token, so a theme is one block of tokens.
 - One reading typeface for the whole interface, chosen in Settings. Source Serif is the default.
 - A book column: no frame around the page, paragraphs marked by an indent with no gap between them, a centered chapter opening, and tight spacing. On wide screens the Contents rail retracts.
-- The spoken word is marked in yellow. Readers draw their own highlights, nothing highlights a whole paragraph at once, and tapping a highlight lets the reader change or remove it.
+- The spoken word is marked in yellow. Readers draw their own highlights, and the Highlighter has an eraser. Highlights never stack, nothing highlights a whole paragraph at once, and a note on a paragraph shows as a small mark.
+- Speed is a slider from half speed to double. Voices are the device's own, listed in Settings with a sample of each.
 - Line icons, and a small line illustration per chapter drawn from the book's own images.
 - Short, quiet motion for the chrome only, and none under reduced motion. The reading column stays still except the spoken-word mark.
 - Square corners and 1px hairlines. Never: gradients, blurred shadows or backdrop blur, sparkle or star glyphs, or rounded pill buttons.
@@ -41,5 +42,5 @@ On November 11, 2026 the owner set this app's own direction, which replaces the 
 
 ## Verification
 
-- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` must pass. `npm run test:e2e` covers the reading flows.
+- `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` must pass. `npm run test:e2e` covers the reading flows in Chrome, and `npm run test:e2e:safari` in Safari's engine. Run both after changing how the text takes a pointer, a selection, or focus.
 - Do not take screenshots for review. The owner reviews at localhost.

@@ -15,6 +15,13 @@ In the owner's words, in the order they came:
 7. "in fact, I'm thinking we have multiple themes, this white/black mode could be one, one thats dark mode, one that's easy on eyes with blue light, etc." The owner shared a mock of the white and black theme, described under "The book look" below.
 8. "make sure you're adding all these suggestions to the md files too"
 
+On November 12, 2026, after the first round went live:
+
+9. "we need a better reading voice and many different kinds to choose from"
+10. "highlighting 'remove' not working, just highlighted the entire section" (with a picture of page 1: its first paragraph highlighted from end to end, and the highlight's bar open)
+11. "make speed a whole spectrum"
+12. "do remove as an eraser you can click with, same as highlighter"
+
 ## The book look
 
 From the owner's mock of the white and black theme:
@@ -54,9 +61,18 @@ Settings has a reading font: Source Serif (the default), Literata, and Atkinson 
 ## Highlighting
 
 - The reader draws highlights. Turn on the Highlighter, then drag across words. A highlight snaps to whole words and can run across paragraphs on one page. Selecting text and choosing Highlight still works.
-- Nothing highlights a whole paragraph at once.
-- Tapping a highlight opens a bar with its style, its note, and Remove. Remove offers Undo.
-- A new highlight takes the last style the reader chose. Adding a note where a highlight already is opens that highlight, with its own style.
+- The Highlighter has an eraser beside its three marker styles (note 12). With the eraser in hand, a click on a highlight removes it whole, and a drag clears only the words it crosses, which can leave a highlight on either side. Every removal offers Undo.
+- Highlights never stack. A stroke over a highlight joins it, in the newer style. So one removal always clears what the reader sees (note 10). Saved highlights that an earlier build piled on one paragraph become one when they are read.
+- Nothing highlights a whole paragraph at once. A note on a paragraph, from the button beside it, highlights nothing: it shows as a small mark at the end of the paragraph, and the mark opens the note. Saving it with nothing written saves nothing. (Until November 12 that button highlighted the whole paragraph, even with no note, which is what note 10 shows.)
+- Tapping a highlight opens a bar with its style, its note, and Remove. Only one bar shows at a time: selecting text puts the highlight's bar away. With a bar open, a tap elsewhere only closes it.
+- A new highlight takes the last style the reader chose.
+- A note on drawn or selected text keeps its highlight, and a small mark follows its last word.
+
+## Listening
+
+- Speed is a slider from half speed to double, in steps of 0.05 (note 11). It sits beside Listen, and in Settings on phones. The number beside it shows the speed and sets it back to 1×. The voice takes a new speed when the thumb rests.
+- Voices (note 9). The voices are the device's own, so how good they are depends on the device. Settings lists every English voice it finds under the place its accent is from, best first, each with a button to hear it read a line. Premium, Natural, and Enhanced voices rank first. Apple's older robotic voices sit in a group of their own at the end, and novelty voices are left out. Automatic follows the best voice found. A line under the list says where that device keeps its better voices.
+- What the list cannot do is add voices a device does not have. The owner's Mac offers one plain US voice, five plain voices with other accents, and the robotic ones. Truly better voices on every device, with many kinds to choose from, means the app carrying its own recorded narration: each paragraph read ahead of time by a natural voice, with the timing of every word, so the word highlight is exact everywhere. That needs the owner's decision on the voices, the cost, and where the audio is kept. It is not built.
 
 ## Motion and pictures
 
@@ -93,12 +109,22 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | Themes, reading font, book layout, retractable Contents | Done on November 11 |
 | Motion for Contents, the page grid, dialogs, page turns, and checks | Done on November 11 |
 | Line icons across the interface and a line picture per chapter | Done on November 11 |
+| Remove that works: highlights never stack, and a paragraph note highlights nothing (note 10) | Done on November 12 |
+| An eraser beside the Highlighter's styles (note 12) | Done on November 12 |
+| Speed as a slider from half speed to double (note 11) | Done on November 12 |
+| A voice list with every English voice on the device, a sample of each, and better ranking (note 9) | Done on November 12 |
+| Better voices than the device has: recorded narration (note 9) | Waiting on the owner's decision |
 
 ## How it was built
 
 - Themes are blocks of tokens at the top of `src/app/globals.css`, chosen by `data-theme` on the page. The layout script sets it before first paint, with `data-font` for the typeface and `data-contents` for the rail.
 - The Highlighter is a toggle in the header, or in the bottom bar on phones. Its controls sit in the listen row or the bottom bar, so nothing floats over the text. A drag snaps to whole words through `caretPositionFromPoint`. With touch, a drag that starts sideways draws and one that starts up or down scrolls, because the text allows vertical panning only while the Highlighter is on.
-- A tap on a highlight opens a bar with Gold, Ink, Dotted, a note, and Remove. Remove puts Undo in the notice at the top.
+- A tap on a highlight opens a bar with Gold, Ink, Dotted, a note, and Remove. Remove puts Undo in the notice at the top. Only Undo in that notice takes a tap, so the notice never blocks the text under it.
+- The rules for highlights are in `src/core/highlights.ts`, with unit tests: joining highlights that overlap, removing the ones under a click, and cutting a stretch of words out of them. `decodeState` joins saved highlights as it reads them. A note on a paragraph is saved with the style `none`.
+- The word under the pointer is found from the element there, since every word is its own element. A caret position rounds to the nearest gap between letters, which gave the next word for the last half of a word's last letter.
+- The pointer shows the tool in hand: a marker or an eraser, drawn in black over white so it reads on every theme.
+- Safari takes focus off a button as a press begins. The paragraph tools that show on keyboard focus used to hide at that moment and lose the click, so they now stay while pressed.
+- `npm run test:e2e:safari` runs the browser tests in Safari's engine, on a desktop and an iPhone, after `npx playwright install webkit`. The everyday `npm run test:e2e` uses Chrome.
 - The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
 - Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.
 - The chapter pictures are in `src/core/content/emblems.ts`: a picture, a line, and its page for each section. `emblems.test.ts` checks that every section has one and that each line is copied exactly from text printed on its page, so a new section, such as the front matter or a story, needs its own. The drawings come from the Lucide icon set (ISC license) and live in `src/components/emblem.tsx`, with every line written as a path of `pathLength` 1. The stylesheet draws them in with a dash offset, so the animation runs from the first paint with nothing measured in script.

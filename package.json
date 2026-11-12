@@ -20,7 +20,8 @@
     "content:worksheets": "node --experimental-strip-types scripts/worksheets.ts",
     "checks:drafts": "vitest run src/core/content/drafts.test.ts",
     "checks:quiz": "node --experimental-strip-types scripts/check-quiz.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:safari": "SAFARI=1 playwright test --project=safari --project=iphone"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
