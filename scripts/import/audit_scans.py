@@ -130,6 +130,7 @@ for key, answers in cache.items():
         fragments += len(answers)
         elsewhere += len(answers)  # asked about a part of the book this text does not hold
         continue
+    placed = []  # the fragments of this answer that line up with the text
     for fragment in answers:
         fragments += 1
         text = tidy(fragment)
@@ -165,9 +166,23 @@ for key, answers in cache.items():
         # Compare only between the first and last solid match. Fragments begin and end mid-sentence.
         a0, a1 = blocks[0].a, blocks[-1].a + blocks[-1].size
         b0, b1 = blocks[0].b, blocks[-1].b + blocks[-1].size
-        if sum(b.size for b in blocks) < 0.9 * (a1 - a0) or a1 - a0 < 0.7 * len(theirs):
+        same = sum(b.size for b in blocks)
+        if same < 0.9 * (a1 - a0) or a1 - a0 < 0.7 * len(theirs):
             unplaced += 1  # the phrase also occurs outside these chapters, and this is that other place
             continue
+        placed.append(dict(text=text, theirs=theirs, at=at, low=low, region=region, a0=a0, a1=a1, b0=b0, b1=b1,
+                           exact=same / (a1 - a0), start=low + b0, end=low + b1))
+    # One search can answer from two places that print nearly the same words: the Foreword to the Second Edition
+    # quotes page 162, with one word changed. When two fragments of an answer land on the same stretch of the text,
+    # the one that reads closer to the text is the one printed there, and the other belongs to the other place.
+    kept = []
+    for candidate in sorted(placed, key=lambda c: -c['exact']):
+        if any(min(candidate['end'], k['end']) - max(candidate['start'], k['start']) > 0.5 * (candidate['end'] - candidate['start']) for k in kept):
+            elsewhere += 1
+            continue
+        kept.append(candidate)
+    for c in kept:
+        text, theirs, at, low, region, a0, a1, b0, b1 = (c[name] for name in ('text', 'theirs', 'at', 'low', 'region', 'a0', 'a1', 'b0', 'b1'))
         covered[scan].update(range(low + b0, low + b1))
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, theirs[a0:a1], region[b0:b1], autojunk=False).get_opcodes():
             if tag == 'equal':

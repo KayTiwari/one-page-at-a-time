@@ -340,16 +340,29 @@ Places where B differs and A stands. Most are typing slips in B.
 
 ## What the scans show beyond the conflicts
 
-`sweep_scans.py` searched both scans for every stretch of pages 1 to 164, and each answer brought back about ninety characters of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers 95% of the text in at least one scan and 95% in both. An answer is placed only on or beside the page its words were taken from, because the search can answer from another page that prints the same words: the Foreword to the Second Edition quotes page 162, and later chapters repeat the wording of the Steps list.
+`sweep_scans.py` searched both scans for every stretch of the text, pages xi to xxx and 1 to 164, and each answer brought back about ninety characters of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers 95% of the text in at least one scan and 94% in both. An answer is placed only on or beside the page its words were taken from, because the search can answer from another page that prints the same words: the Foreword to the Second Edition quotes page 162, and later chapters repeat the wording of the Steps list.
 
 - **Decisions.** 212 of the 231 readings settled by a scan are printed that way in both scans. 3 more sit beside one of the differences below. The other 16 are in the Steps list and the table on pages 59 and 65, where the scan text runs the columns together.
 - **Two printings.** The scans differ from each other, so they are two printings of the second edition. `alcoholicsanonym1955vari` is the earlier. It prints "whiskey" (page 6), "a power greater than myself" (page 10), "a Power Greater Than Ourselves" (page 45), "a Program of Recovery" (page 59), "as the result of those steps" (page 60), step names in lower case ("step four", "steps eight and nine"), and "Fellowship" with a capital on pages 152 to 164. `alcoholicsanonym0000vari_x2p4` prints "whisky", "Power", "Power greater than ourselves", "program of recovery", "these steps", "Step Four", and "fellowship", as the three transcriptions do. The text follows the later printing wherever the two are known to differ.
 - **One correction.** Page 76 read "We have then completed Step Seven." Both scans print "step seven" in lower case, though the later printing capitalizes Step Six and Steps Eight and Nine on the same page, so the text follows them.
 - **One difference from both scans.** Page 92 reads "protegé" in both, and "protégé" here and in all three transcriptions. Character recognition often drops accents, so the scans may not show what is printed. The standard spelling stays because a voice reads it correctly.
-- **The rest.** 85 short differences are digits, stray marks, single misread letters, and the table on page 65. The longer ones are in the table below with the ones named above. Running heads were removed before comparing.
+- **The rest.** 106 short differences are digits, stray marks, single misread letters, and the table on page 65. The longer ones are in the table below with the ones named above. Running heads were removed before comparing.
 
 | Page | Text | Scan | Which scan | Read as |
 | --- | --- | --- | --- | --- |
+| xi | become the basic text for our Society and has helped such | our society and has helped such | earlier | the earlier printing |
+| xii | Dr. William D. Silkworth, our Society’s great medical | Dr. William D. Silkworth, our society’s great medical | earlier | the earlier printing |
+| xiii | of the first edition in 1939 We, of Alcoholics Anonymous, are more | of the first edition in 1939 WU E, OF Alcoholics | later, other not seen | character recognition, for the small capitals of "We, of" |
+| xiii | designating himself instead as “a member of Alcoholics Anonymous.” | himself instead as “A Member | earlier | the earlier printing |
+| xv | who journeys will find the Fellowship of Alcoholics | who journeys will find the fellowship of | earlier | the earlier printing |
+| xv | the presentation in 1955 of our second edition. In that brief | presentation in 1955 of our Second Edition. In that brief | earlier | the earlier printing |
+| xvi | story of the early days of our Society appears in the next | story of the early days of our society appears in the next | earlier | the earlier printing |
+| xviii | a national institution. Our Society then entered a fearsome | a national institution. Our society then entered a fearsome | earlier | the earlier printing |
+| xix | separately. We had to unify our Fellowship or pass off the | or pass off the | earlier | the earlier printing |
+| xix | woman could be excluded from our Society; that our leaders might | could be excluded from our society; that our leaders might | earlier | the earlier printing |
+| xix | of the greatest assets that our Society has. While the internal | the greatest assets that our society has. While the | earlier | the earlier printing |
+| xxvii | to live for! I must stop, but I cannot! You must help | to live for! I must step, but I | earlier | the earlier printing |
+| xxviii | have one symptom in common: they cannot start drinking | have one symptom in com- mon: They | earlier | the earlier printing |
 | 6 | how it happened. As the whisky rose to my head I told myself | how it happened. As the whiskey rose to my head I told myself | earlier | the earlier printing |
 | 10 | I had always believed in a Power greater than myself. I had | I had always believed in a power greater than my- self. I | earlier | the earlier printing |
 | 12 | of being willing to believe in a Power greater than myself. | in a power greater than myself. | earlier | the earlier printing |
@@ -390,6 +403,38 @@ Places where B differs and A stands. Most are typing slips in B.
 | 161 | thirty miles away has fifteen fellows of Alcoholics Anonymous. | thirty miles away has fifteen Fellows of Alcoholics Anonymous. | earlier | the earlier printing |
 | 164 | will show you how to create the fellowship you crave. Our book | create the Fellowship you crave. * Our book | earlier | the earlier printing |
 
+## Front matter
+
+Pages xi to xxx hold the Preface, the Foreword to the First Edition, the Foreword to the Second Edition, and The Doctor’s Opinion. `front_matter.py` builds them from B, the 12step.org PDF, which follows the second edition on these pages. The PDF has typing slips and drops a line, so 25 corrections are recorded in `scripts/import/front-patches.json`, each with its evidence: what both scans print, or the reading of anonpress.org for a plain typing slip. The sweep and the audit above then covered these pages with the rest. Wherever they saw a corrected place, the scans agree with the correction. The differences they left are in the table above: the earlier printing’s capitals, and one misread line.
+
+| Section | Was | Now | Evidence |
+| --- | --- | --- | --- |
+| Foreword to First Edition | hundred men and woman who | hundred men and women who | anonpress.org/bb/foreword.htm reads "women". |
+| Foreword to First Edition | particularly form those | particularly from those | anonpress.org/bb/foreword.htm reads "from". |
+| Foreword to Second Edition | W ould there be | Would there be | A stray space in the PDF. The same site’s HTML page reads "Would". |
+| The Doctor’s Opinion | treatment if alcoholism | treatment of alcoholism | anonpress.org/bb/docsopin.htm reads "of". |
+| The Doctor’s Opinion | If any fell that | If any feel that | anonpress.org/bb/docsopin.htm reads "feel". |
+| The Doctor’s Opinion | many years if experience | many years of experience | anonpress.org/bb/docsopin.htm reads "of". |
+| The Doctor’s Opinion | rather then continue | rather than continue | anonpress.org/bb/docsopin.htm reads "than". |
+| The Doctor’s Opinion | seemed to a case | seemed to be a case | anonpress.org/bb/docsopin.htm reads "to be a case". |
+| The Doctor’s Opinion | He has lost everything | He had lost everything | anonpress.org/bb/docsopin.htm reads "had". |
+| Preface | a second on describing | a second one describing | Both scans: "and is followed by a second one de- scribing". |
+| Preface | in April 1939. | in April, 1939. | Both scans print a comma after "April". |
+| Preface | Therefore, the first portion | Therefore the first portion | Both scans print no comma after "Therefore". |
+| Foreword to Second Edition | the presentation of 1955 of | the presentation in 1955 of | Both scans: "book and the presentation in 1955 of our second edition". |
+| Foreword to Second Edition | Akron, Ohio in June 1935 | Akron, Ohio, in June 1935 | Both scans print a comma after "Ohio". |
+| Foreword to Second Edition | dependance upon God | dependence upon God | Both scans: "in and dependence upon God". |
+| Foreword to Second Edition | was in full swing, A.A. had become | was in full swing. A.A. had become | Both scans: "The mushrooming process was in full swing. A.A. had become a national". |
+| Foreword to Second Edition | serve but not govern | serve but never govern | Both scans: "serve but never govern; that each group was to". |
+| Foreword to Second Edition | remained that way; 25% | remained that way: 25% | Both scans: "50% got sober at once and remained that way: 25% sobered up after some". |
+| Foreword to Second Edition | cross section of America, and in distant lands, the same democratic evening-up process | cross section of America and, in distant lands, the same democratic evening up process | Both scans: "accurate cross section of America and, in distant lands, the same democratic evening up process is now". |
+| Foreword to Second Edition | with a willingness he had never again up to the moment of his death in 1950. | with a willingness he had never before been able to muster. He sobered, never to drink again up to the moment of his death in 1950. | The PDF drops a line. Both scans: "remedy for his malady with a willingness he had never before been able to muster. He sobered, never to drink again up to the moment of his death in 1950. This seemed to prove that". |
+| The Doctor’s Opinion | work out our solutions on the spiritual | work out our solution on the spiritual | Both scans: "work out our solution on the spiritual as well as an altruistic plane, we favor". anonpress.org reads "solution" too. |
+| The Doctor’s Opinion | most interesting: in fact | most interesting; in fact | Both scans print a semicolon: "most interesting; in fact". |
+| The Doctor’s Opinion | his own diagnosis and deciding | his own diagnosis, and deciding | Both scans print a comma after "diagnosis". |
+| The Doctor’s Opinion | so complex and his depression | so complex, and his depression | Both scans print a comma after "complex". |
+| The Doctor’s Opinion | called “moral psychology”, and | called “moral psychology,” and | Both scans set the comma inside the quotation marks. |
+
 ## Footnotes
 
 B prints 13 footnotes, on pages 16, 25, 27, 34, 47, 104, 121, 150, 155, 156, 161, 162, 164, in the wording of a 1993 printing. The scans were asked what the second edition prints. It has 10: none on pages 16, 104, and 121, and other wording on pages 162 and 164. They are recorded in `scripts/import/footnotes.json` and written into the source as `@note` lines. The reader shows them when Settings turns them on. Where the two printings differ the later one is followed, as in the text. Its page 162 note reads "As of 1971", which dates that scan.
@@ -413,6 +458,6 @@ B prints a line about the death of the writer of chapter 1 at the end of that ch
 
 ## Limits
 
-- The scans were consulted where A and B differ, at page starts, and then for every stretch of pages 1 to 164. The answers cover 95% of the text in at least one scan. The rest is where the search returned nothing.
+- The scans were consulted where A and B differ, at page starts, and then for every stretch of the text. The answers cover 95% of the text in at least one scan. The rest is where the search returned nothing.
 - The scan text comes from character recognition. A verdict was taken only when exactly one of the two readings appeared in it.
 - The scans are catalogued as 1955 and are two different printings. Which printings they are was not established.

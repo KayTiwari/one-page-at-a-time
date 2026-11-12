@@ -27,6 +27,7 @@ MISREAD = {(str(page), scan): reading for (page, scan), reading in {
     (92, 'e'): 'see above', (143, 'S'): 'character recognition, or the earlier printing',
     (147, ''): 'character recognition', (149, 'i'): 'character recognition, a stray mark',
     (152, 'F'): 'the earlier printing', (153, ''): 'character recognition, for "learn"',
+    ('xiii', 'UEOF'): 'character recognition, for the small capitals of "We, of"',
 }.items()}
 
 KINDS = {'word': 'wording', 'punct': 'punctuation', 'space': 'spacing', 'dash': 'dashes', 'case': 'capitals',
@@ -128,8 +129,8 @@ if audit:
     decided = audit['decisions']
     by_scan = sum(count for outcome, count in decided.items() if outcome != 'decided by hand')
     lines += ['## What the scans show beyond the conflicts', '',
-              f"`sweep_scans.py` searched both scans for every stretch of pages 1 to 164, and each answer brought back about ninety characters "
-              f"of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers {share(audit['either'])} of the text in at "
+              f"`sweep_scans.py` searched both scans for every stretch of the text, pages xi to xxx and 1 to 164, and each answer brought back "
+              f"about ninety characters of scanned text. `audit_scans.py` lines all of it up with the finished text. It covers {share(audit['either'])} of the text in at "
               f"least one scan and {share(audit['both'])} in both. An answer is placed only on or beside the page its words were taken from, "
               "because the search can answer from another page that prints the same words: the Foreword to the Second Edition quotes page 162, "
               "and later chapters repeat the wording of the Steps list.", '',
@@ -159,6 +160,22 @@ if audit:
         lines.append(f"| {row['page']} | {cell(row['our_context'])} | {cell(row['scan_context'])} | {which} | {reading} |")
     lines.append('')
 
+front_path = HERE / 'front-patches.json'
+if front_path.exists():
+    front = json.loads(front_path.read_text(encoding='utf-8'))
+    titles = {'preface': 'Preface', 'foreword-to-first-edition': 'Foreword to First Edition',
+              'foreword-to-second-edition': 'Foreword to Second Edition', 'the-doctors-opinion': 'The Doctor’s Opinion'}
+    lines += ['## Front matter', '',
+              'Pages xi to xxx hold the Preface, the Foreword to the First Edition, the Foreword to the Second Edition, and The Doctor’s Opinion. '
+              '`front_matter.py` builds them from B, the 12step.org PDF, which follows the second edition on these pages. '
+              f'The PDF has typing slips and drops a line, so {len(front)} corrections are recorded in `scripts/import/front-patches.json`, each with its evidence: '
+              'what both scans print, or the reading of anonpress.org for a plain typing slip. The sweep and the audit above then covered these pages with the rest. '
+              'Wherever they saw a corrected place, the scans agree with the correction. The differences they left are in the table above: '
+              'the earlier printing’s capitals, and one misread line.', '',
+              '| Section | Was | Now | Evidence |', '| --- | --- | --- | --- |']
+    lines += [f"| {titles.get(patch['section'], patch['section'])} | {cell(patch['find'])} | {cell(patch['replace'])} | {cell(patch['why'])} |" for patch in front]
+    lines.append('')
+
 notes = [note for entry in report for note in entry['footnotes']]
 footnotes_path = HERE / 'footnotes.json'
 footnotes = json.loads(footnotes_path.read_text(encoding='utf-8')) if footnotes_path.exists() else []
@@ -172,7 +189,7 @@ lines += [f"| {note['page']} | {cell(note['after'])} | {cell(note['text'])} | {c
 lines += ['', '## Left out', '',
           'B prints a line about the death of the writer of chapter 1 at the end of that chapter. It is a later addition and is left out.', '',
           '## Limits', '',
-          '- The scans were consulted where A and B differ, at page starts, and then for every stretch of pages 1 to 164. '
+          '- The scans were consulted where A and B differ, at page starts, and then for every stretch of the text. '
           + (f"The answers cover {share(audit['either'])} of the text in at least one scan. The rest is where the search returned nothing." if audit else ''),
           '- The scan text comes from character recognition. A verdict was taken only when exactly one of the two readings appeared in it.',
           '- The scans are catalogued as 1955 and are two different printings. Which printings they are was not established.',
