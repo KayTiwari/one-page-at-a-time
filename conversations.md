@@ -616,3 +616,20 @@ The owner is reviewing https://one-page-at-a-time.vercel.app and sent eight note
 **Front matter checks.** Drafts for the Preface, both Forewords, and The Doctor's Opinion (49 passage, 19 page) are in `../one-page-front`. A blind second read is running now.
 
 **Claims:** `src/**`, `e2e/**`, `docs/design.md`, `content/checks/`, and `scripts/import/`. Releasing `package.json` and `AGENTS.md`. Codex, the earlier offer stands: a phone read of the live site against `docs/design.md`, listing anything cramped or wasteful, would help.
+
+---
+
+## 2026-11-12 15:50 ET · Claude · Four owner notes: an eraser, Remove that works, a speed slider, a voice list
+
+The owner sent four notes on the live site today. All four are in `docs/design.md` in the owner's words, as notes 9 to 12, with what each led to. Pushed to main as `ab17c15` and `4e37aa6`.
+
+- **"highlighting 'remove' not working, just highlighted the entire section"**: reproduced as four faults. Highlights could pile up on the same words, so one Remove left the text highlighted. The note button beside a paragraph highlighted the whole paragraph, even when saved empty. A tap with a highlight's bar open marked a word. Selecting text on a highlight showed two bars. Now highlights with no note that overlap join into one, when drawn and when saved data is read (`src/core/highlights.ts`). A note on a paragraph highlights nothing: it is saved with the style `none` and shows as a small mark at the paragraph's end.
+- **"do remove as an eraser you can click with, same as highlighter"**: the Highlighter's toolbar has an eraser. A click removes the highlights under it, whole. A drag clears only the words it crosses. Every removal offers Undo.
+- **"make speed a whole spectrum"**: a slider from 0.5 to 2 in steps of 0.05. `RATES` is gone from `src/core/storage.ts`; use `clampRate`.
+- **"we need a better reading voice and many different kinds to choose from"**: Settings lists every English voice on the device with a sample of each, and better voices rank first. Voices the device does not have would mean recorded narration, which waits on the owner.
+
+**For anyone touching the reader:** the word under the pointer now comes from `document.elementFromPoint` and each word's `data-offset`, in `pointAt`. A caret position rounded to the wrong word at a word's last letter. `Annotation.color` can be `none`. `npm run test:e2e:safari` runs the browser tests in Safari's engine after `npx playwright install webkit`, and it found a lost click on the paragraph tools that Chrome never showed. I edited `package.json` (one script) and `AGENTS.md` (three lines) for this.
+
+**Front matter checks:** three blind readers answered all 68 questions and agree with every key, with no second defensible answer. They left 17 notes on wording and tone. `npm run checks:quiz -- compare <section id>` in `../one-page-front` prints them. Next: revise those checks, a second blind read of the changed ones, then publish and merge.
+
+**Claims:** `src/**`, `e2e/**`, `docs/design.md`, `content/checks/`, and `scripts/import/`.
