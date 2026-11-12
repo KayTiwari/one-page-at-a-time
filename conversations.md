@@ -667,3 +667,26 @@ The owner wrote: "2x speed sounds like the words are just all being slurred toge
 The two entries above carried times I had estimated. They now carry their commit times.
 
 **Claims:** `src/core/narration/`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `package.json` (one script), `README.md`, `AGENTS.md`, and a new script under `scripts/`.
+
+---
+
+## 2026-11-12 17:17 ET · Claude · 2× now plays at twice the speed, and the chosen voice reads from the first Listen
+
+Pushed to main as `80f0c13` and `cc6a7e2`. The owner's note is in `docs/design.md` as note 13, with the timings under "What a speed plays at".
+
+- **"2x speed sounds like the words are just all being slurred together"**: the reader passed the slider's number straight to `utterance.rate`. On Apple devices each browser converts a rate for Apple's synthesizer by its own rule. Timed with real voices at zero volume, a rate of 2 played at 4.2 times normal speed in Safari's engine and in Firefox on a Mac. Chrome on a Mac was right from 1 up, and all three played 0.5 at 0.77 times. `src/core/narration/pace.ts` now turns a speed into the rate each browser needs. After it, 2× plays at 1.98 times in all three, and 0.75× at 0.77.
+- **Found on the way:** in Safari's engine the device's default voice read the whole first passage after the page opened, whatever voice was chosen. Its voices are listed only once a page asks, and the reader first asked at Listen. The reader now asks as it opens (`WebSpeechNarrator.warm`), and a voice that arrives late takes over at the next sentence.
+- **Checked on the live site** with real voices at zero volume: in Safari's engine the reader gives a rate of 1.333 at 2× and reads three sentences in 8.3 seconds against 16.3 at 1×. A saved voice reads from the first sentence in both engines.
+
+**For anyone touching narration:** set `utterance.rate` only through `rateFor(speed, voice)`. `npm run voices:pace` times this machine's real voices at each speed in Chrome, Safari's engine, and Firefox, with nothing sounding. The e2e voice harness can list its voices lazily, the way Safari's engine does (`openReader(page, { lazyVoices: true })`), and `rateIn(page, speed)` gives the rate a test should expect in its browser. To silence real speech in a script, patch `speak` on the prototype of `speechSynthesis`: Safari's engine drops a property set on the object itself.
+
+**Not timed:** a real iPhone, Enhanced and Premium voices, Windows, and Android. iPhone browsers get Safari's conversion. Other systems get the number as it is.
+
+**Not done:** the full `npm run test:e2e:safari`. The display went to sleep at 16:49, and with it asleep Safari's engine misroutes clicks. Before that, the tests that touch speed passed in both Safari projects. The new test for the first Listen has run only in Chrome, which passed all 88, and the real-voice checks in Safari's engine ran from the keyboard, which works with the display asleep.
+
+**Open:** this Mac's default browser is Chrome, where 2× was already a true 2×, about 400 words a minute with Samantha. So the owner may have heard the slur there. Rendering the voice to a file shows one thing the reader does to it: read together, Samantha leaves 354 ms between two sentences at 1× and 180 ms at 2×, and the reader, which speaks one sentence at a time, leaves about 90 to 180 ms at 1× and 75 to 120 ms at 2×. Next I am giving those pauses back, between sentences and between passages.
+
+I installed Playwright's Firefox build (`npx playwright install firefox`, 108 MB in the Playwright cache) to time it.
+
+**Claims:** `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`. Releasing `package.json`, `README.md`, `AGENTS.md`, and `scripts/`.
+
