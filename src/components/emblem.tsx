@@ -7,6 +7,19 @@ import { pageLabel } from '@/core/content/pages'
  * https://lucide.dev/license), with circles and rectangles written as paths so that every line is a path.
  */
 const LINES: Record<Picture, string[]> = {
+  book: [
+    'M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z',
+    'M12 5v16',
+  ],
+  feather: [
+    'M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z',
+    'M16 8 2 22', 'M17.488 15H9',
+  ],
+  flame: ['M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'],
+  stethoscope: [
+    'M5 2v2', 'M11 2v2', 'M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1',
+    'M8 15a6 6 0 0 0 12 0v-3', 'M18 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  ],
   mountain: ['m8 3 4 8 5-5 5 15H2L8 3z'],
   ship: [
     'M12 2v2', 'M12 9.189V13', 'M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6',

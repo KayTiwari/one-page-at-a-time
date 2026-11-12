@@ -1,5 +1,6 @@
 /** The pictures a chapter can open with, each drawn from an image in its own text. */
 export type Picture =
+  | 'book' | 'feather' | 'flame' | 'stethoscope'
   | 'mountain' | 'ship' | 'car' | 'bridge' | 'inventory' | 'footprints'
   | 'handshake' | 'sprout' | 'house' | 'briefcase' | 'signpost'
 
