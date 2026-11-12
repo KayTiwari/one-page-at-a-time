@@ -239,6 +239,28 @@ describe('web speech narration', () => {
     expect(utterances.at(-1)!.lang).toBe('en-US')
   })
 
+  it('asks for the voices ahead of the first Listen', () => {
+    const getVoices = vi.spyOn(window.speechSynthesis, 'getVoices')
+    WebSpeechNarrator.warm()
+    expect(getVoices).toHaveBeenCalledTimes(1)
+    vi.stubGlobal('window', {})
+    expect(() => WebSpeechNarrator.warm()).not.toThrow()
+  })
+
+  it('hands over to the chosen voice at the next sentence when the list of voices arrives late', () => {
+    narrator.speak('One. Two. Three.', 1, 'Daniel', callbacks())
+    expect(utterances[0].voice).toBeNull()
+    expect(utterances[0].lang).toBe('en-US')
+    voices = [voice('Samantha', 'en-US'), voice('Daniel', 'en-GB')]
+    end(utterances[0])
+    expect(utterances[1].voice).toBe(voices[1])
+    expect(utterances[1].lang).toBe('en-GB')
+    // A voice found is kept for the rest of the passage.
+    voices = [voice('Samantha', 'en-US')]
+    end(utterances[1])
+    expect(utterances[2].voice?.name).toBe('Daniel')
+  })
+
   it('gives the voice the rate that plays at the chosen speed in this browser', () => {
     // Safari plays a rate of 2 at four times normal speed, so double speed there is a rate of 1.333.
     vi.stubGlobal('navigator', {

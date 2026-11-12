@@ -20,16 +20,22 @@ type VoiceHarness = {
   fail: (error: string, index?: number) => void
   setVoices: (voices: Voice[]) => void
   cancelCount: () => number
+  voicesListed: () => boolean
 }
 
 type TestWindow = Window & { __readerVoice: VoiceHarness }
 
-/** Controlled browser voice events for integration checks. Call before navigation. */
-export async function installVoiceHarness(page: Page, options: { autoStart?: boolean; voices?: Voice[] } = {}) {
-  await page.addInitScript(({ autoStart, initialVoices }) => {
+/**
+ * Controlled browser voice events for integration checks. Call before navigation. With `lazy`, the voices load the
+ * way Safari's engine loads them: nothing is listed until the page first asks, and the list arrives a moment later.
+ */
+export async function installVoiceHarness(page: Page, options: { autoStart?: boolean; voices?: Voice[]; lazy?: boolean } = {}) {
+  await page.addInitScript(({ autoStart, initialVoices, lazy }) => {
     type Record = { utterance: SpeechSynthesisUtterance; started: boolean; ended: boolean; canceled: boolean }
     const records: Record[] = []
     let voices = initialVoices
+    let asked = !lazy
+    let listed = !lazy
     let current: number | null = null
     let cancellations = 0
     let paused = false
@@ -95,6 +101,7 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
         synth.dispatchEvent(event)
       },
       cancelCount: () => cancellations,
+      voicesListed: () => listed,
     }
 
     class TestSynthesis extends EventTarget {
@@ -102,7 +109,13 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
       get pending() { return false }
       get paused() { return paused }
       get speaking() { return current !== null }
-      getVoices() { return voices }
+      getVoices() {
+        if (!asked) {
+          asked = true
+          window.setTimeout(() => { listed = true; harness.setVoices(voices) }, 50)
+        }
+        return listed ? voices : []
+      }
       speak(utterance: SpeechSynthesisUtterance) {
         const index = records.length
         records.push({ utterance, started: false, ended: false, canceled: false })
@@ -127,6 +140,7 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth })
     Object.defineProperty(window, '__readerVoice', { configurable: true, value: harness })
   }, {
+    lazy: options.lazy ?? false,
     autoStart: options.autoStart ?? true,
     initialVoices: options.voices ?? [
       { name: 'Test US Local', lang: 'en-US', voiceURI: 'test-local-en-us', localService: true, default: true },
@@ -137,6 +151,9 @@ export async function installVoiceHarness(page: Page, options: { autoStart?: boo
 }
 
 export const voiceHistory = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__readerVoice.history())
+
+/** Whether the voices have been listed. Reading this does not ask for them, as `getVoices` would. */
+export const voicesListed = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__readerVoice.voicesListed())
 
 /** The rate the app should give one of the device's own voices for a speed, which depends on what the browser says it is. */
 export const rateIn = async (page: Page, speed: number) =>

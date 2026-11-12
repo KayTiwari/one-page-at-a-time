@@ -24,8 +24,8 @@ export async function ready(page: Page) {
  * Opens the reader. With no path and no seed it opens How It Works through a page link, where most flows are
  * tested: a reader with nothing saved would otherwise start at page 1.
  */
-export async function openReader(page: Page, options: { path?: string; seed?: unknown; speech?: boolean; autoStart?: boolean } = {}) {
-  if (options.speech !== false) await installVoiceHarness(page, { autoStart: options.autoStart })
+export async function openReader(page: Page, options: { path?: string; seed?: unknown; speech?: boolean; autoStart?: boolean; lazyVoices?: boolean } = {}) {
+  if (options.speech !== false) await installVoiceHarness(page, { autoStart: options.autoStart, lazy: options.lazyVoices })
   else await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined }))
   if (options.seed !== undefined) await page.addInitScript(({ key, value }) => {
     // Seed once per tab so reload tests exercise saved changes.

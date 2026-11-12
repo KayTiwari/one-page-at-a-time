@@ -5,7 +5,7 @@ import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { pageLabel } from '../src/core/content/page-labels'
 import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
-import { drainVoice, emitVoiceWord, failVoice, finishVoice, rateIn, startVoice, voiceHistory } from './helpers/voice'
+import { drainVoice, emitVoiceWord, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
 const checkSelector = (id: string) => `[data-check="${id}"]`
@@ -807,6 +807,14 @@ test('Settings lists the voices on the device, plays a sample of each, and saves
   await expect(voices.getByRole('button', { name: 'Stop Test UK Local', exact: true })).toBeVisible()
   await voices.getByRole('radio', { name: 'Test US Network Needs a connection', exact: true }).check()
   expect((await savedState(page)).preferences.voiceURI).toBe('test-network-en-us')
+})
+
+test('the chosen voice reads from the first Listen, in a browser that lists its voices only when asked', async ({ page }) => {
+  await openReader(page, { seed: seedState({}, { voiceURI: 'test-local-en-gb' }), lazyVoices: true })
+  // The reader asks as it opens. Otherwise the first to ask would be Listen, and the default voice would read the passage.
+  await expect.poll(() => voicesListed(page)).toBe(true)
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-gb' })
 })
 
 test('reading speed is a slider from half speed to double, and its number sets it back', async ({ page, isMobile }) => {

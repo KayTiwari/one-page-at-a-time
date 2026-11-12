@@ -769,6 +769,8 @@ export default function Reader() {
   }, [])
 
   useEffect(() => {
+    // Ahead of the first Listen, so the chosen voice is there to read it.
+    WebSpeechNarrator.warm()
     const voice = narrator
     return () => voice.current?.stop()
   }, [])

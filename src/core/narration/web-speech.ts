@@ -44,6 +44,14 @@ export class WebSpeechNarrator {
     return typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' && typeof window.SpeechSynthesisUtterance === 'function'
   }
 
+  /**
+   * Asks the browser for its voices ahead of the first Listen. A browser loads the list only once it is asked, and
+   * until the list arrives the device's default voice reads in place of the one chosen.
+   */
+  static warm() {
+    if (WebSpeechNarrator.supported()) window.speechSynthesis.getVoices()
+  }
+
   private clearTimer() {
     if (this.timer) clearTimeout(this.timer)
     this.timer = null
@@ -70,9 +78,8 @@ export class WebSpeechNarrator {
     }
     const generation = this.generation
     const chunks = sentenceRanges(text).map((range) => trimRange(text, range)).filter((range) => range.end > range.start)
-    const voice = pickVoice(window.speechSynthesis.getVoices(), voiceURI)
-    // Browsers disagree on what a rate means, so the speed is converted for this one.
-    const rate = rateFor(speed, voice)
+    const pick = () => pickVoice(window.speechSynthesis.getVoices(), voiceURI)
+    let voice = pick()
     if (voiceURI !== this.voiceURI) {
       this.voiceURI = voiceURI
       this.tracking = null
@@ -91,9 +98,12 @@ export class WebSpeechNarrator {
       this.utterance = utterance // Retain a strong reference until the voice finishes.
       const live = () => generation === this.generation && this.utterance === utterance
       let timed = false
+      // The list of voices can arrive after reading has begun. The chosen voice then takes over at the next sentence.
+      voice ??= pick()
       utterance.lang = (voice?.lang || 'en-US').replace('_', '-')
       if (voice) utterance.voice = voice
-      utterance.rate = rate
+      // Browsers disagree on what a rate means, so the speed is converted for this one.
+      utterance.rate = rateFor(speed, voice)
       utterance.onstart = () => {
         if (!live()) return
         this.clearTimer()
