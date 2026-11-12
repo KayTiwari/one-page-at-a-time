@@ -98,7 +98,7 @@ A jet would be wrong for the Wright brothers, so We Agnostics takes the Bridge o
 
 ## People in the checks
 
-Checks name people wherever the book identifies them. Bill is named in Bill's Story. The book's footnotes on pages 155 and 156 name Bill and Dr. Bob, so they are named in A Vision for You and in the Foreword to Second Edition. The front matter names Dr. Silkworth as Bill's doctor. The writer of To Employers is never named in the book, so the checks still call him "the writer". `content/checks/AUTHORING.md` has the rule.
+Checks name people wherever the book identifies them. Bill is named in Bill's Story. The book's footnotes on pages 155 and 156 name Bill and Dr. Bob, so they are named in A Vision for You and in the Foreword to Second Edition. The front matter names Dr. Silkworth as Bill's doctor. The writer of To Employers is never named in the book, so the checks still call him "the writer". Where a passage uses another word for a named person, a check pairs the two the first time: "Bill, the broker", "the physician, Dr. Bob", "the patient, Bill". `content/checks/AUTHORING.md` has the rule.
 
 ## Status
 
