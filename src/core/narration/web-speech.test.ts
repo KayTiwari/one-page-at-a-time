@@ -5,7 +5,7 @@ describe('web speech narration', () => {
   let utterances: SpeechSynthesisUtterance[]
   let voices: SpeechSynthesisVoice[]
   let narrator: WebSpeechNarrator
-  const callbacks = () => ({ onWord: vi.fn(), onSentence: vi.fn(), onTracking: vi.fn(), onEnd: vi.fn(), onError: vi.fn(), onInterrupted: vi.fn() })
+  const callbacks = () => ({ onWord: vi.fn(), onSentence: vi.fn(), onRest: vi.fn(), onTracking: vi.fn(), onEnd: vi.fn(), onError: vi.fn(), onInterrupted: vi.fn() })
   const start = (u: SpeechSynthesisUtterance) => u.onstart?.({} as SpeechSynthesisEvent)
   const end = (u: SpeechSynthesisUtterance) => u.onend?.({} as SpeechSynthesisEvent)
   const word = (u: SpeechSynthesisUtterance, charIndex: number, charLength?: number, name = 'word') =>
@@ -322,6 +322,20 @@ describe('web speech narration', () => {
       // A passage the reader starts later begins at once.
       narrator.speak('Another.', 1, '', callbacks())
       expect(utterances).toHaveLength(3)
+    })
+
+    it('says where the next sentence starts as each pause begins, and nothing after the last sentence', () => {
+      const cb = callbacks()
+      narrator.speak('One. Two. Three.', 1, '', cb)
+      end(utterances[0])
+      expect(cb.onRest).toHaveBeenLastCalledWith(5)
+      vi.advanceTimersByTime(250)
+      end(utterances[1])
+      expect(cb.onRest).toHaveBeenLastCalledWith(10)
+      vi.advanceTimersByTime(250)
+      end(utterances[2])
+      expect(cb.onRest).toHaveBeenCalledTimes(2)
+      expect(cb.onEnd).toHaveBeenCalledTimes(1)
     })
 
     it('says nothing more when reading stops during a pause', () => {

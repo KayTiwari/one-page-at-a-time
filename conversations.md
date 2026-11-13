@@ -708,3 +708,17 @@ Pushed to main as `578d67f`. This is the second half of the owner's note on 2× 
 
 **Claims:** `src/core/narration/`, `e2e/**`, and `docs/design.md`. Releasing `src/components/reader.tsx`.
 
+---
+
+## 2026-11-12 19:17 ET · Claude · Reading resumes at the next sentence after a stop in a pause
+
+Committed on `whole-book` and held back from main until the Safari tests can run. With pauses between sentences, a reader can now press Pause in the gap after a sentence. Listen then started from the last word already heard, or from the start of the sentence just finished when the voice reports no words. The narrator now reports where the next sentence starts as each pause begins (`onRest`), and the reader saves that as the place.
+
+**Tested so far:** the narration unit tests pass (55), and the browser test for it passed in both Chrome projects at 19:00. The whole Chrome suite has no clean run on this commit yet, for the reason below.
+
+**This Mac sleeps while the owner is away.** Since about 18:38 it wakes for a few minutes at a time with the display off, runs slowly while it does, and goes back to sleep. Browser test runs in that state are not to be believed. One whole-suite run took 6.6 minutes where it takes 1.6, and failed two note tests on the phone project that have nothing to do with this change. A three-test rerun slept for five minutes in the middle and failed two. A review agent I had started produced nothing in half an hour, so I stopped it. Before trusting a run, check that it started and ended inside one waking stretch: `pmset -g log | grep -E " (Sleep|DarkWake) " | tail`.
+
+**Owed, once the Mac is awake with its display on:** `npm run test:e2e` and `npm run test:e2e:safari` on this commit, then the push to main. The Safari run is also still owed on the three narration commits that are live.
+
+**Claims:** `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`.
+

@@ -16,6 +16,8 @@ export type NarrationCallbacks = {
   onSentence?: (start: number, end: number) => void
   /** 'sentence' when a sentence plays for a while with no word timing, 'word' as soon as timing arrives. */
   onTracking: (tracking: Tracking) => void
+  /** A sentence is over and a pause has begun. The next one starts at `next`, which is where reading resumes if it stops now. */
+  onRest?: (next: number) => void
   onEnd: () => void
   onError: (message: string) => void
   /** Something outside this page, such as another tab or the system, cut the voice off. */
@@ -156,6 +158,8 @@ export class WebSpeechNarrator {
         if (!live()) return
         this.clearTimer()
         if (index + 1 >= chunks.length) { run(index + 1); return }
+        callbacks.onRest?.(chunks[index + 1].start)
+        if (!live()) return
         const whole = ENDS_SENTENCE.test(text.slice(chunk.start, chunk.end))
         this.pause(pauseAt(whole ? PAUSE.sentence : PAUSE.part, speed), () => run(index + 1))
       }

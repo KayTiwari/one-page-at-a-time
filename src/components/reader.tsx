@@ -229,6 +229,8 @@ export default function Reader() {
         setSpoken((s) => ({ blockId: block.id, sentence: s?.blockId === block.id ? s.sentence : null, word: { start: from + start, end: from + to } }))
         place(from + start)
       },
+      // Reading that stops in the pause after a sentence picks up at the next one.
+      onRest: (next) => place(from + next),
       onTracking: setTracking,
       onEnd: () => finish(toPage, index, end),
       onError: () => { stop(); setToast('Read-aloud stopped. Try another voice in Settings.') },

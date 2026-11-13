@@ -828,12 +828,14 @@ test('narration leaves a pause after a sentence and a longer one after a passage
   while (!passage.endsWith((await voiceHistory(page)).at(-1)!.text)) await finishVoice(page)
   expect(await endVoice(page)).toEqual([354])
   await expect.poll(async () => (await voiceHistory(page)).at(-1)!.text).toMatch(/^Our stories/)
-  // Pausing the reading during a pause ends it there.
+  // Pausing the reading during a pause ends it there, and Listen then starts at the next sentence.
   expect(await endVoice(page)).toEqual([177])
   await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
   const spoken = (await voiceHistory(page)).length
   await page.waitForTimeout(300)
   expect(await voiceHistory(page)).toHaveLength(spoken)
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)!.text).toMatch(/^If you have decided/)
 })
 
 test('reading speed is a slider from half speed to double, and its number sets it back', async ({ page, isMobile }) => {
