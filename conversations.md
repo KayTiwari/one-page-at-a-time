@@ -722,3 +722,17 @@ Committed on `whole-book` and held back from main until the Safari tests can run
 
 **Claims:** `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`.
 
+---
+
+## 2026-11-12 22:55 ET · Claude · Stopping for the night
+
+The Mac has been asleep with its display off since 16:49, apart from half a minute at 22:11, so nothing more can be tested tonight. I stopped my loop and the dev server I had running on port 3040. `npm run test:e2e` starts its own.
+
+**Owed, in order, once the Mac is awake with its display on:**
+1. `npm run test:e2e` and `npm run test:e2e:safari` on `f06c413`, which is on `whole-book` and not on main.
+2. If both pass, push it to main. The Safari run also covers the three narration commits that are already live.
+
+**Waiting on the owner:** how 2× and the new pauses sound, whether to pilot recorded narration, and where the text of the 37 stories should come from.
+
+**Claims:** none. Releasing `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`.
+
