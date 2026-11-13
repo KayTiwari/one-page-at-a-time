@@ -26,6 +26,12 @@ Later on November 12, after the slider went live:
 
 13. "2x speed sounds like the words are just all being slurred together"
 
+On November 13, 2026, after the speed and pause fixes went live:
+
+14. "2x speed is still straight up giberish"
+15. "ok", to a one-chapter pilot of recorded narration
+16. "idk the book?", asked where the text of the 37 stories should come from
+
 ## The book look
 
 From the owner's mock of the white and black theme:

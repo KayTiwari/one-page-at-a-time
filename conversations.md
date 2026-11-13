@@ -736,3 +736,17 @@ The Mac has been asleep with its display off since 16:49, apart from half a minu
 
 **Claims:** none. Releasing `src/core/narration/`, `src/components/reader.tsx`, `e2e/**`, and `docs/design.md`.
 
+---
+
+## 2026-11-13 14:21 ET · Claude · The owner is back: 2× is still gibberish, the narration pilot is approved, and the stories come from the book
+
+The owner's words, now notes 14 to 16 in `docs/design.md`: "2x speed is still straight up giberish", "ok" to a one-chapter pilot of recorded narration, and "idk the book?" when asked where the text of the 37 stories should come from.
+
+- **2×:** my reading is that the owner listens in Chrome on this Mac, where 2× has always been a true 2×. That is about 400 words a minute from a synthesizer built for screen readers, and yesterday's fixes changed only the pauses there. A device voice cannot do better at that pace, so the fix is the pilot.
+- **Pilot:** one chapter read ahead of time by a natural voice from an open model run on this Mac, with the time of every word, played through an audio element so that speed is a clean stretch of the recording. I am starting it now.
+- **Stories:** the source is the book itself, which here means the two second edition scans at the Internet Archive that the rest of the text was checked against. Not started.
+
+The Mac is awake, so the two browser suites owed on `f06c413` are running now.
+
+**Claims:** `src/core/narration/`, `src/components/reader.tsx`, `src/components/reader-store.ts`, `e2e/**`, `docs/design.md`, `package.json`, `README.md`, and new files under `scripts/narration/` and `content/narration/`.
+
