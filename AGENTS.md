@@ -30,6 +30,7 @@ On November 11, 2026 the owner set this app's own direction, which replaces the 
 - A book column: no frame around the page, paragraphs marked by an indent with no gap between them, a centered chapter opening, and tight spacing. On wide screens the Contents rail retracts.
 - The spoken word is marked in yellow. Readers draw their own highlights, and the Highlighter has an eraser. Highlights never stack, nothing highlights a whole paragraph at once, and a note on a paragraph shows as a small mark.
 - Speed is a slider from half speed to double, and its number is the speed that plays. Browsers on Apple devices count a rate their own way, so set `utterance.rate` only through `rateFor` in `src/core/narration/pace.ts`. Voices are the device's own, listed in Settings with a sample of each.
+- Bill's Story also has recorded voices in `public/narration/`, made by `scripts/narration/generate.py`. A recording is tied to the exact words of its passage. Change a recorded passage's text and `npm test` fails until that passage is recorded again, which needs the voice model set up as the script describes.
 - Line icons, and a small line illustration per chapter drawn from the book's own images.
 - Short, quiet motion for the chrome only, and none under reduced motion. The reading column stays still except the spoken-word mark.
 - Square corners and 1px hairlines. Never: gradients, blurred shadows or backdrop blur, sparkle or star glyphs, or rounded pill buttons.

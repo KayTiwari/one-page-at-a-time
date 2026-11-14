@@ -4,10 +4,12 @@ import section from '../src/core/content/generated/05-how-it-works.json' with { 
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { pageLabel } from '../src/core/content/page-labels'
-import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
+import recordings from '../src/core/narration/recordings.json' with { type: 'json' }
+import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, players, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
 import { drainVoice, emitVoiceWord, endVoice, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
+const recordedVoices = Object.entries(recordings.voices).map(([id, voice]) => ({ id, uri: `recorded:${id}`, name: voice.name }))
 const checkSelector = (id: string) => `[data-check="${id}"]`
 const EDITION_ID = 'basic-text-v1'
 const paragraphQuestions = Object.fromEntries(checks.paragraphs.map((q) => [q.covers.at(-1)!, { ...q, id: `paragraph:${q.covers.at(-1)}` }]))
@@ -798,7 +800,8 @@ test('Settings lists the voices on the device, plays a sample of each, and saves
   await openReader(page)
   const settings = await openSettings(page)
   const voices = settings.getByRole('radiogroup', { name: 'Voice', exact: true })
-  await expect(voices.getByRole('radio')).toHaveCount(4)
+  // Automatic, the recorded voices, and the three device voices of the test harness.
+  await expect(voices.getByRole('radio')).toHaveCount(4 + recordedVoices.length)
   await expect(voices.getByRole('radio', { name: 'Automatic', exact: true })).toBeChecked()
   await expect(voices).toContainText('The best voice found on this device: Test US Local')
   await expect(voices).toContainText('United Kingdom')
@@ -807,6 +810,59 @@ test('Settings lists the voices on the device, plays a sample of each, and saves
   await expect(voices.getByRole('button', { name: 'Stop Test UK Local', exact: true })).toBeVisible()
   await voices.getByRole('radio', { name: 'Test US Network Needs a connection', exact: true }).check()
   expect((await savedState(page)).preferences.voiceURI).toBe('test-network-en-us')
+})
+
+test('a chapter with a recording is read by its recorded voice at the chosen speed, and the words follow the sound', async ({ page }) => {
+  await openReader(page, { seed: seedState({ page: 1, blockId: '1.1' }, { rate: 2, mode: 'quiet' }), recorded: true })
+  test.skip(!await page.evaluate(() => new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')), 'This browser build cannot play the recordings')
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await expect(page.locator('.spoken-word').first()).toBeVisible()
+  await expect(page.locator('.dock-status')).toHaveText('Word by word')
+  // The recording plays at the slider's speed as it is, with no device voice speaking.
+  expect((await players(page))[0]).toMatchObject({ rate: 2, paused: false, volume: 0 })
+  expect((await players(page))[0].src).toMatch(/\/narration\/heart\/1\.1\.m4a$/)
+  expect(await voiceHistory(page)).toHaveLength(0)
+  const spokenAt = async () => Number(await page.locator('.spoken-word').first().getAttribute('data-offset'))
+  await expect.poll(spokenAt).toBeGreaterThan(60)
+  // Pause stops the sound, and Listen picks up at that word of the same recording.
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  expect((await players(page))[0].paused).toBe(true)
+  const paused = (await savedState(page)).offset
+  expect(paused).toBeGreaterThan(60)
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await players(page))[0].src).toMatch(/\/narration\/heart\/1\.1\.m4a#t=\d/)
+  await expect.poll(spokenAt).toBeGreaterThan(paused)
+  // A device voice the reader chooses reads the same chapter in place of the recording.
+  const settings = await openSettings(page)
+  await settings.getByRole('radio', { name: 'Test US Local', exact: true }).check()
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  const pause = page.getByRole('button', { name: 'Pause narration', exact: true })
+  if (await pause.isVisible()) await pause.click()
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await expect.poll(async () => (await voiceHistory(page)).length).toBeGreaterThan(0)
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-us', rate: await rateIn(page, 2) })
+  expect((await players(page))[0].paused).toBe(true)
+})
+
+test('Settings lists the recorded voices with the chapters they read, and plays a sample of each', async ({ page }) => {
+  await openReader(page, { recorded: true })
+  const settings = await openSettings(page)
+  const voices = settings.getByRole('radiogroup', { name: 'Voice', exact: true })
+  await expect(voices).toContainText('A recorded voice where a chapter has one')
+  for (const voice of recordedVoices) {
+    await expect(voices.getByRole('radio', { name: new RegExp(`^${voice.name} `) })).toBeVisible()
+    await voices.getByRole('button', { name: `Hear ${voice.name}`, exact: true }).click()
+    expect((await players(page)).at(-1)!.src).toContain(`/narration/${voice.id}/sample.m4a`)
+    await expect(voices.getByRole('button', { name: `Stop ${voice.name}`, exact: true })).toBeVisible()
+    await voices.getByRole('button', { name: `Stop ${voice.name}`, exact: true }).click()
+    await expect(voices.getByRole('button', { name: `Hear ${voice.name}`, exact: true })).toBeVisible()
+  }
+  await voices.getByRole('radio', { name: new RegExp(`^${recordedVoices[0].name} `) }).check()
+  expect((await savedState(page)).preferences.voiceURI).toBe(recordedVoices[0].uri)
+  // A chapter with no recording is still read by a device voice.
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  expect((await voiceHistory(page)).at(-1)).toMatchObject({ voiceURI: 'test-local-en-us' })
 })
 
 test('the chosen voice reads from the first Listen, in a browser that lists its voices only when asked', async ({ page }) => {

@@ -32,7 +32,7 @@ const WORD_TIMING_WAIT = 1200
  * normal speed. A voice makes these pauses itself when it reads sentences together: Samantha leaves about 350 ms
  * between two sentences. Speaking one sentence at a time loses them, and without them fast speech runs together.
  */
-const PAUSE = { part: 120, sentence: 250, passage: 500 }
+export const PAUSE = { part: 120, sentence: 250, passage: 500 }
 
 /** A pause at `speed`. It shortens more slowly than the speech does, because fast speech needs its pauses most. */
 export const pauseAt = (ms: number, speed: number) => Math.round(ms / Math.sqrt(speed))
@@ -40,7 +40,7 @@ export const pauseAt = (ms: number, speed: number) => Math.round(ms / Math.sqrt(
 const ENDS_SENTENCE = /[.!?…]["”’')\]]*$/
 
 /** A hidden page's timers run late, so there the next sentence follows at once. */
-const visible = () => typeof document !== 'undefined' && document.visibilityState === 'visible'
+export const visible = () => typeof document !== 'undefined' && document.visibilityState === 'visible'
 
 /** Length of the word that starts `rest`, for voices that leave charLength empty. */
 function wordLength(rest: string) {

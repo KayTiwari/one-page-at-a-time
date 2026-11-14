@@ -85,7 +85,10 @@ Settings has a reading font: Source Serif (the default), Literata, and Atkinson 
 - The reader leaves a pause after each sentence and a longer one after each passage (note 13). A voice makes these pauses itself when it reads sentences together: rendered to a file, Samantha leaves 354 ms between two sentences at 1× and 180 ms at 2×. The reader speaks one sentence at a time, so that it can follow a voice sentence by sentence when the voice reports no words, and that lost the pauses. On three sentences of page 58 in Chrome, the silence between two sentences was about 45 to 150 ms at 1× and 25 to 80 ms at 2×: the voice's own trailing silence, and about 12 ms before the next sentence began. So at speed the sentences ran together. The reader now waits 250 ms after a sentence, 500 ms after a passage, and 120 ms inside a long sentence that is spoken in parts. Each wait is divided by the square root of the speed, so the pauses shorten more slowly than the speech does. Timed on the live site, that leaves about 290 to 400 ms between those sentences at 1× and 205 to 260 ms at 2×. On a hidden page the next sentence follows at once, because a hidden page's timers run late. Reading that is paused in the gap after a sentence picks up at the next sentence. The lengths are a judgment made from measurements, and they can change once the owner has heard them.
 - Voices (note 9). The voices are the device's own, so how good they are depends on the device. Settings lists every English voice it finds under the place its accent is from, best first, each with a button to hear it read a line. Premium, Natural, and Enhanced voices rank first. Apple's older robotic voices sit in a group of their own at the end, and novelty voices are left out. Automatic follows the best voice found. A line under the list says where that device keeps its better voices.
 - The voice chosen reads from the first press of Listen. Safari's engine lists its voices only once a page asks for them, and the reader used to ask at that first press, so the answer came too late: the device's default voice read the whole first passage after the page opened, and the chosen voice took over at the second. Chrome did the same when Listen was pressed in the page's first moments. This was found on November 12 while timing note 13. The reader now asks as it opens, and a voice that still arrives late takes over at the next sentence.
-- What the list cannot do is add voices a device does not have. The owner's Mac offers one plain US voice, five plain voices with other accents, and the robotic ones. Truly better voices on every device, with many kinds to choose from, means the app carrying its own recorded narration: each paragraph read ahead of time by a natural voice, with the timing of every word, so the word highlight is exact everywhere. That needs the owner's decision on the voices, the cost, and where the audio is kept. It is not built.
+- Recorded voices (notes 9, 14, and 15). A device's list cannot hold voices the device does not have, and the owner's Mac offers one plain US voice, five plain voices with other accents, and the robotic ones. So the app now carries voices of its own, as a pilot the owner approved on November 13: Heart and Michael read Bill's Story. They were read ahead of time by Kokoro, an open voice model run on the owner's Mac, with the time of every word, so the word highlight follows the sound. No person read them, and Source and edition says so.
+- Automatic uses a recorded voice wherever a chapter has one, and a device voice reads the rest. Settings lists the recorded voices first, with the chapters they read and a sample of each. A reader who chooses a device voice hears that voice everywhere.
+- Speed with a recorded voice is the recording played faster at the same pitch. So 2× is exactly twice as fast in every browser, with no synthesizer in between to convert for. The recordings read at about 160 words a minute, an audiobook's pace, which makes 2× about 320. Samantha reads at about 190 words a minute at 1×, so her 2× is between 360 and 400, and that is the "giberish" of note 14. "What a listener can make out" below has the measurements.
+- A recording that cannot be had, or that has not begun after six seconds, gives way to a device voice for that passage, with a notice.
 
 ### What a speed plays at
 
@@ -107,6 +110,28 @@ Samantha, the voice Automatic picks on the owner's Mac, reading two sentences of
 - The older robotic voices follow a curve of their own. In Chrome, Eddy plays 2× at about 2.2 times and 0.75× at about 0.6 times.
 - Not timed: Enhanced and Premium voices, since that Mac has none, a real iPhone, Windows, and Android. An iPhone browser runs on Safari's engine with the same synthesizer, so it gets Safari's conversion. Away from Apple devices the number is passed on as it is.
 - A true 2× is still fast. Samantha speaks about 190 words a minute at 1× and about 400 at 2×. If that still runs together, the limit is the voice, and recorded narration (note 9) would be the fix.
+
+### What a listener can make out
+
+The owner twice called 2× unintelligible (notes 13 and 14), and nobody working on this can hear it. So a speech recognizer stood in as a listener: Whisper, in its small English model. Each voice read the first 460 words of Bill's Story, and the last column is the share of words the recognizer wrote down as something else. About 2 in 100 are its own spellings, such as "someday" for "some day", so that is the floor.
+
+| Voice and speed | Words a minute | Words heard as something else |
+| --- | --- | --- |
+| Samantha, the device voice, at 1× | 189 | 3.0% |
+| Samantha at 1.5× | 267 | 2.6% |
+| Samantha at 2× | 362 | 5.7% |
+| Samantha at the four times normal that Safari's engine played as "2×" until November 12 | 719 | 99.6% |
+| Heart, recorded, at 1× | 159 | 2.0% |
+| Heart at 1.5× | 239 | 2.0% |
+| Heart at 2× | 319 | 2.4% |
+| Michael, recorded, at 1× | 159 | 2.4% |
+| Michael at 1.5× | 238 | 2.4% |
+| Michael at 2× | 318 | 2.6% |
+
+- The four times normal was gibberish to the machine too. A true 2× from Samantha is not: the machine still makes out 94 words in 100. A person is another matter, and the owner could not follow it. Close to 400 words a minute from a synthesizer is faster than most people can take in without practice.
+- The recorded voices lose almost nothing at 2×, because they start from a slower, fuller reading and the speed only shortens it.
+- The recorded speeds here were made with ffmpeg's tempo filter. A browser stretches sound by a method of the same kind, and that has not been measured.
+- This is a machine's ear. It says the words are there to be heard. Whether the owner finds 2× comfortable is theirs to say.
 
 ## Motion and pictures
 
@@ -147,7 +172,9 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | An eraser beside the Highlighter's styles (note 12) | Done on November 12 |
 | Speed as a slider from half speed to double (note 11) | Done on November 12 |
 | A voice list with every English voice on the device, a sample of each, and better ranking (note 9) | Done on November 12 |
-| Better voices than the device has: recorded narration (note 9) | Waiting on the owner's decision |
+| Better voices than the device has: recorded narration (notes 9 and 15) | Approved on November 13. Bill's Story is recorded in two voices and live on November 14 as a pilot. The other chapters wait on the owner's ear |
+| A 2× that can be followed (notes 13 and 14) | With the recorded voices, live on November 14 and waiting on the owner's ear. A device voice at 2× is unchanged |
+| The stories, from the book (note 16) | Not started |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 | The chosen voice reads the first passage after the page opens, where the device's default voice had read it (found while timing note 13) | Done on November 12 |
 | Pauses after sentences and passages, which the reader had been dropping, so fast speech no longer runs sentence into sentence (note 13) | Done on November 12. The lengths wait on the owner's ear |
@@ -165,6 +192,9 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 - `npm run test:e2e:safari` runs the browser tests in Safari's engine, on a desktop and an iPhone, after `npx playwright install webkit`. The everyday `npm run test:e2e` uses Chrome. On a Mac the Safari run needs the display awake: with the screen asleep, Safari's engine sends every click to the root of the page, and every test times out.
 - Each browser's rule for a rate is in `src/core/narration/pace.ts`: one for Safari's engine and Firefox on Apple devices, one for Chrome on a Mac, and none anywhere else. A rate reaches a voice only through `rateFor`. The rules come from the browsers' own source and from timing real voices, and `npm run voices:pace` takes the timings again with the volume at zero. Run it when a browser changes how it treats a rate, because a fix on their side would make ours wrong.
 - The pauses are timers in `src/core/narration/web-speech.ts` (`PAUSE` and `pauseAt`). A passage spoken from inside the last one's `onEnd` follows after a passage's pause, and one the reader starts begins at once. In the browser tests, `finishVoice` and `drainVoice` let a pause pass at once, and `endVoice` leaves it running and returns its length.
+- Recordings are made by `scripts/narration/generate.py`, which runs Kokoro from `content/raw/narration/`, a folder git ignores. It writes one sound file for each passage to `public/narration/<voice>/<block id>.m4a`, the word times to `<section id>.json` beside them, and the list of what exists to `src/core/narration/recordings.json`. With `--check` it plays each passage to the speech recognizer and prints what was heard differently. `recordings.test.ts` holds every recording to the words of its passage, so a passage whose text changes fails `npm test` until it is recorded again.
+- `src/core/narration/recorded.ts` plays the recordings through one audio element, starts at a word by putting the time in the address (`#t=`), and reports each word from the recorded times. `narration.ts` chooses between it and the device narrator, passage by passage.
+- One chapter in two voices is 21 MB of sound in the repo. The eleven chapters and the front matter in two voices would be about 230 MB, which belongs in file storage. That is a decision for when the pilot is judged.
 - The read-aloud controls moved from the floating dock into a row under the header, as in the mock. Phones keep the bottom bar.
 - Motion is in one block near the end of the stylesheet, and the reduced-motion rule after it switches all of it off.
 - The chapter pictures are in `src/core/content/emblems.ts`: a picture, a line, and its page for each section. `emblems.test.ts` checks that every section has one and that each line is copied exactly from text printed on its page, so a new section, such as the front matter or a story, needs its own. The drawings come from the Lucide icon set (ISC license) and live in `src/components/emblem.tsx`, with every line written as a path of `pathLength` 1. The stylesheet draws them in with a dash offset, so the animation runs from the first paint with nothing measured in script.

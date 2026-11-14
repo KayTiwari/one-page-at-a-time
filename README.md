@@ -16,7 +16,7 @@ Open http://localhost:3000. `npm run dev` and `npm run build` first regenerate `
 ## What it does
 
 - **Reading.** The printed page is the unit: the page number on each page, Previous and Next page, and a contents list of the front matter and the eleven chapters, with a page grid for the one being read. Each chapter opens with a line picture drawn from one of its own images, with the line of the book it comes from, and the same picture marks it in Contents. A new reader starts on page 1. A `?page=N` link opens that page once, and a notice offers your saved page if it differs. A paragraph that crosses a page break is marked where it continues.
-- **Listening.** Browser speech, one sentence at a time, with a pause after each sentence and a longer one after each passage, as a voice leaves when it reads them together. Voices that report word timing get word highlighting. Voices that do not get sentence highlighting from each sentence's real start and end events, so no timing is invented. Speed is a slider from half speed to double, and its number is the speed that plays: browsers on Apple devices count a rate their own way, so the reader converts it (`src/core/narration/pace.ts`). Settings lists every English voice on the device, best first, with a button to hear each, and "Automatic" follows the best one found. The voices are the device's own, so their quality depends on the device. Narration reads on from one chapter into the next and stops at the end of page 164.
+- **Listening.** Browser speech, one sentence at a time, with a pause after each sentence and a longer one after each passage, as a voice leaves when it reads them together. Voices that report word timing get word highlighting. Voices that do not get sentence highlighting from each sentence's real start and end events, so no timing is invented. Speed is a slider from half speed to double, and its number is the speed that plays: browsers on Apple devices count a rate their own way, so the reader converts it (`src/core/narration/pace.ts`). Settings lists every English voice on the device, best first, with a button to hear each, and "Automatic" follows the best one found. The voices are the device's own, so their quality depends on the device. Bill's Story also has two recorded voices, read ahead of time by an open voice model with the time of every word, and with those the speed is the recording played faster at the same pitch. Narration reads on from one chapter into the next and stops at the end of page 164.
 - **Checks.** 557 passage checks and 183 page checks, three options each. One tap answers. The explanation appears and the supporting line is underlined in the text. Settings offer "After each paragraph", "At the end of each page", or "Off". Any check can be skipped. Completion is saved and nothing is scored.
 - **Passages.** A passage is usually one paragraph. A paragraph under 40 words shares a check with the one after it, and a list, the inventory table, or lines of verse share one with the sentence that introduces them. That is why 659 paragraphs and list items carry 557 checks.
 - **Narration and checks together.** In "After each paragraph" mode narration stops at an unanswered check and Continue resumes it. In the other modes it reads on across pages.
@@ -53,6 +53,13 @@ npm run content:worksheets                  # each chapter's passages and pages,
 npm run checks:drafts                       # lint drafts in content/checks/drafts/
 npm run checks:quiz -- quiz <section id>    # a chapter's questions with no answer key, for a second reader
 npm run checks:quiz -- compare <section id>
+```
+
+Recording a section in a voice, once the voice model is set up as the script's first lines say:
+
+```sh
+content/raw/narration/.venv/bin/python -I scripts/narration/generate.py bills-story heart          # sound files and word times
+content/raw/narration/.venv/bin/python -I scripts/narration/generate.py bills-story heart --check  # a speech recognizer listens back
 ```
 
 Checking the reading speed against real voices:

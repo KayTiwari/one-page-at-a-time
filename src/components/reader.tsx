@@ -6,7 +6,8 @@ import { APP_NAME } from '@/core/brand'
 import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, pageFromLabel, pageLabel, pages, prevPage, readableQuote, sectionOf, slicesForPage, type PageSlice } from '@/core/content/pages'
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
-import { sentenceAt, trimRange, WebSpeechNarrator, type Tracking } from '@/core/narration/web-speech'
+import { Narration } from '@/core/narration/narration'
+import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
@@ -141,7 +142,7 @@ export default function Reader() {
   const [turn, setTurn] = useState<'next' | 'prev'>('next')
   const stroke = useRef<Stroke | null>(null)
   const frame = useRef(0)
-  const narrator = useRef<WebSpeechNarrator | null>(null)
+  const narrator = useRef<Narration | null>(null)
   const playingRef = useRef(false)
   /** Where the reader paused narration. Play picks up there while that passage is still on screen. */
   const pausedAt = useRef<Place | null>(null)
@@ -206,7 +207,7 @@ export default function Reader() {
       autoScroll()
       window.scrollTo({ top: 0, behavior: motion() })
     }
-    narrator.current ??= new WebSpeechNarrator()
+    narrator.current ??= new Narration()
     setPlaying(true)
     setSpoken(null)
     setPending(null)
@@ -219,7 +220,7 @@ export default function Reader() {
     // A printed page can end mid-sentence. The voice finishes the sentence, and reading picks up after it on the next page.
     const end = slice.endsParagraph ? slice.end : Math.max(slice.end, sentenceAt(block.text, slice.end - 1).end)
     const { rate, voiceURI } = readerStore.get().preferences
-    narrator.current.speak(block.text.slice(from, end), rate, voiceURI, {
+    narrator.current.speak({ sectionId: sectionOf(toPage)!.id, blockId: block.id, text: block.text, from, end }, rate, voiceURI, {
       onSentence: (start, to) => {
         setVoiceStarted(true)
         setSpoken({ blockId: block.id, sentence: { start: from + start, end: from + to }, word: null })
@@ -234,6 +235,7 @@ export default function Reader() {
       onTracking: setTracking,
       onEnd: () => finish(toPage, index, end),
       onError: () => { stop(); setToast('Read-aloud stopped. Try another voice in Settings.') },
+      onFallback: () => setToast('The recording could not load, so a voice from this device is reading.'),
       // Another tab or the system took the voice. The position stays at the last word, and Play picks up there.
       onInterrupted: () => {
         setPlaying(false)
@@ -771,11 +773,15 @@ export default function Reader() {
   }, [])
 
   useEffect(() => {
-    // Ahead of the first Listen, so the chosen voice is there to read it.
-    WebSpeechNarrator.warm()
     const voice = narrator
     return () => voice.current?.stop()
   }, [])
+  // Ahead of the first Listen, so the chosen voice is there to read it from the right word.
+  useEffect(() => {
+    if (!hydrated) return
+    narrator.current ??= new Narration()
+    narrator.current.prepare(prefs.voiceURI, chapter.id)
+  }, [hydrated, prefs.voiceURI, chapter.id])
 
   // Keep the spoken word in view while the reader follows it. Once they have moved away, following waits until the
   // voice reaches what is on screen, or they choose to go back.

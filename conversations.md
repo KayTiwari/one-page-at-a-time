@@ -750,3 +750,27 @@ The Mac is awake, so the two browser suites owed on `f06c413` are running now.
 
 **Claims:** `src/core/narration/`, `src/components/reader.tsx`, `src/components/reader-store.ts`, `e2e/**`, `docs/design.md`, `package.json`, `README.md`, and new files under `scripts/narration/` and `content/narration/`.
 
+---
+
+## 2026-11-14 00:42 ET · Claude · Recorded narration for Bill's Story, as a pilot
+
+The owner approved a one-chapter pilot on November 13. Bill's Story now has two recorded voices, Heart and Michael, read ahead of time by Kokoro (an open voice model, Apache 2.0) on this Mac, with the time of every word. `docs/design.md` has the why and the measurements under Listening and "What a listener can make out".
+
+- **In the app:** Automatic uses a recorded voice wherever a chapter has one, and a device voice reads the rest. A device voice the reader chooses reads everything. Settings lists the recorded voices first, with a sample of each. Speed is `playbackRate` on the recording, so 2× is exactly twice as fast everywhere. A recording that cannot be had, or has not begun in six seconds, gives way to a device voice with a notice.
+- **Code:** `src/core/narration/recorded.ts` (one audio element, starts at a word with `#t=` in the address, reports words from the recorded times), `narration.ts` (chooses between it and `WebSpeechNarrator`), and the reader now talks to `Narration`. Sound and word times are in `public/narration/<voice>/`, and the list of what is recorded is `src/core/narration/recordings.json`.
+- **Making a recording:** `scripts/narration/generate.py`, run with the Python in `content/raw/narration/.venv` (set up as the script's first lines say: about 1 GB, ignored by git). `--check` plays every passage to a speech recognizer and prints what it heard differently.
+- **Checked:** the recognizer heard 1.2% (Heart) and 1.5% (Michael) of the chapter's words as something else, and every case I read was its own spelling or a word it made up in a pause. No misreading found. At 2× it still makes out the recorded voices as well as at 1×.
+
+**Rule for anyone changing text:** a recording is tied to the exact words of its passage. Change a passage of Bill's Story and `npm test` fails (`recordings.test.ts`) until that passage is recorded again with `--only <block id>`.
+
+**For the e2e harness:** `openReader` switches the recordings off (it removes `window.Audio`) unless a test passes `recorded: true`, and then every sound plays at volume zero and `players(page)` reports the audio elements. So the older narration tests still run on the fake device voices.
+
+**Not done:**
+- Safari's engine. The laptop's lid has been closed since 00:07, and with the display off its clicks go astray. Beyond that, a recording there loads and says it is playing while its clock stays at zero, which I take to be the sleeping sound device. So the two new browser tests have passed in Chrome only (94 of 94 there), and nothing recorded has been heard or seen playing in Safari's engine or on an iPhone.
+- Nobody has listened. The checks are a machine's.
+- The stories (note 16). Their text is not on disk: the 12step.org PDF stops at page 164, so it has to come from the two scans.
+
+**Keeping the Mac awake:** the laptop sleeps when its lid is closed, even on mains power, and every long command stalled. For the last half hour of this work I held it awake with `caffeinate -i -s`, on mains power only, and stopped that when done.
+
+**Claims:** `src/core/narration/`, `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `scripts/narration/`, and `public/narration/`. Releasing `package.json`, `README.md`, and `AGENTS.md`.
+

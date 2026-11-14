@@ -1,0 +1,24 @@
+{
+  "voices": {
+    "heart": {
+      "name": "Heart",
+      "sections": {
+        "bills-story": {
+          "passages": 69,
+          "of": 69,
+          "seconds": 1657
+        }
+      }
+    },
+    "michael": {
+      "name": "Michael",
+      "sections": {
+        "bills-story": {
+          "passages": 69,
+          "of": 69,
+          "seconds": 1656
+        }
+      }
+    }
+  }
+}

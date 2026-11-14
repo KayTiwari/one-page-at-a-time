@@ -604,6 +604,7 @@ label.voice-row { padding-block: 9px; border-top: 0; }
 .voice-region { position: sticky; top: 0; z-index: 1; padding: 8px 12px 6px; background: var(--paper-soft); border-top: 1px solid var(--rule); }
 .voice-region + .voice-row { border-top-color: var(--rule); }
 .settings .voice-list .hint { flex-basis: 100%; margin: 0; padding-left: 30px; }
+.settings .voice-list .voice-note { padding: 8px 12px 10px; border-top: 1px solid var(--rule-soft); }
 .voice-row .icon-btn { width: 40px; height: 40px; color: var(--muted); }
 .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
 .segmented button {

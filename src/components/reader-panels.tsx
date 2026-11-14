@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { ALargeSmall, ArrowRight, Asterisk, AudioLines, Gauge, Highlighter, Keyboard, MessageCircleQuestionMark, Play, Square, SunMoon, Type } from 'lucide-react'
 import { EMBLEMS } from '@/core/content/emblems'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
+import { recordedVoices, soundUrl, type RecordedVoice } from '@/core/narration/recorded'
 import { describeVoice, rateFor } from '@/core/narration/web-speech'
 import { FONT_SIZES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
 import { EmblemArt } from './emblem'
@@ -95,23 +96,53 @@ function moreVoices() {
   return ''
 }
 
+/** The sections a recorded voice reads, by title. */
+const covers = (voice: RecordedVoice) => book.filter((section) => voice.sections.includes(section.id)).map((section) => section.title).join(', ')
+
 /**
- * Every English voice on the device, best first under the place its accent is from, each with a button to hear it.
- * Automatic follows the best one found.
+ * The recorded voices, then every English voice on the device, best first under the place its accent is from, each
+ * with a button to hear it. Automatic follows a recorded voice where a chapter has one, and the best device voice elsewhere.
  */
 function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate: number; onChange: (voiceURI: string) => void; onPreview: () => void }) {
   const voices = useVoices()
-  const chosen = voices.some((v) => v.voiceURI === value) ? value : ''
+  const chosen = voices.some((v) => v.voiceURI === value) || recordedVoices.some((v) => v.uri === value) ? value : ''
   const [hearing, setHearing] = useState('')
   const sounding = useRef(false)
+  /** Plays the sample of a recorded voice. */
+  const clip = useRef<HTMLAudioElement | null>(null)
   // A sample still sounding stops when Settings closes.
-  useEffect(() => () => { if (sounding.current) window.speechSynthesis?.cancel() }, [])
+  useEffect(() => {
+    const sample = clip
+    return () => {
+      if (sounding.current) window.speechSynthesis?.cancel()
+      sample.current?.pause()
+    }
+  }, [])
+  const hearRecorded = (voice: RecordedVoice) => {
+    const again = hearing === voice.uri
+    onPreview()
+    window.speechSynthesis?.cancel()
+    clip.current?.pause()
+    sounding.current = false
+    setHearing(again ? '' : voice.uri)
+    if (again) return
+    const audio = (clip.current ??= new Audio())
+    audio.src = soundUrl(voice.id, 'sample')
+    // A new recording starts at the default rate, so both are set.
+    audio.defaultPlaybackRate = rate
+    audio.playbackRate = rate
+    const done = () => setHearing((uri) => uri === voice.uri ? '' : uri)
+    audio.onended = done
+    audio.onerror = done
+    audio.play().catch(done)
+  }
   const hear = (voice: SpeechSynthesisVoice) => {
     const synth = window.speechSynthesis
     if (!synth) return
     const again = hearing === voice.voiceURI
     onPreview()
     synth.cancel()
+    clip.current?.pause()
     sounding.current = !again
     setHearing(again ? '' : voice.voiceURI)
     if (again) return
@@ -138,8 +169,22 @@ function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate
       <label className="voice-row voice-auto">
         <input type="radio" name="reading-voice" checked={chosen === ''} onChange={() => onChange('')} aria-label="Automatic" aria-describedby="voice-auto-hint" />
         <span className="voice-name">Automatic</span>
-        <span className="hint" id="voice-auto-hint">{best ? `The best voice found on this device: ${best}` : 'No English voice was found on this device.'}</span>
+        <span className="hint" id="voice-auto-hint">{recordedVoices.length > 0 && `A recorded voice where a chapter has one: ${recordedVoices[0].name}. Elsewhere: `}{best ? `The best voice found on this device: ${best}` : 'No English voice was found on this device.'}</span>
       </label>
+      {recordedVoices.length > 0 && <>
+        <p className="label voice-region">Recorded</p>
+        {recordedVoices.map((voice) => <div key={voice.uri} className="voice-row">
+          <label>
+            <input type="radio" name="reading-voice" checked={chosen === voice.uri} onChange={() => onChange(voice.uri)} />
+            <span className="voice-name">{voice.name}</span>
+            <span className="voice-tags">{covers(voice)}</span>
+          </label>
+          <button type="button" className="icon-btn" aria-label={hearing === voice.uri ? `Stop ${voice.name}` : `Hear ${voice.name}`} onClick={() => hearRecorded(voice)}>
+            {hearing === voice.uri ? <Square size={14} fill="currentColor" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          </button>
+        </div>)}
+        <p className="hint voice-note">Recorded voices are read ahead of time by a voice model, so they sound the same on every device. A device voice reads the chapters they have not reached.</p>
+      </>}
       {groups.map((group) => <Fragment key={group.title}>
         <p className="label voice-region">{group.title}</p>
         {group.rows.map(({ voice, name, quality, region }) => {
@@ -321,6 +366,7 @@ export function SourcePanel() {
     <p>It was put together from public transcriptions, then compared with scans of two second edition printings held by the Internet Archive. The edition’s footnotes can be turned on in Settings.</p>
     <p>Alcoholics Anonymous World Services, Inc. (A.A.W.S.) states that the first and second editions of the book are in the public domain in the United States only.</p>
     <p>The questions and explanations are written for this app.</p>
+    <p>The recorded voices were made with Kokoro, an open voice model. No person read them.</p>
     <p>This app is not affiliated with or endorsed by Alcoholics Anonymous World Services, Inc.</p>
     <ul className="links">
       <li><a href="https://www.aa.org/the-big-book" target="_blank" rel="noreferrer">The Big Book on aa.org<span className="sr-only"> (opens in a new tab)</span> <ArrowRight size={16} aria-hidden="true" /></a></li>

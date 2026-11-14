@@ -24,9 +24,22 @@ export async function ready(page: Page) {
  * Opens the reader. With no path and no seed it opens How It Works through a page link, where most flows are
  * tested: a reader with nothing saved would otherwise start at page 1.
  */
-export async function openReader(page: Page, options: { path?: string; seed?: unknown; speech?: boolean; autoStart?: boolean; lazyVoices?: boolean } = {}) {
+export async function openReader(page: Page, options: { path?: string; seed?: unknown; speech?: boolean; autoStart?: boolean; lazyVoices?: boolean; recorded?: boolean } = {}) {
   if (options.speech !== false) await installVoiceHarness(page, { autoStart: options.autoStart, lazy: options.lazyVoices })
   else await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined }))
+  // Recorded voices play real sound files. Most flows are tested with the device voice harness, so the recordings
+  // are switched off unless a test asks for them, and then they play at no volume.
+  if (options.recorded) await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    const players: HTMLMediaElement[] = []
+    Object.assign(window, { __players: players })
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      this.volume = 0
+      if (!players.includes(this)) players.push(this)
+      return play.call(this)
+    }
+  })
+  else await page.addInitScript(() => Object.defineProperty(window, 'Audio', { configurable: true, value: undefined }))
   if (options.seed !== undefined) await page.addInitScript(({ key, value }) => {
     // Seed once per tab so reload tests exercise saved changes.
     if (sessionStorage.getItem('reader-test-seeded')) return
@@ -36,6 +49,11 @@ export async function openReader(page: Page, options: { path?: string; seed?: un
   await page.goto(options.path ?? (options.seed === undefined ? '/?page=58' : '/'))
   await ready(page)
 }
+
+/** The audio elements that have played in a page opened with `recorded`, oldest first. */
+export const players = (page: Page) => page.evaluate(() => (window as unknown as { __players: HTMLMediaElement[] }).__players
+  // `src` is what the page asked for. `currentSrc` trails it for a moment after a change.
+  .map((player) => ({ src: player.src, rate: player.playbackRate, paused: player.paused, seconds: player.currentTime, volume: player.volume })))
 
 export async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
