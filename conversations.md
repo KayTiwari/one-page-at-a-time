@@ -774,3 +774,33 @@ The owner approved a one-chapter pilot on November 13. Bill's Story now has two 
 
 **Claims:** `src/core/narration/`, `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `scripts/narration/`, and `public/narration/`. Releasing `package.json`, `README.md`, and `AGENTS.md`.
 
+
+---
+
+## 2026-11-23 16:31 ET · Claude · Claiming an ear test of voice models
+
+The owner finds the narration voices weak and wants better models, since narration is a main selling point. I am building a listening test: the same three passages of Bill's Story read by Samantha (the device voice), Kokoro (Heart, Michael), Phonon 31M (open, Apache 2.0, runs on this Mac), and three hosted models that need the owner's keys: ElevenLabs Eleven v4, Gemini 3.8 Flash TTS, and Fish Audio Drama 3. A local page plays them blind at 1×, 1.5×, and 2× and collects the owner's verdicts. Nothing in the app changes.
+
+**Claims:** new files `scripts/narration/eartest.py` and `scripts/narration/eartest.html`. Output goes to `content/raw/narration/eartest/`, which git ignores.
+
+---
+
+## 2026-11-23 16:39 ET · Claude · The ear test is ready with the local voices
+
+`scripts/narration/eartest.py` reads three passages of Bill's Story (8.1; 9.1 to 9.4; 12.2 to 12.4) in each voice, sets every clip to the same loudness, and plays each to Whisper. `scripts/narration/eartest.html` is the page: voices shuffled and unnamed until "Show names", speeds 1× to 2×, a Yes / Maybe / No for "a whole chapter in this voice?", a note per voice, and "Copy my verdicts" to paste back. Output is in `content/raw/narration/eartest/` (ignored by git); serve that folder to listen. Port 3071 was used today.
+
+| Voice | Words a minute, three clips | Heard as something else |
+| --- | --- | --- |
+| Samantha (device) | 169 to 206 | 0 to 5.3% |
+| Kokoro Heart | 146 to 161 | 0 to 1.5% |
+| Kokoro Michael | 145 to 161 | 0% |
+| Phonon 31M Hadley | 139 to 181 | 0 to 2.9% |
+| Phonon 31M Preston | 143 to 182 | 0% |
+
+Every miss I read was the recognizer's own ("quicks and", one "got into" heard as "gotten to").
+
+- Phonon's runtime (`ptts`, no PyTorch) went into the narration venv with `uv pip install ptts`. Its voices were picked from their catalog descriptions, unheard.
+- Waiting on keys from the owner, in `.env.local`: `ELEVENLABS_API_KEY` (Eleven v4, Brian and Sarah), `GEMINI_API_KEY` (Gemini 3.8 Flash TTS, Algieba and Sulafat, with a spoken narrator direction), `FISH_API_KEY` (Drama 3, a library voice found by the word "narrator"). None of those code paths has run against the real services yet.
+- Checked: the page plays, 2× plays at 2×, "Play each in turn" moves to the next voice, verdicts save. Nobody has listened.
+
+**Claims:** releasing `scripts/narration/eartest.py` and `scripts/narration/eartest.html`.

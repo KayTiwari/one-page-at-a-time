@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Reads the same passages of Bill's Story in several voice models, for the owner to compare by ear.
+
+Run it with the Python that generate.py uses (see that script for the setup), plus Phonon's runtime:
+
+    uv pip install --python content/raw/narration/.venv/bin/python ptts
+    content/raw/narration/.venv/bin/python -I scripts/narration/eartest.py
+
+Hosted models need a key in .env.local at the repo root (git ignores it). A model without a key is skipped,
+and the page says so. Add a key and run the script again: it keeps what it has made and makes the rest.
+
+    ELEVENLABS_API_KEY=...
+    GEMINI_API_KEY=...
+    FISH_API_KEY=...
+
+Everything lands in content/raw/narration/eartest/. Serve that folder and open index.html.
+--only kokoro-heart,phonon-hadley remakes just those voices. --force remakes everything asked for.
+"""
+import argparse
+import base64
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import generate  # noqa: E402  (its Kokoro settings, loudness, and listener helpers)
+
+import numpy as np  # noqa: E402
+import soundfile as sf  # noqa: E402
+
+OUT = ROOT / 'content' / 'raw' / 'narration' / 'eartest'
+AUDIO = OUT / 'audio'
+SOURCE = ROOT / 'src' / 'core' / 'content' / 'generated' / '01-bills-story.json'
+PAGE = pathlib.Path(__file__).resolve().parent / 'eartest.html'
+
+# Three passages: one inward and dark, one with dialogue, one where the story turns.
+CLIPS = [
+    dict(id='despair', name='Alone', blocks=['8.1']),
+    dict(id='visit', name='The visit', blocks=['9.1', '9.2', '9.3', '9.4']),
+    dict(id='turning', name='Your own conception', blocks=['12.2', '12.3', '12.4']),
+]
+
+# How hosted models are asked to read. Gemini takes it as a spoken direction; the others get only the text.
+DIRECTION = ('Read this as an audiobook narrator reading a memoir in the first person: calm, warm, and unhurried, '
+             'with natural pauses between sentences. Do not perform the quotes as characters.')
+
+VOICES = [
+    dict(id='samantha', family='Device voice', name='Samantha', note='What every chapter but Bill\'s Story uses on this Mac today.',
+         engine='say', voice='Samantha'),
+    dict(id='kokoro-heart', family='Kokoro 82M', name='Heart', note='Open, Apache 2.0. In the app now for Bill\'s Story.',
+         engine='kokoro', voice='heart'),
+    dict(id='kokoro-michael', family='Kokoro 82M', name='Michael', note='Open, Apache 2.0. In the app now for Bill\'s Story.',
+         engine='kokoro', voice='michael'),
+    dict(id='phonon-hadley', family='Phonon 31M', name='Hadley', note='Open, Apache 2.0. Runs on this Mac, or in a browser.',
+         engine='phonon', voice='Hadley'),
+    dict(id='phonon-preston', family='Phonon 31M', name='Preston', note='Open, Apache 2.0. Runs on this Mac, or in a browser.',
+         engine='phonon', voice='Preston'),
+    dict(id='eleven-brian', family='ElevenLabs Eleven v4', name='Brian', note='Hosted. Top of the public listening arena.',
+         engine='eleven', voice='Brian', key='ELEVENLABS_API_KEY'),
+    dict(id='eleven-sarah', family='ElevenLabs Eleven v4', name='Sarah', note='Hosted. Top of the public listening arena.',
+         engine='eleven', voice='Sarah', key='ELEVENLABS_API_KEY'),
+    dict(id='gemini-algieba', family='Gemini 3.8 Flash TTS', name='Algieba', note='Hosted. Seventh in the arena, a fifth of ElevenLabs\' price.',
+         engine='gemini', voice='Algieba', key='GEMINI_API_KEY'),
+    dict(id='gemini-sulafat', family='Gemini 3.8 Flash TTS', name='Sulafat', note='Hosted. Seventh in the arena, a fifth of ElevenLabs\' price.',
+         engine='gemini', voice='Sulafat', key='GEMINI_API_KEY'),
+    dict(id='fish-drama', family='Fish Audio Drama 3', name='', note='Hosted here. Open weights, but too large for this Mac.',
+         engine='fish', voice='narrator', key='FISH_API_KEY'),
+]
+
+
+def keys():
+    """KEY=value lines from .env.local, then the environment. Values are never printed."""
+    found = {}
+    env = ROOT / '.env.local'
+    if env.exists():
+        for line in env.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith('#') and '=' in line:
+                name, value = line.split('=', 1)
+                found[name.strip()] = value.strip().strip('"').strip("'")
+    for name in ('ELEVENLABS_API_KEY', 'GEMINI_API_KEY', 'FISH_API_KEY'):
+        if os.environ.get(name):
+            found[name] = os.environ[name]
+    return found
+
+
+def request(url, headers, body=None, method=None):
+    data = None if body is None else json.dumps(body).encode('utf-8')
+    req = urllib.request.Request(url, data=data, method=method or ('POST' if data else 'GET'),
+                                 headers={'Content-Type': 'application/json', **headers})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode('utf-8', 'replace')[:400]
+        raise RuntimeError(f'HTTP {error.code}: {detail}') from None
+
+
+# Each engine writes a sound file for `text` and returns its path, plus a note on what it used.
+
+def by_say(voice, text, folder, _):
+    path = folder / 'say.aiff'
+    subprocess.run(['say', '-v', voice['voice'], '-o', str(path), text], check=True)
+    return path, ''
+
+
+KOKORO = {}
+
+
+def by_kokoro(voice, text, folder, _):
+    if 'pipeline' not in KOKORO:
+        from kokoro import KPipeline
+        KOKORO['pipeline'] = KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M')
+    # The same settings and joins the app's recordings were made with.
+    audio, _ = generate.record(KOKORO['pipeline'], text, generate.VOICES[voice['voice']])
+    path = folder / 'kokoro.wav'
+    sf.write(path, audio, generate.RATE, subtype='PCM_16')
+    return path, f"pace {generate.VOICES[voice['voice']]['pace']}, as in the app"
+
+
+PHONON = {}
+
+
+def by_phonon(voice, text, folder, _):
+    if 'tts' not in PHONON:
+        import ptts
+        PHONON['tts'] = ptts.TTS('hf://gradium/phonon-31m-en', lang='en', quant='q8')
+    tts = PHONON['tts']
+    # Phonon reads long text a sentence at a time; give it a paragraph at a time and leave a passage's pause between.
+    parts = []
+    for index, paragraph in enumerate(text.split('\n\n')):
+        if index:
+            parts.append(np.zeros(int(0.6 * tts.sample_rate), dtype=np.float32))
+        parts.append(np.asarray(tts.synth(paragraph, voice=voice['voice']), dtype=np.float32))
+    path = folder / 'phonon.wav'
+    sf.write(path, np.concatenate(parts), tts.sample_rate, subtype='PCM_16')
+    return path, 'q8 weights'
+
+
+ELEVEN_VOICES = {}
+
+
+def by_eleven(voice, text, folder, secret):
+    headers = {'xi-api-key': secret}
+    if not ELEVEN_VOICES:
+        listing = json.loads(request('https://api.elevenlabs.io/v1/voices', headers))
+        for v in listing.get('voices', []):
+            ELEVEN_VOICES[v['name'].split(' ')[0].split('-')[0].strip().lower()] = v['voice_id']
+    voice_id = ELEVEN_VOICES.get(voice['voice'].lower())
+    if not voice_id:
+        raise RuntimeError(f"no voice named {voice['voice']} in this account. It has: {', '.join(sorted(ELEVEN_VOICES))}")
+    sound = request(f'https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128', headers,
+                    dict(text=text, model_id='eleven_v4'))
+    path = folder / 'eleven.mp3'
+    path.write_bytes(sound)
+    return path, 'eleven_v4, default settings'
+
+
+def by_gemini(voice, text, folder, secret):
+    model = 'gemini-3.8-flash-tts'
+    body = dict(contents=[dict(parts=[dict(text=f'{DIRECTION}\n\n{text}')])],
+                generationConfig=dict(responseModalities=['AUDIO'], speechConfig=dict(
+                    voiceConfig=dict(prebuiltVoiceConfig=dict(voiceName=voice['voice'])))))
+    reply = json.loads(request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
+                               {'x-goog-api-key': secret}, body))
+    part = next(p for p in reply['candidates'][0]['content']['parts'] if 'inlineData' in p)['inlineData']
+    raw = base64.b64decode(part['data'])
+    mime = part.get('mimeType', '')
+    if 'wav' in mime or raw[:4] == b'RIFF':
+        path = folder / 'gemini.wav'
+        path.write_bytes(raw)
+    else:
+        # 16-bit little-endian PCM, at the rate the mime type names.
+        rate = int(mime.split('rate=')[1].split(';')[0]) if 'rate=' in mime else 24000
+        path = folder / 'gemini.wav'
+        sf.write(path, np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768, rate, subtype='PCM_16')
+    return path, f'{model}, with a narrator direction'
+
+
+FISH = {}
+
+
+def by_fish(voice, text, folder, secret):
+    headers = {'Authorization': f'Bearer {secret}'}
+    if 'voice' not in FISH:
+        query = urllib.parse.urlencode(dict(page_size=10, language='en', title=voice['voice'], sort_by='score'))
+        found = json.loads(request(f'https://api.fish.audio/model?{query}', headers)).get('items', [])
+        if not found:
+            raise RuntimeError(f"no English voice titled like {voice['voice']!r} in Fish Audio's library")
+        FISH['voice'] = found[0]
+    chosen = FISH['voice']
+    sound = request('https://api.fish.audio/v1/tts', {**headers, 'model': 'drama-3'},
+                    dict(text=text, reference_id=chosen['_id'], format='mp3', mp3_bitrate=128, latency='normal'))
+    path = folder / 'fish.mp3'
+    path.write_bytes(sound)
+    return path, f"drama-3, library voice \"{chosen.get('title', chosen['_id'])}\""
+
+
+ENGINES = dict(say=by_say, kokoro=by_kokoro, phonon=by_phonon, eleven=by_eleven, gemini=by_gemini, fish=by_fish)
+
+
+def finish(source, path):
+    """The same loudness for every voice, so that louder does not sound better. AAC in an m4a, as the app uses."""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(source), '-af', 'loudnorm=I=-18:TP=-1.5:LRA=11',
+                    '-ar', '44100', '-ac', '1', '-c:a', 'aac', '-b:a', '96k', str(path)], check=True)
+    seconds = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+                                    str(path)], check=True, capture_output=True, text=True).stdout.strip())
+    return seconds
+
+
+LISTENER = {}
+
+
+def heard(path, text):
+    """The share of words a speech recognizer heard as something else, and where."""
+    if 'model' not in LISTENER:
+        from faster_whisper import WhisperModel
+        LISTENER['model'] = WhisperModel('base.en', device='cpu', compute_type='int8')
+    # Decoded here, at the 16,000 samples a second the recognizer wants: its own decoder disagrees with this PyAV.
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'],
+                         check=True, capture_output=True).stdout
+    sound = np.frombuffer(pcm, dtype=np.float32)
+    segments, _ = LISTENER['model'].transcribe(sound, beam_size=5, condition_on_previous_text=False)
+    return generate.heard_wrong(text, ' '.join(s.text.strip() for s in segments))
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Read the same passages in several voice models.')
+    parser.add_argument('--only', default='')
+    parser.add_argument('--force', action='store_true')
+    args = parser.parse_args()
+    only = set(filter(None, args.only.split(',')))
+
+    blocks = {b['id']: b['text'] for b in json.loads(SOURCE.read_text())['blocks']}
+    clips = [dict(clip, text='\n\n'.join(blocks[b] for b in clip['blocks'])) for clip in CLIPS]
+    AUDIO.mkdir(parents=True, exist_ok=True)
+    manifest_path = OUT / 'samples.json'
+    old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    old_samples = {(s['voice'], s['clip']): s for s in old.get('samples', [])}
+    secrets = keys()
+    samples = []
+
+    for voice in VOICES:
+        wanted = not only or voice['id'] in only
+        secret = secrets.get(voice.get('key', ''), '')
+        for clip in clips:
+            path = AUDIO / f"{voice['id']}-{clip['id']}.m4a"
+            before = old_samples.get((voice['id'], clip['id']))
+            if before and before.get('status') == 'ready' and path.exists() and not (wanted and args.force):
+                samples.append(before)
+                continue
+            sample = dict(voice=voice['id'], clip=clip['id'])
+            if not wanted:
+                samples.append(before or dict(sample, status='skipped'))
+                continue
+            if voice.get('key') and not secret:
+                samples.append(dict(sample, status='no key', detail=f"Add {voice['key']} to .env.local and run the script again."))
+                print(f"{voice['id']:>16} {clip['id']:<8} no key ({voice['key']})")
+                continue
+            started = time.time()
+            try:
+                with tempfile.TemporaryDirectory() as folder:
+                    source, used = ENGINES[voice['engine']](voice, clip['text'], pathlib.Path(folder), secret)
+                    seconds = finish(source, path)
+                share, notes = heard(path, clip['text'])
+                words = len(generate.normal(clip['text']))
+                sample.update(status='ready', file=f'audio/{path.name}', seconds=round(seconds, 2),
+                              wpm=round(words / seconds * 60), heard_wrong=round(share * 100, 1), heard_notes=notes,
+                              used=used, made_in=round(time.time() - started, 1))
+                print(f"{voice['id']:>16} {clip['id']:<8} {seconds:5.1f}s {sample['wpm']:>4} wpm  "
+                      f"{sample['heard_wrong']:4.1f}% heard wrong  ({sample['made_in']}s)")
+            except Exception as error:  # one failed voice should not stop the rest
+                sample.update(status='error', detail=str(error)[:500])
+                print(f"{voice['id']:>16} {clip['id']:<8} failed: {str(error)[:300]}")
+            samples.append(sample)
+
+    voices = [{k: v for k, v in voice.items() if k not in ('engine', 'key')} | dict(needs=voice.get('key'))
+              for voice in VOICES]
+    for voice in voices:
+        if voice['id'] == 'fish-drama' and FISH.get('voice'):
+            voice['name'] = FISH['voice'].get('title', '')
+    if not FISH.get('voice'):
+        fish = next(v for v in voices if v['id'] == 'fish-drama')
+        fish['name'] = fish['name'] or next((v['name'] for v in old.get('voices', []) if v['id'] == 'fish-drama'), '')
+    manifest = dict(made=time.strftime('%Y-%m-%d %H:%M'), direction=DIRECTION,
+                    clips=[dict(id=c['id'], name=c['name'], blocks=c['blocks'], text=c['text']) for c in clips],
+                    voices=voices, samples=samples)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+    shutil.copyfile(PAGE, OUT / 'index.html')
+    ready = sum(s['status'] == 'ready' for s in samples)
+    print(f'\n{ready} of {len(samples)} samples ready in {OUT.relative_to(ROOT)}')
+
+
+if __name__ == '__main__':
+    main()

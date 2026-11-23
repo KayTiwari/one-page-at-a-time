@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ear test · One Page at a Time</title>
+<style>
+  :root {
+    --paper: #ffffff; --paper-soft: #f5f5f3; --ink: #111111; --ink-soft: #2c2c2c; --muted: #6b6b6b;
+    --rule: #d9d9d6; --mark: #ffe680; --serif: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #141414; --paper-soft: #1c1c1c; --ink: #ebe9e5; --ink-soft: #d2cfca; --muted: #9a9792;
+            --rule: #34322f; --mark: #6b5a12; }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+  body { margin: 0; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 0.25rem; }
+  h2 { font-size: 1rem; font-weight: 600; margin: 2.5rem 0 0.5rem; }
+  p { margin: 0 0 0.75rem; }
+  .lede { color: var(--ink-soft); max-width: 38rem; }
+  .small { font-size: 0.85rem; color: var(--muted); }
+  button {
+    font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 0; padding: 0.35rem 0.7rem; cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: flex-end; margin: 1.75rem 0 1rem;
+         padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+  .group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .group > span { font-size: 0.8rem; color: var(--muted); }
+  .seg { display: flex; }
+  .seg button + button { margin-left: -1px; }
+  .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .passage { padding: 0.25rem 0 0.5rem; }
+  .passage p { text-indent: 1.5em; margin: 0; }
+  .passage p:first-child { text-indent: 0; }
+  .passage .from { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; text-indent: 0; }
+  ol.voices { list-style: none; padding: 0; margin: 1rem 0 0; border-top: 1px solid var(--rule); }
+  ol.voices > li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  ol.voices > li.playing { background: var(--paper-soft); box-shadow: -1.25rem 0 0 var(--paper-soft), 1.25rem 0 0 var(--paper-soft); }
+  .head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+  .head strong { font-size: 1.05rem; }
+  .player { display: flex; align-items: center; gap: 0.75rem; margin: 0.6rem 0; }
+  .player button.play { min-width: 4.5rem; }
+  .track { flex: 1; height: 1.25rem; position: relative; cursor: pointer; }
+  .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--rule); }
+  .track .done { position: absolute; left: 0; top: calc(50% - 1px); height: 3px; background: var(--ink); width: 0; }
+  .time { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 5.5rem; text-align: right; }
+  .verdict { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .verdict > span { font-size: 0.85rem; color: var(--ink-soft); }
+  input[type=text] {
+    font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--paper); border: 0;
+    border-bottom: 1px solid var(--rule); border-radius: 0; padding: 0.3rem 0; width: 100%; margin-top: 0.6rem;
+  }
+  input[type=text]:focus { outline: none; border-bottom-color: var(--ink); }
+  ul.waiting { padding-left: 1.1rem; }
+  ul.waiting li { margin-bottom: 0.35rem; }
+  .copied { font-size: 0.85rem; color: var(--muted); align-self: center; }
+  @media (prefers-reduced-motion: no-preference) { .track .done { transition: width 0.1s linear; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ear test</h1>
+  <p class="lede">The same passages of Bill's Story in each voice. Names stay hidden until you show them, so the sound decides. Every clip is set to the same loudness.</p>
+  <p class="small" id="made"></p>
+
+  <div class="bar">
+    <div class="group"><span>Passage</span><div class="seg" id="clips"></div></div>
+    <div class="group"><span>Speed</span><div class="seg" id="speeds"></div></div>
+    <div class="group"><span>&nbsp;</span>
+      <div class="actions">
+        <button id="each">Play each in turn</button>
+        <button id="reveal" aria-pressed="false">Show names</button>
+        <button id="copy">Copy my verdicts</button>
+        <span class="copied" id="copied" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="passage" id="passage"></div>
+  <ol class="voices" id="voices"></ol>
+
+  <section id="waiting-section" hidden>
+    <h2>Not made yet</h2>
+    <ul class="waiting" id="waiting"></ul>
+  </section>
+</main>
+
+<script>
+const SPEEDS = [1, 1.25, 1.5, 2];
+const STORE = 'eartest-v1';
+const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+const state = Object.assign({ clip: null, speed: 1, reveal: false, order: {}, verdicts: {}, notes: {} }, saved);
+const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+const audio = new Audio();
+audio.preservesPitch = true;
+let data, ready = [], playing = null, queue = [];
+
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'on') for (const [e, f] of Object.entries(v)) node.addEventListener(e, f);
+    else if (k === 'text') node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(Boolean));
+  return node;
+};
+const clock = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+const sample = (voice, clip) => data.samples.find(s => s.voice === voice && s.clip === clip);
+
+function shuffled(ids) {
+  // A new order whenever the set of playable voices changes, so a new voice gets no fixed place.
+  const key = [...ids].sort().join(',');
+  if (state.order.key !== key) {
+    const a = [...ids];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    state.order = { key, ids: a };
+    save();
+  }
+  return state.order.ids;
+}
+
+function label(voice, index) {
+  const letter = String.fromCharCode(65 + index);
+  if (!state.reveal) return [`Voice ${letter}`, ''];
+  return [`${letter}. ${voice.family}${voice.name ? `, ${voice.name}` : ''}`, voice.note];
+}
+
+function stop() {
+  audio.pause();
+  queue = [];
+  playing = null;
+  document.querySelectorAll('ol.voices > li').forEach(li => li.classList.remove('playing'));
+  document.querySelectorAll('button.play').forEach(b => { b.textContent = 'Play'; });
+  document.getElementById('each').textContent = 'Play each in turn';
+}
+
+function play(voiceId, fromQueue = false) {
+  if (!fromQueue) queue = [];
+  const s = sample(voiceId, state.clip);
+  if (!s || s.status !== 'ready') return;
+  if (playing === voiceId && !audio.paused) { audio.pause(); render(); return; }
+  if (playing !== voiceId) { audio.src = s.file; playing = voiceId; }
+  audio.playbackRate = state.speed;
+  audio.play();
+  render();
+}
+
+function render() {
+  const clip = data.clips.find(c => c.id === state.clip);
+  document.getElementById('clips').replaceChildren(...data.clips.map(c =>
+    el('button', { 'aria-pressed': String(c.id === state.clip), text: c.name, on: { click: () => { stop(); state.clip = c.id; save(); render(); } } })));
+  document.getElementById('speeds').replaceChildren(...SPEEDS.map(s =>
+    el('button', { 'aria-pressed': String(s === state.speed), text: `${s}×`, on: { click: () => { state.speed = s; audio.playbackRate = s; save(); render(); } } })));
+  document.getElementById('reveal').setAttribute('aria-pressed', String(state.reveal));
+  document.getElementById('reveal').textContent = state.reveal ? 'Hide names' : 'Show names';
+
+  document.getElementById('passage').replaceChildren(
+    ...clip.text.split('\n\n').map(t => el('p', { text: t })),
+    el('p', { class: 'from', text: `Bill's Story, ${clip.blocks.length > 1 ? 'passages' : 'passage'} ${clip.blocks.join(', ')}` }));
+
+  const order = shuffled(ready);
+  document.getElementById('voices').replaceChildren(...order.map((id, index) => {
+    const voice = data.voices.find(v => v.id === id);
+    const s = sample(id, state.clip);
+    const [title, note] = label(voice, index);
+    const isOn = playing === id;
+    const done = el('div', { class: 'done' });
+    const time = el('span', { class: 'time' });
+    if (isOn) {
+      done.style.width = `${(audio.currentTime / (audio.duration || s.seconds)) * 100}%`;
+      time.textContent = `${clock(audio.currentTime / 1)} / ${clock(s.seconds)}`;
+    } else time.textContent = s && s.status === 'ready' ? clock(s.seconds) : '';
+    const track = el('div', { class: 'track', role: 'presentation', on: { click: e => {
+      if (playing !== id) play(id);
+      const r = e.currentTarget.getBoundingClientRect();
+      const go = () => { audio.currentTime = ((e.clientX - r.left) / r.width) * (audio.duration || s.seconds); };
+      audio.readyState >= 1 ? go() : audio.addEventListener('loadedmetadata', go, { once: true });
+    } } }, done);
+    const facts = s && s.status === 'ready'
+      ? `${s.wpm} words a minute at 1×. A speech recognizer heard ${s.heard_wrong}% of the words as something else.`
+      : (s && s.detail) || 'No recording of this passage.';
+    const choice = v => el('button', { 'aria-pressed': String(state.verdicts[id] === v), text: v, on: { click: () => {
+      state.verdicts[id] = state.verdicts[id] === v ? undefined : v; save(); render(); } } });
+    const li = el('li', { class: isOn ? 'playing' : '', 'data-voice': id },
+      el('div', { class: 'head' }, el('strong', { text: title }), note && el('span', { class: 'small', text: note })),
+      el('div', { class: 'player' },
+        el('button', { class: 'play', text: isOn && !audio.paused ? 'Pause' : 'Play', on: { click: () => play(id) } }),
+        track, time),
+      el('p', { class: 'small', text: facts }),
+      el('div', { class: 'verdict' }, el('span', { text: 'Would you listen to a whole chapter in this voice?' }),
+        el('div', { class: 'seg' }, choice('Yes'), choice('Maybe'), choice('No'))),
+      el('input', { type: 'text', placeholder: 'A note on this voice (optional)', value: state.notes[id] || '',
+        on: { input: e => { state.notes[id] = e.target.value; save(); } } }));
+    if (!(s && s.status === 'ready')) li.querySelector('button.play').disabled = true;
+    return li;
+  }));
+
+  const waiting = data.voices.filter(v => !ready.includes(v.id));
+  document.getElementById('waiting-section').hidden = !waiting.length;
+  document.getElementById('waiting').replaceChildren(...waiting.map(v => {
+    const s = data.samples.find(x => x.voice === v.id && x.status !== 'ready');
+    return el('li', { text: `${v.family}${v.name ? `, ${v.name}` : ''}. ${s && s.detail ? s.detail : 'Not made.'}` });
+  }));
+}
+
+audio.addEventListener('timeupdate', () => {
+  const li = document.querySelector(`li[data-voice="${playing}"]`);
+  if (!li) return;
+  const s = sample(playing, state.clip);
+  li.querySelector('.done').style.width = `${(audio.currentTime / (audio.duration || s.seconds)) * 100}%`;
+  li.querySelector('.time').textContent = `${clock(audio.currentTime)} / ${clock(s.seconds)}`;
+});
+audio.addEventListener('pause', () => render());
+audio.addEventListener('ended', () => {
+  if (queue.length) { const next = queue.shift(); playing = null; setTimeout(() => play(next, true), 700); return; }
+  stop(); render();
+});
+
+document.getElementById('each').addEventListener('click', e => {
+  if (queue.length || (playing && !audio.paused)) { stop(); render(); return; }
+  const order = shuffled(ready);
+  playing = null;
+  play(order[0]);
+  queue = order.slice(1);
+  e.currentTarget.textContent = 'Stop';
+});
+document.getElementById('reveal').addEventListener('click', () => { state.reveal = !state.reveal; save(); render(); });
+document.getElementById('copy').addEventListener('click', async () => {
+  const order = shuffled(ready);
+  const lines = [`Ear test verdicts (${data.made})`, ''];
+  order.forEach((id, i) => {
+    const v = data.voices.find(x => x.id === id);
+    lines.push(`${String.fromCharCode(65 + i)}. ${v.family}${v.name ? `, ${v.name}` : ''}: ${state.verdicts[id] || 'no verdict'}${state.notes[id] ? `. ${state.notes[id]}` : ''}`);
+  });
+  await navigator.clipboard.writeText(lines.join('\n'));
+  document.getElementById('copied').textContent = 'Copied. Paste it into the chat.';
+});
+
+fetch('samples.json', { cache: 'no-store' }).then(r => r.json()).then(json => {
+  data = json;
+  ready = data.voices.filter(v => data.clips.every(c => (sample(v.id, c.id) || {}).status === 'ready')).map(v => v.id);
+  if (!data.clips.some(c => c.id === state.clip)) state.clip = data.clips[0].id;
+  document.getElementById('made').textContent = `Made ${data.made}. ${ready.length} voices ready.`;
+  render();
+});
+</script>
+</body>
+</html>
