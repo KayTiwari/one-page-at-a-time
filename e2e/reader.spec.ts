@@ -461,6 +461,13 @@ test('the inventory remains usable on a narrow viewport with the largest text', 
   await expect(table.locator('.hl-gold').first()).toHaveCount(1)
 })
 
+test('a first visit says how to listen, and the line goes once the reader has moved on', async ({ page }) => {
+  await openReader(page, { path: '/', autoStart: false })
+  await expect(page.locator('.welcome-notice')).toContainText('Press play')
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.locator('.welcome-notice')).toHaveCount(0)
+})
+
 test('a new reader starts at page 1 and moves between chapters from Contents', async ({ page }) => {
   await openReader(page, { path: '/' })
   await expect(page.getByRole('article', { name: 'Page 1', exact: true })).toBeVisible()

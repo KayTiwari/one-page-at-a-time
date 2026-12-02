@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { blockById, EARLIER_EDITION_IDS, EDITION_ID } from './content/pages'
-import { decodeState, encodeState, initialState, isAnchor, type ReaderState } from './storage'
+import { decodeState, encodeState, initialState, isAnchor, isNewReader, type ReaderState } from './storage'
 
 /** Saved data as a build writes it, with any fields replaced or added. */
 const saved = (patch: Record<string, unknown> = {}) => ({ ...JSON.parse(encodeState(initialState)), ...patch })
@@ -120,5 +120,13 @@ describe('private reading state', () => {
     expect(() => decodeState('{bad json')).toThrow()
     expect(() => decodeState('{"version":2}')).toThrow()
     expect(decodeState(null)).toEqual(initialState)
+  })
+})
+
+describe('first visit', () => {
+  it('is new until the reader moves, answers, or marks the text', () => {
+    expect(isNewReader(initialState)).toBe(true)
+    expect(isNewReader({ ...initialState, offset: 40 })).toBe(false)
+    expect(isNewReader({ ...initialState, completed: ['page:1'] })).toBe(false)
   })
 })

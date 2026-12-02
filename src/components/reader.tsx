@@ -8,7 +8,7 @@ import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } f
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
 import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
-import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { HIGHLIGHT_STYLES, isNewReader, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
@@ -975,6 +975,7 @@ export default function Reader() {
           {page === chapter.firstPage && <ChapterEmblem key={chapter.id} sectionId={chapter.id} />}
         </header>
         {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
+        {hydrated && isNewReader(state) && <p className="notice welcome-notice">Press play to hear each page read aloud, or read on your own. Your place is saved as you go.</p>}
         {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}
         {returnTo && returnTo.page !== page && <p className="notice return-notice">
           Your saved place is page {pageLabel(returnTo.page)}.
