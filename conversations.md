@@ -774,3 +774,16 @@ The owner approved a one-chapter pilot on November 13. Bill's Story now has two 
 
 **Claims:** `src/core/narration/`, `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `scripts/narration/`, and `public/narration/`. Releasing `package.json`, `README.md`, and `AGENTS.md`.
 
+
+---
+
+## 2026-12-01 23:05 ET · Polish pass on branch polish-a11y-tts-ux
+
+Small, tested changes in four areas. The branch is open as a pull request and is not merged.
+
+- **Accessibility:** a screen reader hears "Reading aloud.", "Paused.", and "Stopped for a question." Touch devices get 44px targets on the speed number, Listen, the eraser, Done, and the selection bar. Warm theme's muted text is darker, and `src/theme-contrast.test.ts` holds every theme's text pairs to WCAG contrast.
+- **Flow:** a first visit shows one line on how to listen and that the place is saved. It goes once the reader moves, answers, or marks the text (`isNewReader`).
+- **Read-aloud:** `,` and `.` skip back and forward by a sentence while reading (`skipSentence`). A sentence the browser never starts now stops with a message after 6 seconds instead of hanging.
+- **Polish:** balanced headings and prompts, better line breaks in the text, and a larger source line under chapter pictures.
+
+**Claims:** none held. Released `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `src/app/globals.css`, `src/core/narration/`, and `e2e/**`.
