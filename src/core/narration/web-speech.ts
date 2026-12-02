@@ -3,7 +3,7 @@ import { sentenceRanges, speechText, trimRange } from './sentences'
 import { pickVoice } from './voices'
 
 export { rateFor } from './pace'
-export { sentenceAt, sentenceRanges, speechText, trimRange, type TextRange } from './sentences'
+export { sentenceAt, sentenceRanges, skipSentence, speechText, trimRange, type TextRange } from './sentences'
 export { describeVoice, pickVoice, rankVoices, type VoiceInfo } from './voices'
 
 export type Tracking = 'word' | 'sentence'
@@ -26,6 +26,12 @@ export type NarrationCallbacks = {
 
 /** How long a sentence may play without a word boundary before the reader follows sentences instead. */
 const WORD_TIMING_WAIT = 1200
+
+/**
+ * How long a sentence may wait to start before reading stops with a message. Some browsers drop a speak() that
+ * follows a cancel() and say nothing, so without this reading would hang with no sound and no message.
+ */
+export const START_WAIT = 6000
 
 /**
  * The pauses to leave after a part of a long sentence, after a sentence, and after a passage, in milliseconds at
@@ -133,6 +139,7 @@ export class WebSpeechNarrator {
       this.utterance = utterance // Retain a strong reference until the voice finishes.
       const live = () => generation === this.generation && this.utterance === utterance
       let timed = false
+      let started = false
       // The list of voices can arrive after reading has begun. The chosen voice then takes over at the next sentence.
       voice ??= pick()
       utterance.lang = (voice?.lang || 'en-US').replace('_', '-')
@@ -141,6 +148,7 @@ export class WebSpeechNarrator {
       utterance.rate = rateFor(speed, voice)
       utterance.onstart = () => {
         if (!live()) return
+        started = true
         this.clearTimer()
         if (!timed) this.timer = setTimeout(() => { if (live() && !timed) track('sentence') }, WORD_TIMING_WAIT)
         callbacks.onSentence?.(chunk.start, chunk.end)
@@ -175,7 +183,10 @@ export class WebSpeechNarrator {
         this.stop()
         callbacks.onError('This voice could not start. Try another voice in reading settings, then press play.')
       }
-      try { window.speechSynthesis.speak(utterance) }
+      const watchdog = () => {
+        if (live() && !started) { this.stop(); callbacks.onError('This voice did not start. Try another voice in Settings, then press play.') }
+      }
+      try { window.speechSynthesis.speak(utterance); setTimeout(watchdog, START_WAIT) }
       catch { this.stop(); callbacks.onError('Read-aloud could not start. Try another voice or continue reading silently.') }
     }
     if (follows) this.pause(pauseAt(PAUSE.passage, speed), () => run(0))

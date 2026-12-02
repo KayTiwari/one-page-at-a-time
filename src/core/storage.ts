@@ -67,6 +67,11 @@ export const initialState: ReaderState = {
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
 
+/** True until the reader moves, answers a question, or marks the text: the state a first visit opens on. */
+export const isNewReader = (s: ReaderState) =>
+  s.page === initialState.page && s.blockId === initialState.blockId && s.offset === initialState.offset
+  && s.completed.length === 0 && s.annotations.length === 0
+
 export function isAnchor(value: unknown): value is Anchor {
   if (!value || typeof value !== 'object') return false
   const a = value as Anchor

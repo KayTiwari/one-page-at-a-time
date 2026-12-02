@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { pauseAt, WebSpeechNarrator } from './web-speech'
+import { pauseAt, START_WAIT, WebSpeechNarrator } from './web-speech'
 
 describe('web speech narration', () => {
   let utterances: SpeechSynthesisUtterance[]
@@ -237,6 +237,27 @@ describe('web speech narration', () => {
     narrator.speak('Hello.', 1, '', callbacks())
     expect(utterances.at(-1)!.voice).toBeNull()
     expect(utterances.at(-1)!.lang).toBe('en-US')
+  })
+
+  it('stops with a message when the browser never starts a sentence', () => {
+    const cb = callbacks()
+    narrator.speak('Hello world.', 1, '', cb)
+    vi.advanceTimersByTime(START_WAIT - 1)
+    expect(cb.onError).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(2)
+    expect(cb.onError).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not report a sentence that started, or one that was stopped', () => {
+    const cb = callbacks()
+    narrator.speak('Hello world.', 1, '', cb)
+    start(utterances[0])
+    vi.advanceTimersByTime(START_WAIT + 1)
+    expect(cb.onError).not.toHaveBeenCalled()
+    narrator.speak('Again.', 1, '', cb)
+    narrator.stop()
+    vi.advanceTimersByTime(START_WAIT + 1)
+    expect(cb.onError).not.toHaveBeenCalled()
   })
 
   it('asks for the voices ahead of the first Listen', () => {

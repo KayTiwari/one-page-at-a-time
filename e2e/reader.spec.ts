@@ -276,6 +276,29 @@ test('sentence and word tracking follow voice events and ignore late events afte
   await expect(page.locator('.spoken-sentence.hl-gold').first()).toBeVisible()
 })
 
+test('a screen reader hears when reading starts and pauses', async ({ page }) => {
+  await openReader(page, { autoStart: false })
+  const heard = page.locator('.listen-row [role="status"]')
+  await expect(heard).toHaveText('')
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await startVoice(page)
+  await expect(heard).toHaveText('Reading aloud.')
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  await expect(heard).toHaveText('Paused.')
+})
+
+test('comma and period skip back and forward by a sentence while reading aloud', async ({ page }) => {
+  await openReader(page, { seed: seedState({ page: 58, blockId: '58.1', offset: 0 }, { mode: 'quiet' }) })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  const first = (await voiceHistory(page)).at(-1)!.text
+  await page.keyboard.press('.')
+  const second = (await voiceHistory(page)).at(-1)!.text
+  expect(second).not.toBe(first)
+  expect(block('58.1').text).toContain(second)
+  await page.keyboard.press(',')
+  expect((await voiceHistory(page)).at(-1)!.text).toBe(first)
+})
+
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
   await openReader(page)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
@@ -448,6 +471,13 @@ test('the inventory remains usable on a narrow viewport with the largest text', 
   await expect(table.getByRole('cell').first()).toBeVisible()
   await highlightText(page, '65.3', 0, 12)
   await expect(table.locator('.hl-gold').first()).toHaveCount(1)
+})
+
+test('a first visit says how to listen, and the line goes once the reader has moved on', async ({ page }) => {
+  await openReader(page, { path: '/', autoStart: false })
+  await expect(page.locator('.welcome-notice')).toContainText('Press play')
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(page.locator('.welcome-notice')).toHaveCount(0)
 })
 
 test('a new reader starts at page 1 and moves between chapters from Contents', async ({ page }) => {

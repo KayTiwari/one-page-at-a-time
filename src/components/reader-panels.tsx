@@ -339,6 +339,7 @@ export function NotesList({ annotations, unreadable, deleted, onGo, onEdit, onDe
 const SHORTCUTS: [string[], string][] = [
   [['Space', 'K'], 'Play or pause'],
   [['←', '→'], 'Previous or next paragraph while reading aloud'],
+  [[',', '.'], 'Previous or next sentence while reading aloud'],
   [['[', ']'], 'Previous or next page'],
   [['1', '2', '3'], 'Answer the open question'],
   [['Enter'], 'Continue after a question'],

@@ -7,8 +7,8 @@ import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, p
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
-import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
-import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { sentenceAt, skipSentence, trimRange, type Tracking } from '@/core/narration/web-speech'
+import { HIGHLIGHT_STYLES, isNewReader, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
@@ -321,6 +321,16 @@ export default function Reader() {
     setPosition(block.id, slicesForPage(block.page)[index].start)
     autoScroll()
     document.getElementById(`block-${block.id}`)?.scrollIntoView({ block: 'start', behavior: motion() })
+  }
+
+  /** Previous or next sentence in this paragraph while reading aloud. At either end of the paragraph it steps by paragraph. */
+  const stepSentence = (delta: -1 | 1) => {
+    const s = readerStore.get()
+    const index = currentIndex()
+    const slice = slicesForPage(s.page)[index]
+    const to = skipSentence(slice.block.text, s.offset, delta)
+    if (to === null || to < slice.start || to >= slice.end) { stepParagraph(delta); return }
+    listen(s.page, index, to)
   }
 
   const setRate = (rate: number) => {
@@ -856,6 +866,9 @@ export default function Reader() {
     } else if ((key === 'ArrowLeft' || key === 'ArrowRight') && playingRef.current) {
       event.preventDefault()
       stepParagraph(key === 'ArrowLeft' ? -1 : 1)
+    } else if ((key === ',' || key === '.') && playingRef.current) {
+      event.preventDefault()
+      stepSentence(key === ',' ? -1 : 1)
     } else if (key === '[' || key === ']') {
       turnPage(key === '[' ? -1 : 1)
     } else if (/^[1-9]$/.test(key)) {
@@ -889,6 +902,8 @@ export default function Reader() {
   const status = !hydrated ? '' : !supported ? 'Read-aloud is not available in this browser.'
     : playing ? (!voiceStarted ? 'Starting' : tracking === 'word' ? 'Word by word' : tracking === 'sentence' ? 'Sentence by sentence' : 'Reading aloud')
       : pending && shownIn(prefs.mode, pending.checkId) ? 'Stopped for a question' : 'Read aloud'
+  // What a screen reader hears when reading starts, pauses, or stops. It leaves out the changes of timing mode.
+  const announce = !hydrated || !supported ? '' : playing ? 'Reading aloud.' : pending && shownIn(prefs.mode, pending.checkId) ? 'Stopped for a question.' : spoken ? 'Paused.' : ''
   const playLabel = playing ? 'Pause narration' : 'Play narration'
   const playIcon = playing ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />
   const selectionEnd = selection.length > 0 && !editing && !panel ? selection.at(-1)!.blockId : null
@@ -953,6 +968,7 @@ export default function Reader() {
         <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={17} aria-hidden="true" /></button>
         <RateSlider rate={prefs.rate} onChange={setRate} />
         <p className="dock-status" id="read-aloud-status">{status}</p>
+        <p className="sr-only" role="status">{announce}</p>
         {pen && penTools('row')}
       </section>
     </header>
@@ -972,6 +988,7 @@ export default function Reader() {
           {page === chapter.firstPage && <ChapterEmblem key={chapter.id} sectionId={chapter.id} />}
         </header>
         {saving === 'session' && <p className="notice" role="status">This browser is not saving. Progress and notes will be lost when this page closes.</p>}
+        {hydrated && isNewReader(state) && <p className="notice welcome-notice">Press play to hear each page read aloud, or read on your own. Your place is saved as you go.</p>}
         {hydrated && !supported && <p className="notice voice-notice">Read-aloud is not available in this browser.</p>}
         {returnTo && returnTo.page !== page && <p className="notice return-notice">
           Your saved place is page {pageLabel(returnTo.page)}.
