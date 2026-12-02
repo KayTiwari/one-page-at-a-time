@@ -276,6 +276,17 @@ test('sentence and word tracking follow voice events and ignore late events afte
   await expect(page.locator('.spoken-sentence.hl-gold').first()).toBeVisible()
 })
 
+test('a screen reader hears when reading starts and pauses', async ({ page }) => {
+  await openReader(page, { autoStart: false })
+  const heard = page.locator('.listen-row [role="status"]')
+  await expect(heard).toHaveText('')
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await startVoice(page)
+  await expect(heard).toHaveText('Reading aloud.')
+  await page.getByRole('button', { name: 'Pause narration', exact: true }).click()
+  await expect(heard).toHaveText('Paused.')
+})
+
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
   await openReader(page)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()

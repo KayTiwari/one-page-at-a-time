@@ -51,7 +51,7 @@
   --rule-soft: #e8dec8;
   --ink: #3b2f23;
   --ink-soft: #4b3d2f;
-  --muted: #776550;
+  --muted: #6f5e4a;
   --accent: #8a4a12;
   --accent-haze: #ecdcc0;
   --page-accent: #8a4a12;
@@ -810,9 +810,10 @@ kbd {
   .pen-tools-bar .style-swatch, .pen-tools-bar .pen-eraser { width: 46px; }
 }
 
-/* Text in form controls below 16px makes iPhone Safari zoom the page. */
+/* Text in form controls below 16px makes iPhone Safari zoom the page. Touch targets are at least 44px. */
 @media (any-pointer: coarse) {
   textarea, .select { font-size: 16px; }
+  .rate-value, .listen-btn, .pen-eraser, .pen-done, .selection-bar button, .pen-tools .style-swatch { min-height: 44px; }
 }
 
 /* Hover styles, for pointers that can hover. */

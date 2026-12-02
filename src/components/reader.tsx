@@ -889,6 +889,8 @@ export default function Reader() {
   const status = !hydrated ? '' : !supported ? 'Read-aloud is not available in this browser.'
     : playing ? (!voiceStarted ? 'Starting' : tracking === 'word' ? 'Word by word' : tracking === 'sentence' ? 'Sentence by sentence' : 'Reading aloud')
       : pending && shownIn(prefs.mode, pending.checkId) ? 'Stopped for a question' : 'Read aloud'
+  // What a screen reader hears when reading starts, pauses, or stops. It leaves out the changes of timing mode.
+  const announce = !hydrated || !supported ? '' : playing ? 'Reading aloud.' : pending && shownIn(prefs.mode, pending.checkId) ? 'Stopped for a question.' : spoken ? 'Paused.' : ''
   const playLabel = playing ? 'Pause narration' : 'Play narration'
   const playIcon = playing ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />
   const selectionEnd = selection.length > 0 && !editing && !panel ? selection.at(-1)!.blockId : null
@@ -953,6 +955,7 @@ export default function Reader() {
         <button className="icon-btn" aria-label="Next paragraph" onClick={() => stepParagraph(1)}><SkipForward size={17} aria-hidden="true" /></button>
         <RateSlider rate={prefs.rate} onChange={setRate} />
         <p className="dock-status" id="read-aloud-status">{status}</p>
+        <p className="sr-only" role="status">{announce}</p>
         {pen && penTools('row')}
       </section>
     </header>
