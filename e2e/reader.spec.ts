@@ -287,6 +287,18 @@ test('a screen reader hears when reading starts and pauses', async ({ page }) =>
   await expect(heard).toHaveText('Paused.')
 })
 
+test('comma and period skip back and forward by a sentence while reading aloud', async ({ page }) => {
+  await openReader(page, { seed: seedState({ page: 58, blockId: '58.1', offset: 0 }, { mode: 'quiet' }) })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  const first = (await voiceHistory(page)).at(-1)!.text
+  await page.keyboard.press('.')
+  const second = (await voiceHistory(page)).at(-1)!.text
+  expect(second).not.toBe(first)
+  expect(block('58.1').text).toContain(second)
+  await page.keyboard.press(',')
+  expect((await voiceHistory(page)).at(-1)!.text).toBe(first)
+})
+
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
   await openReader(page)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()

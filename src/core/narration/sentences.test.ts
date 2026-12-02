@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { blocks, book, pages, slicesForPage, slicesOf } from '../content/pages'
-import { sentenceAt, sentenceRanges, speechText, trimRange } from './sentences'
+import { sentenceAt, sentenceRanges, skipSentence, speechText, trimRange } from './sentences'
 
 const DASH = '\u2014'
 const section = book.find((s) => s.id === 'how-it-works')!
@@ -158,5 +158,22 @@ describe('speech text', () => {
   it('leaves book punctuation alone', () => {
     const text = `to get it${DASH}then “quoted” can’t (fear)`
     expect(speechText(text)).toBe(text)
+  })
+})
+
+describe('skipSentence', () => {
+  const text = 'One here. Two here. Three here.'
+  it('goes to the next sentence, and to none past the last', () => {
+    expect(skipSentence(text, 0, 1)).toBe(10)
+    expect(skipSentence(text, 12, 1)).toBe(20)
+    expect(skipSentence(text, 22, 1)).toBeNull()
+  })
+  it('goes back to the start of this sentence first, then to the one before', () => {
+    expect(skipSentence(text, 14, -1)).toBe(10)
+    expect(skipSentence(text, 10, -1)).toBe(0)
+    expect(skipSentence(text, 0, -1)).toBeNull()
+  })
+  it('gives null for a place outside the text', () => {
+    expect(skipSentence(text, 99, 1)).toBeNull()
   })
 })

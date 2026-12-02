@@ -92,3 +92,17 @@ export function sentenceRanges(text: string, maxLength = 220): TextRange[] {
 export function sentenceAt(text: string, at: number): TextRange {
   return trimRange(text, sentenceRanges(text).find((range) => at >= range.start && at < range.end) ?? { start: at, end: text.length })
 }
+
+/**
+ * Where reading goes to from offset `at` when the reader skips by a sentence: the start of the next sentence, or
+ * for `-1` the start of this one, and once reading is already at that start, of the one before. Null at either
+ * end of the text.
+ */
+export function skipSentence(text: string, at: number, delta: -1 | 1): number | null {
+  const ranges = sentenceRanges(text)
+  const i = ranges.findIndex((range) => at >= range.start && at < range.end)
+  if (i < 0) return null
+  const starts = ranges.map((range) => trimRange(text, range).start)
+  if (delta > 0) return starts[i + 1] ?? null
+  return at > starts[i] ? starts[i] : starts[i - 1] ?? null
+}

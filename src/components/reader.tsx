@@ -7,7 +7,7 @@ import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, p
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
-import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
+import { sentenceAt, skipSentence, trimRange, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, isNewReader, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
@@ -321,6 +321,16 @@ export default function Reader() {
     setPosition(block.id, slicesForPage(block.page)[index].start)
     autoScroll()
     document.getElementById(`block-${block.id}`)?.scrollIntoView({ block: 'start', behavior: motion() })
+  }
+
+  /** Previous or next sentence in this paragraph while reading aloud. At either end of the paragraph it steps by paragraph. */
+  const stepSentence = (delta: -1 | 1) => {
+    const s = readerStore.get()
+    const index = currentIndex()
+    const slice = slicesForPage(s.page)[index]
+    const to = skipSentence(slice.block.text, s.offset, delta)
+    if (to === null || to < slice.start || to >= slice.end) { stepParagraph(delta); return }
+    listen(s.page, index, to)
   }
 
   const setRate = (rate: number) => {
@@ -856,6 +866,9 @@ export default function Reader() {
     } else if ((key === 'ArrowLeft' || key === 'ArrowRight') && playingRef.current) {
       event.preventDefault()
       stepParagraph(key === 'ArrowLeft' ? -1 : 1)
+    } else if ((key === ',' || key === '.') && playingRef.current) {
+      event.preventDefault()
+      stepSentence(key === ',' ? -1 : 1)
     } else if (key === '[' || key === ']') {
       turnPage(key === '[' ? -1 : 1)
     } else if (/^[1-9]$/.test(key)) {
