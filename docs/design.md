@@ -42,6 +42,8 @@ On December 5, 2026:
 22. "I mean the intiial prompt of the conversation", asked which prompts note 20 meant
 23. "could the questions collapse"
 24. "is hosted voice model the best idea?"
+25. "make collapsed the default for questions, have insead of \"Question\" actually just show the question itself and clicking it unravels the answers, I want animations for this as well, I hate quick flicks"
+26. "and find all the best free TTS and implement them"
 
 ## The book look
 
@@ -204,7 +206,9 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | An Android release (note 17) | Assessed on December 5 in `docs/native-plan.md`. Not started |
 | Better narration, and a free human audiobook over the text (note 18) | Searched on December 5: no human recording is free to redistribute. See "Human recordings" below. The owner then chose a hosted voice model (note 21) |
 | "make these prompts better too" (notes 20 and 22) | The owner meant their opening request. Rewritten on December 5 as the standing brief for the loop: one phase a round, checked and committed to `whole-book`, nothing pushed to `main` without their word, narration first |
-| Questions that collapse (note 23) | Done on December 5. A question not yet answered has Hide beside Skip, and folds to one line that opens it again. Settings, under Questions, has "Before you answer": Open or Collapsed. Open is the default. A question the voice stops at opens by itself |
+| Questions that collapse (notes 23 and 25) | Done on December 5, then redone the same day to the owner's second note. A question is one card. Closed, it is one line: the question itself. A tap on it unfolds the answers over about half a second, one answer after another, and a tap folds them away. Collapsed is the default, and Settings ("Before you answer") can start them open. An answered question keeps its question on show, grayed, marked Answered. A question the voice stops at opens by itself |
+| Unhurried motion (note 25: "I hate quick flicks") | Applied to the questions on December 5. The older motion elsewhere (Contents, sheets, page turns) is quicker and has not been slowed yet |
+| The best free voices (note 26) | A search is running on December 5 for open models that fit this Mac (an M1 with 8 GB) and for free tiers of hosted ones. Nothing installed yet |
 | The way to a better voice (note 21) | The owner chose a hosted voice model on December 5. Next: the listening test with the hosted voices, which needs the owner's keys in `.env.local` |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 | The chosen voice reads the first passage after the page opens, where the device's default voice had read it (found while timing note 13) | Done on November 12 |

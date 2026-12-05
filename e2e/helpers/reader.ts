@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import type { Preferences, ReaderState } from '../../src/core/storage'
 import { installVoiceHarness } from './voice'
 
@@ -9,7 +9,7 @@ export const seedState = (patch: Record<string, unknown> = {}, preferences: Part
   version: 1, page: 58, blockId: '58.1', offset: 0, annotations: [], completed: [], answers: {}, ...patch,
   preferences: {
     fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false,
-    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, collapseChecks: false, ...preferences,
+    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, checksOpen: false, ...preferences,
   },
 })
 
@@ -167,4 +167,11 @@ export async function drawHighlight(page: Page, blockId: string, from: number, t
   await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, { steps: 4 })
   await page.mouse.move(end.x, end.y, { steps: 4 })
   await page.mouse.up()
+}
+
+/** Unfolds a question if it is closed, and waits for its answers. Questions start closed unless Settings says Open. */
+export async function openCheck(card: Locator) {
+  const state = await card.getAttribute('data-state')
+  if (state === 'folded' || state === 'collapsed') await card.locator('.check-toggle').click()
+  await expect(card.locator('.options')).toBeVisible()
 }

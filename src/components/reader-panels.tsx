@@ -301,10 +301,10 @@ export function SettingsPanel({ prefs, onChange, onPreview }: {
       </label>)}
       <p className="field-label field-sub" id="fold-label">Before you answer</p>
       <div className="segmented" role="group" aria-labelledby="fold-label">
-        <button aria-pressed={!prefs.collapseChecks} onClick={() => onChange({ collapseChecks: false })}>Open</button>
-        <button aria-pressed={prefs.collapseChecks} onClick={() => onChange({ collapseChecks: true })}>Collapsed</button>
+        <button aria-pressed={!prefs.checksOpen} onClick={() => onChange({ checksOpen: false })}>Collapsed</button>
+        <button aria-pressed={prefs.checksOpen} onClick={() => onChange({ checksOpen: true })}>Open</button>
       </div>
-      <p className="hint">Collapsed, a question is one line that you tap to open. A question the voice stops at opens by itself.</p>
+      <p className="hint">Collapsed, a question shows as one line, and a tap unfolds its answers. A question the voice stops at opens by itself.</p>
     </fieldset>
     <div className="field">
       <p className="field-label" id="voice-label"><AudioLines size={18} aria-hidden="true" />Voice</p>

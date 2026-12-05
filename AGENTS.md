@@ -32,7 +32,8 @@ On November 11, 2026 the owner set this app's own direction, which replaces the 
 - Speed is a slider from half speed to double, and its number is the speed that plays. Browsers on Apple devices count a rate their own way, so set `utterance.rate` only through `rateFor` in `src/core/narration/pace.ts`. Voices are the device's own, listed in Settings with a sample of each.
 - Bill's Story also has recorded voices in `public/narration/`, made by `scripts/narration/generate.py`. A recording is tied to the exact words of its passage. Change a recorded passage's text and `npm test` fails until that passage is recorded again, which needs the voice model set up as the script describes.
 - Line icons, and a small line illustration per chapter drawn from the book's own images.
-- Short, quiet motion for the chrome only, and none under reduced motion. The reading column stays still except the spoken-word mark.
+- Quiet, unhurried motion, and none under reduced motion. The owner dislikes quick flicks: something that opens or closes takes about half a second and eases, as the questions do (`.check-body` in `globals.css`). The book text itself stays still except the spoken-word mark.
+- A question is one card: closed, it is one line, the question itself, and a tap unfolds its answers. Closed is the default.
 - Square corners and 1px hairlines. Never: gradients, blurred shadows or backdrop blur, sparkle or star glyphs, or rounded pill buttons.
 
 ## Copy

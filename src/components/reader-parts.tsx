@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronRight, NotebookPen, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, NotebookPen, X } from 'lucide-react'
 import { readableQuote, type PageSlice } from '@/core/content/pages'
 import type { Question } from '@/core/content/questions'
 import { HIGHLIGHT_STYLES, RATE_MAX, RATE_MIN, RATE_STEP, type Annotation, type HighlightStyle } from '@/core/storage'
@@ -172,66 +172,70 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
   </span>)}</>
 }
 
+/**
+ * A question. Closed, it is one line: the question itself. A tap on that line unfolds the answers, and another folds
+ * them away. The answers stay in the page while closed, out of reach of the keyboard and of screen readers, so that
+ * the card can open and close with motion.
+ */
 export function CheckCard({ question, label, done, view, folded, choice, quoteHint, quoteText, band = false, onAnswer, onContinue, onSkip, onShow, onHide }: {
   question: Question; label: string; done: boolean; view?: CheckView; choice: number; quoteHint: string; quoteText: string; band?: boolean
-  /** A question not yet answered, put away as one line. */
+  /** Whether a question not yet answered is closed. One that is done is closed unless it has a view. */
   folded: boolean
   onAnswer: (question: Question, choice: number) => void; onContinue: (question: Question) => void
   onSkip: (question: Question) => void; onShow: (question: Question) => void; onHide: (question: Question) => void
 }) {
   const id = checkDomId(question.id)
   const answered = choice >= 0
-  if (done && !view) {
-    return <div className="check-line" id={id} data-check={question.id} data-state="collapsed">
-      <span>{band ? `${label}: ` : ''}{answered ? 'Answered' : 'Skipped'}</span>
-      <button className="btn-text" id={`${id}-show`} onClick={() => onShow(question)}>Show</button>
-    </div>
-  }
-  // Collapsed before it is answered: the whole line opens it.
-  if (folded && !done) {
-    return <div className="check-fold" id={id} data-check={question.id} data-state="folded">
-      <button id={`${id}-show`} aria-expanded="false" onClick={() => onShow(question)}>
-        <ChevronRight size={16} aria-hidden="true" />{band ? label : 'Question'}
-      </button>
-    </div>
-  }
   const result = done && answered
   const right = choice === question.answer
+  const open = done ? !!view : !folded
+  const state = !open ? (done ? 'collapsed' : 'folded') : result ? view : 'open'
   // Only the page check carries a label. A passage check opens with its question.
-  return <section className={band ? 'check band-ink' : 'check'} id={id} tabIndex={-1} data-check={question.id}
-    data-state={result ? view : 'open'} aria-labelledby={`${id}-prompt`}>
+  return <section className={`check${band ? ' band-ink' : ''}${open ? ' is-open' : ''}`} id={id} tabIndex={-1} data-check={question.id}
+    data-state={state} aria-labelledby={`${id}-prompt`}>
     {band && <p className="label">{label}</p>}
-    <h2 className="check-prompt" id={`${id}-prompt`}>{question.prompt}</h2>
-    <div className="options" role="group" aria-labelledby={`${id}-prompt`}>
-      {question.options.map((option, i) => {
-        const correct = result && i === question.answer
-        const chosen = result && i === choice
-        return <button key={option} className={`option${correct ? ' is-correct' : ''}${chosen && !correct ? ' is-wrong' : ''}`}
-          aria-disabled={result || undefined} onClick={() => { if (!result) onAnswer(question, i) }}>
-          <span className="option-key" aria-hidden="true">{i + 1}</span>
-          <span className="option-text">{option}</span>
-          {(correct || chosen) && <span className="option-mark">
-            {correct ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
-            {chosen && correct ? 'Your answer, correct' : chosen ? 'Your answer' : 'Correct answer'}
-          </span>}
-        </button>
-      })}
-    </div>
-    <div className="check-feedback" aria-live="polite">
-      {result && <>
-        <p className="check-verdict">{right ? 'Right.' : question.quote
-          ? <>Not quite. Look at the underlined line{quoteHint}.<span className="sr-only"> It reads: “{quoteText}”</span></>
-          : 'Not quite.'}</p>
-        <p className="check-explanation">{question.explanation}</p>
-      </>}
-    </div>
-    <div className="check-actions">
-      {result && view === 'fresh' ? <button className="btn" id={`${id}-continue`} onClick={() => onContinue(question)}>Continue <ArrowRight size={16} aria-hidden="true" /></button>
-        : done ? <button className="btn-secondary" onClick={() => onHide(question)}>Hide</button>
-          : <>
-            <button className="btn-text" onClick={() => onSkip(question)}>Skip</button>
-            <button className="btn-text check-hide" onClick={() => onHide(question)}>Hide</button>
+    <h2 className="check-prompt" id={`${id}-prompt`}>
+      <button className="check-toggle" id={`${id}-show`} aria-expanded={open} aria-controls={`${id}-body`} onClick={() => (open ? onHide : onShow)(question)}>
+        <span className="check-question">{question.prompt}</span>
+        {done && <span className="check-status">{answered ? 'Answered' : 'Skipped'}</span>}
+        <ChevronDown className="check-chevron" size={18} aria-hidden="true" />
+      </button>
+    </h2>
+    <div className="check-body" id={`${id}-body`} inert={!open}>
+      <div className="check-fold"><div className="check-content">
+        <div className="options" role="group" aria-labelledby={`${id}-prompt`}>
+          {question.options.map((option, i) => {
+            const correct = result && i === question.answer
+            const chosen = result && i === choice
+            // --o staggers the answers as the card unfolds (see the motion styles).
+            return <button key={option} className={`option${correct ? ' is-correct' : ''}${chosen && !correct ? ' is-wrong' : ''}`} style={{ '--o': i } as React.CSSProperties}
+              aria-disabled={result || undefined} onClick={() => { if (!result) onAnswer(question, i) }}>
+              <span className="option-key" aria-hidden="true">{i + 1}</span>
+              <span className="option-text">{option}</span>
+              {(correct || chosen) && <span className="option-mark">
+                {correct ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
+                {chosen && correct ? 'Your answer, correct' : chosen ? 'Your answer' : 'Correct answer'}
+              </span>}
+            </button>
+          })}
+        </div>
+        <div className="check-feedback" aria-live="polite">
+          {result && <>
+            <p className="check-verdict">{right ? 'Right.' : question.quote
+              ? <>Not quite. Look at the underlined line{quoteHint}.<span className="sr-only"> It reads: “{quoteText}”</span></>
+              : 'Not quite.'}</p>
+            <p className="check-explanation">{question.explanation}</p>
           </>}
+        </div>
+        <div className="check-actions">
+          {result && view === 'fresh' ? <button className="btn" id={`${id}-continue`} onClick={() => onContinue(question)}>Continue <ArrowRight size={16} aria-hidden="true" /></button>
+            : done ? <button className="btn-secondary" onClick={() => onHide(question)}>Hide</button>
+              : <>
+                <button className="btn-text" onClick={() => onSkip(question)}>Skip</button>
+                <button className="btn-text check-hide" onClick={() => onHide(question)}>Hide</button>
+              </>}
+        </div>
+      </div></div>
     </div>
   </section>
 }

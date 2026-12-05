@@ -667,16 +667,40 @@ html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hid
 .spoken-sentence.hl-gold { background: color-mix(in srgb, var(--mark) 40%, var(--paper)); }
 .spoken-word, .spoken-word.hl-gold { background: var(--mark); color: var(--mark-ink); box-shadow: 0 0 0 .1em var(--mark); }
 
-/* ---- Checks ---------------------------------------------------------- */
+/* ---- Checks ----------------------------------------------------------
+   A question is a card. Closed, it is one line: the question, which is a button. Opened, the answers unfold under
+   it. The card grows by a grid row running from 0fr to 1fr, which needs no measuring in script, and its parts fade
+   in behind that. The motion is unhurried on purpose: the owner asked for it and dislikes quick flicks. UNFOLD_MS in
+   reader.tsx matches the time here. */
 .check {
-  margin: 18px 0 22px; padding: 18px 20px;
+  margin: 14px 0 20px;
   background: var(--paper); color: var(--ink);
   border: 1px solid var(--rule);
   outline: none;
+  transition: border-color .5s ease;
 }
+.check[data-state='folded'], .check[data-state='collapsed'] { border-color: var(--rule-soft); }
 .check:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.check-prompt { margin: 0 0 14px; font: 600 20px/1.3 var(--serif); font-optical-sizing: auto; }
-.label + .check-prompt { margin-top: 10px; }
+.check > .label { padding: 14px 20px 0; }
+.check-prompt { margin: 0; font: 600 20px/1.3 var(--serif); font-optical-sizing: auto; }
+.check-toggle {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; padding: 13px 16px 13px 20px;
+  font: inherit; color: inherit; text-align: left;
+}
+.label + .check-prompt .check-toggle { padding-top: 8px; }
+.check-question { flex: 1; transition: color .5s ease; }
+.check[data-state='collapsed'] .check-question { color: var(--muted); }
+.check-status { font: italic 400 15px/1.75 var(--serif); color: var(--muted); white-space: nowrap; }
+.check-chevron { margin-top: 4px; color: var(--muted); transition: transform .56s var(--ease), color .15s; }
+.check.is-open .check-chevron { transform: rotate(180deg); }
+.check-body {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .56s var(--ease), visibility 0s linear .56s;
+}
+.check.is-open .check-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .56s var(--ease), visibility 0s; }
+.check-fold { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .3s ease; }
+.check.is-open .check-fold { opacity: 1; transition: opacity .5s ease .1s; }
+.check-content { padding: 3px 20px 18px; }
 .options { display: grid; gap: 8px; }
 .option {
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px;
@@ -699,17 +723,6 @@ html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hid
 .check-verdict { margin-top: 16px; font-weight: 600; }
 .check-explanation { margin-top: 4px; color: var(--ink-soft); }
 .check-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.check-line {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 18px; padding-top: 4px;
-  font-size: 15px; font-style: italic; color: var(--muted); border-top: 1px solid var(--rule-soft);
-}
-.check-line .btn-text { margin-left: 4px; font-style: normal; }
-/* A question not yet answered, collapsed to one line. The whole line opens it. */
-.check-fold { margin: 0 0 18px; border-top: 1px solid var(--rule-soft); }
-.check-fold button {
-  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 2px;
-  font-size: 15px; font-style: italic; color: var(--muted); text-align: left; transition: color .15s;
-}
 .check-actions .check-hide { margin-left: auto; }
 .settings .field-sub { margin: 16px 0 10px; font-size: 15px; }
 .checks-off { margin: 12px 0 0; font-size: 15px; font-style: italic; color: var(--muted); }
@@ -1036,7 +1049,9 @@ kbd {
   .emblem-art::before, .emblem-art::after { width: 56px; }
   .emblem-quote { margin-top: 10px; font-size: 15px; line-height: 1.5; }
   .emblem-source { margin-top: 6px; }
-  .check { padding: 16px 14px; }
+  .check > .label { padding: 12px 14px 0; }
+  .check-toggle { padding: 12px 10px 12px 14px; }
+  .check-content { padding: 2px 14px 16px; }
   .check-prompt { font-size: 19px; }
   .passage-tools:not(:focus-within, :active) {
     position: absolute; top: 0; right: 0; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -1113,7 +1128,7 @@ kbd {
   .header-btn:hover { border-color: var(--rule); color: var(--accent); }
   .page-cell:not([aria-current='page']):hover { border-color: var(--accent); color: var(--accent); }
   .toc-row:hover .toc-title, .toc-row:hover .toc-art { color: var(--accent); }
-  .rate-value:hover, .reader-note:hover, .check-fold button:hover { color: var(--accent); }
+  .rate-value:hover, .reader-note:hover, .check-toggle:hover .check-chevron { color: var(--accent); }
   .reader-note:hover { border-color: var(--accent); }
   .listen-btn:hover:not(:disabled), .header-btn:hover svg { color: var(--accent); }
   .theme-option:hover { border-color: var(--tile-ink); }
@@ -1169,9 +1184,11 @@ kbd {
   .sheet[open]::backdrop { animation: fade .28s ease-out; }
   .turn[data-turn='next'] { animation: turn-next .3s var(--ease); }
   .turn[data-turn='prev'] { animation: turn-prev .3s var(--ease); }
-  .check-feedback > * { animation: rise .3s var(--ease) backwards; }
-  .check-feedback > * + * { animation-delay: .06s; }
-  .option-mark { animation: rise .24s var(--ease) backwards; }
+  .check-feedback > * { animation: rise .5s var(--ease) backwards; }
+  .check-feedback > * + * { animation-delay: .12s; }
+  .option-mark { animation: rise .4s var(--ease) backwards; }
+  /* The answers arrive one after another as the card unfolds. */
+  .check.is-open .option { animation: unravel .5s var(--ease) backwards; animation-delay: calc(var(--o, 0) * 90ms + 140ms); }
   .selection-bar { animation: bar-in .2s var(--ease); }
   .pen-tools { animation: rise .2s var(--ease); }
   /* A chapter's picture draws itself in, one line after another, as its rules grow out from it. Each path has a
@@ -1189,6 +1206,7 @@ kbd {
   .toc-row:hover { padding-left: 4px; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes unravel { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes cell-in { from { opacity: 0; transform: scale(.88); } }
 @keyframes pop { from { transform: scale(0); } }
 @keyframes fade { from { opacity: 0; } }

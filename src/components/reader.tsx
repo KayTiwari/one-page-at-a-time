@@ -43,6 +43,9 @@ type Point = { blockId: string; offset: number }
  */
 type Stroke = { pointerId: number; from: Point; to: Point; x: number; y: number; moved: boolean; closing: boolean }
 
+/** How long a question takes to unfold, in step with `.check-body` in the stylesheet. */
+const UNFOLD_MS = 560
+
 /**
  * The text position under a point on screen, or null off the text. Every word of a passage, and every space between
  * words, is its own element, so the element under the pointer names the word exactly. A caret position would round to
@@ -90,6 +93,21 @@ const inBand = (el: Element) => {
   const rect = el.getBoundingClientRect()
   return rect.top >= band.top && rect.bottom <= band.bottom
 }
+/** Once a question has unfolded, brings its answers into view if they ran under the bottom controls. Its first line stays on screen. */
+function revealWhenOpen(card: HTMLElement | null) {
+  if (!card) return
+  const reveal = () => {
+    const band = readingBand()
+    const rect = card.getBoundingClientRect()
+    const by = Math.min(rect.bottom - band.bottom, rect.top - band.top)
+    if (by <= 0) return
+    autoScroll()
+    window.scrollBy({ top: by, behavior: motion() })
+  }
+  // With reduced motion the card opens at once.
+  setTimeout(reveal, motion() === 'auto' ? 0 : UNFOLD_MS + 40)
+}
+
 /** Scrolls only when the element leaves the reading band, then places it a third of the way down. */
 function keepInView(el: Element) {
   if (inBand(el)) return
@@ -278,7 +296,11 @@ export default function Reader() {
     setPending({ checkId, then })
     // The voice is waiting on this question, so it opens.
     setFolds((f) => ({ ...f, [checkId]: false }))
-    requestAnimationFrame(() => focusElement(document.getElementById(checkDomId(checkId))))
+    requestAnimationFrame(() => {
+      const card = document.getElementById(checkDomId(checkId))
+      focusElement(card)
+      revealWhenOpen(card)
+    })
   }
 
   /** Remembers the direction of a page turn, and closes what belongs to the page being left. */
@@ -411,7 +433,11 @@ export default function Reader() {
   const show = (question: Question) => {
     if (readerStore.get().completed.includes(question.id)) setView(question.id, 'review')
     else setFolds((f) => ({ ...f, [question.id]: false }))
-    requestAnimationFrame(() => document.getElementById(checkDomId(question.id))?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => {
+      const card = document.getElementById(checkDomId(question.id))
+      card?.focus({ preventScroll: true })
+      revealWhenOpen(card)
+    })
   }
   const hide = (question: Question) => {
     if (readerStore.get().completed.includes(question.id)) setView(question.id)
@@ -447,7 +473,7 @@ export default function Reader() {
       : `${printed.length ? ', which starts' : ''} on page ${pageLabel(pageAt(quote.blockId, quote.start))}`
     return {
       question, band, label: `Page ${pageLabel(page)} question`, done: completed.has(question.id), view: views[question.id],
-      folded: folds[question.id] ?? prefs.collapseChecks,
+      folded: folds[question.id] ?? !prefs.checksOpen,
       choice: chosen === undefined ? -1 : question.options.indexOf(chosen), quoteHint,
       quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
     }

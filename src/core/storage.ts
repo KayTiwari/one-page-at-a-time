@@ -27,8 +27,8 @@ export type Preferences = {
   highlightStyle: HighlightStyle
   /** Whether the Contents rail is open beside the page on wide screens. */
   contentsOpen: boolean
-  /** Whether a question the reader has not answered starts as one line, to be opened with a tap. */
-  collapseChecks: boolean
+  /** Whether a question starts with its answers showing. Otherwise it is one line, the question itself, and a tap unfolds it. */
+  checksOpen: boolean
 }
 export type ReaderState = {
   version: 1; page: number; blockId: string; offset: number;
@@ -64,7 +64,7 @@ export const initialState: ReaderState = {
   version: 1, page: startPage, blockId: slicesForPage(startPage)[0].block.id, offset: 0,
   preferences: {
     fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false,
-    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, collapseChecks: false,
+    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, checksOpen: false,
   },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
@@ -140,7 +140,7 @@ export function decodeState(raw: string | null): ReaderState {
       font: READING_FONTS.includes(p.font) ? p.font : 'source-serif',
       highlightStyle: HIGHLIGHT_STYLES.includes(p.highlightStyle) ? p.highlightStyle : 'gold',
       contentsOpen: p.contentsOpen === true,
-      collapseChecks: p.collapseChecks === true,
+      checksOpen: p.checksOpen === true,
     },
     completed: !legacy && Array.isArray(value.completed) ? [...new Set<string>(value.completed.filter((s: unknown) => typeof s === 'string'))] : [],
     answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => typeof v === 'string')) as Record<string, string>,

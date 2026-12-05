@@ -6,7 +6,7 @@ import firstChapterChecks from '../content/checks/bills-story.json' with { type:
 import { pageLabel } from '../src/core/content/page-labels'
 import { PRESETS, PRESET_THEMES } from '../src/core/theme'
 import recordings from '../src/core/narration/recordings.json' with { type: 'json' }
-import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, players, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
+import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openCheck, openReader, openSettings, paragraphAction, players, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
 import { drainVoice, emitVoiceWord, endVoice, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
 
 const block = (id: string) => section.blocks.find((b) => b.id === id)!
@@ -55,6 +55,7 @@ test('a wrong answer names the page when the supporting line starts on an earlie
   await openReader(page, { path: '/?page=70' })
   const question = paragraphQuestions['69.4']
   const card = page.locator(checkSelector(question.id))
+  await openCheck(card)
   await card.locator('.option').nth((question.answer + 1) % question.options.length).click()
   await expect(card.locator('.check-verdict')).toContainText('Look at the underlined line, which starts on page 69.')
   // "Counsel with" is on page 69, so the underline on this page begins at the next word.
@@ -66,6 +67,7 @@ test('checks show evidence, retain the chosen answer, and persist page completio
   const question = paragraphQuestions['58.1']
   const card = page.locator(checkSelector(question.id))
   const wrong = (question.answer + 1) % question.options.length
+  await openCheck(card)
   await card.locator('.option').nth(wrong).click()
   await expect(card.locator('.check-verdict')).toContainText('Not quite.')
   await expect(card.locator('.check-verdict')).toContainText('It reads:')
@@ -75,16 +77,20 @@ test('checks show evidence, retain the chosen answer, and persist page completio
   await card.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(card).toHaveAttribute('data-state', 'collapsed')
   await expect(page.locator('[id="block-58.2"]')).toBeFocused()
-  await card.getByRole('button', { name: 'Show', exact: true }).click()
+  // Answered, it is one line again: the question, marked Answered. A tap on it shows the answers and the reader's own.
+  await expect(card.locator('.check-toggle')).toHaveText(new RegExp(`^${question.prompt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*Answered$`))
+  await card.locator('.check-toggle').click()
   await expect(card).toHaveAttribute('data-state', 'review')
   await card.getByRole('button', { name: 'Hide', exact: true }).click()
   const skipped = page.locator(checkSelector('paragraph:58.2'))
+  await openCheck(skipped)
   await skipped.getByRole('button', { name: 'Skip', exact: true }).click()
   await expect(skipped).toContainText('Skipped')
-  await skipped.getByRole('button', { name: 'Show', exact: true }).click()
+  await skipped.locator('.check-toggle').click()
   await expect(skipped).toHaveAttribute('data-state', 'open')
   await skipped.getByRole('button', { name: 'Hide', exact: true }).click()
   const recap = page.locator(checkSelector('page:58'))
+  await openCheck(recap)
   await recap.locator('.option').nth(pageQuestion(58).answer).click()
   await expect(recap.locator('.check-verdict')).toHaveText('Right.')
   await recap.getByRole('button', { name: 'Continue', exact: true }).click()
@@ -277,46 +283,70 @@ test('sentence and word tracking follow voice events and ignore late events afte
   await expect(page.locator('.spoken-sentence.hl-gold').first()).toBeVisible()
 })
 
-test('a question can be put away as one line, Settings can start them all that way, and the voice opens the one it stops at', async ({ page }) => {
+test('a question starts as one line, the question itself, and a tap unfolds its answers', async ({ page }) => {
   await openReader(page)
-  const card = page.locator(checkSelector('paragraph:58.1'))
-  await expect(card).toHaveAttribute('data-state', 'open')
-  await card.getByRole('button', { name: 'Hide', exact: true }).click()
+  const question = paragraphQuestions['58.1']
+  const card = page.locator(checkSelector(question.id))
+  const line = card.getByRole('button', { name: question.prompt, exact: true })
+  // Closed: the question shows, and its answers are out of sight and out of reach of the keyboard.
   await expect(card).toHaveAttribute('data-state', 'folded')
-  await expect(card.locator('.option')).toHaveCount(0)
-  const line = card.getByRole('button', { name: 'Question', exact: true })
-  await expect(line).toBeFocused()
+  await expect(line).toBeVisible()
   await expect(line).toHaveAttribute('aria-expanded', 'false')
+  await expect(card.locator('.option').first()).toBeHidden()
+  expect(await card.locator('.check-body').evaluate((el) => (el as HTMLElement).inert)).toBe(true)
+  const closed = (await card.boundingBox())!.height
   // The whole line is the control, wide and tall enough for a finger.
   const box = (await line.boundingBox())!
   expect(box.height).toBeGreaterThanOrEqual(44)
   expect(box.width).toBeGreaterThan(200)
+
+  // It unfolds over about half a second and does not jump open.
   await line.click()
   await expect(card).toHaveAttribute('data-state', 'open')
+  await expect(line).toHaveAttribute('aria-expanded', 'true')
+  const early = (await card.boundingBox())!.height
+  await expect(card.locator('.option').first()).toBeVisible()
+  await expect.poll(async () => (await card.boundingBox())!.height, { timeout: 3000 }).toBeGreaterThan(closed + 120)
+  const full = (await card.boundingBox())!.height
+  expect(early).toBeLessThan(full)
+  expect(await card.locator('.check-body').evaluate((el) => getComputedStyle(el).transitionDuration)).toContain('0.56s')
   await expect(card).toBeFocused()
 
-  // Settings folds every question not yet answered. The one the reader opened stays open.
+  // The same line folds it away, and so does Hide.
+  await line.click()
+  await expect(card).toHaveAttribute('data-state', 'folded')
+  await expect(card.locator('.option').first()).toBeHidden()
+  await expect(line).toBeFocused()
+  await line.click()
+  await card.getByRole('button', { name: 'Hide', exact: true }).click()
+  await expect(card).toHaveAttribute('data-state', 'folded')
+
+  // Settings can start every question open. One the reader closed stays closed.
   const settings = await openSettings(page)
-  await settings.getByRole('button', { name: 'Collapsed', exact: true }).click()
+  await expect(settings.getByRole('button', { name: 'Collapsed', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await settings.getByRole('button', { name: 'Open', exact: true }).click()
   await settings.getByRole('button', { name: 'Close', exact: true }).click()
-  await expect(card).toHaveAttribute('data-state', 'open')
-  await expect(page.locator(checkSelector('paragraph:58.2'))).toHaveAttribute('data-state', 'folded')
+  await expect(card).toHaveAttribute('data-state', 'folded')
+  await expect(page.locator(checkSelector('paragraph:58.2'))).toHaveAttribute('data-state', 'open')
   const recap = page.locator(checkSelector('page:58'))
-  await expect(recap).toHaveAttribute('data-state', 'folded')
-  await expect(recap.getByRole('button', { name: 'Page 58 question', exact: true })).toBeVisible()
-  expect((await savedState(page)).preferences.collapseChecks).toBe(true)
+  await expect(recap).toHaveAttribute('data-state', 'open')
+  expect((await savedState(page)).preferences.checksOpen).toBe(true)
+  const again = await openSettings(page)
+  await again.getByRole('button', { name: 'Collapsed', exact: true }).click()
+  await again.getByRole('button', { name: 'Close', exact: true }).click()
   await page.reload()
   await ready(page)
   await expect(page.locator('[data-check]').first()).toHaveAttribute('data-state', 'folded')
   await expect(page.locator('[data-check][data-state="open"]')).toHaveCount(0)
-  await expect(page.locator('.option')).toHaveCount(0)
+  await expect(recap.getByRole('button', { name: pageQuestion(58).prompt, exact: true })).toBeVisible()
 
   // Opened, a question is answered as before, and then shows as answered.
-  await card.getByRole('button', { name: 'Question', exact: true }).click()
-  await card.locator('.option').nth(paragraphQuestions['58.1'].answer).click()
+  await openCheck(card)
+  await card.locator('.option').nth(question.answer).click()
   await card.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(card).toHaveAttribute('data-state', 'collapsed')
   await expect(card).toContainText('Answered')
+  await expect(card.locator('.option').first()).toBeHidden()
 
   // The voice reads the next paragraph, stops at its question, and that question opens for an answer.
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()
@@ -325,6 +355,16 @@ test('a question can be put away as one line, Settings can start them all that w
   await expect(next).toHaveAttribute('data-state', 'open')
   await expect(next).toBeFocused()
   await expect(page.locator(checkSelector('paragraph:58.3'))).toHaveAttribute('data-state', 'folded')
+})
+
+test('with reduced motion a question opens at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openReader(page)
+  const card = page.locator(checkSelector('paragraph:58.1'))
+  await card.locator('.check-toggle').click()
+  await expect(card.locator('.option').first()).toBeVisible()
+  expect(await card.locator('.check-body').evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s')
+  expect(await card.locator('.option').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
 })
 
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
@@ -425,6 +465,7 @@ test('two tabs share notes, answers, settings, and deletions while keeping their
   await expect(page.getByRole('article', { name: 'Page 58', exact: true })).toBeVisible()
   const question = paragraphQuestions['58.1']
   await page.bringToFront()
+  await openCheck(page.locator(checkSelector(question.id)))
   await page.locator(checkSelector(question.id)).locator('.option').nth(question.answer).click()
   await other.bringToFront()
   const settings = await openSettings(other)
@@ -457,7 +498,8 @@ test('legacy styles migrate and unreadable notes and unknown saved fields surviv
   await openReader(page, { seed })
   await expect(page.locator('[data-passage="58.1"] .hl-ink').first()).toHaveCount(1)
   await expect(page.locator('[data-passage="58.2"] .hl-dotted').first()).toHaveCount(1)
-  await expect(page.locator(checkSelector('paragraph:58.1'))).toHaveAttribute('data-state', 'open')
+  // A check marked done by a build that saved no answers shows again, closed like any other not yet answered.
+  await expect(page.locator(checkSelector('paragraph:58.1'))).toHaveAttribute('data-state', 'folded')
   await highlightText(page, '58.3', 0, 12)
   const saved = await savedState(page)
   expect(saved.annotations).toContainEqual(stale)

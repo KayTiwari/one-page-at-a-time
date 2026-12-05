@@ -881,3 +881,20 @@ No keys are in `.env.local` yet, so this tick took the phone phase.
 **Not checked:** adding it to a real phone's home screen, which needs the site on https, so it waits for a deploy the owner approves.
 
 **Next in the queue:** offline reading (a service worker), unless the owner's keys arrive first.
+
+---
+
+## 2026-12-05 15:43 ET · Claude · Questions are one card that unfolds, closed by default
+
+The owner's note 25: "make collapsed the default for questions, have insead of \"Question\" actually just show the question itself and clicking it unravels the answers, I want animations for this as well, I hate quick flicks".
+
+- `CheckCard` is one element in every state. Its first line is the question, as a button (`.check-toggle`, id `<check>-show`, `aria-expanded`). The answers sit in `.check-body`, which is `inert` and hidden while closed, so the card can open and close with motion.
+- The card grows by a grid row going from 0fr to 1fr over 0.56s, the answers arrive one after another, and the arrow turns. Reduced motion opens it at once. `UNFOLD_MS` in `reader.tsx` matches the stylesheet, and `revealWhenOpen` scrolls the answers into view once the card has opened.
+- `data-state` keeps its five values: `folded` and `open` for a question not yet answered, `fresh`, `review`, and `collapsed` for one that is done. An answered question keeps its question on show, grayed, marked Answered. The old "Answered, Show" line is gone.
+- The preference is now `preferences.checksOpen`, false by default. `collapseChecks` from two hours ago is gone, and it was never deployed.
+- **For tests:** questions start closed, so a test that answers one calls `openCheck(card)` from `e2e/helpers/reader.ts` first. One the voice stops at opens by itself.
+- `AGENTS.md` has the owner's rule on motion: about half a second, eased, no quick flicks.
+
+**Checked:** typecheck, lint, 184 unit tests, 106 browser tests in Chrome and 106 in Safari's engine (display awake), build. The voice sample test that failed in Safari's engine at 14:30 passed this time, so it is flaky.
+
+**Also asked (note 26):** "find all the best free TTS and implement them". A search is running for open models that fit this Mac (M1, 8 GB) and for free tiers. Nothing is installed.
