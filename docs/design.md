@@ -44,6 +44,7 @@ On December 5, 2026:
 24. "is hosted voice model the best idea?"
 25. "make collapsed the default for questions, have insead of \"Question\" actually just show the question itself and clicking it unravels the answers, I want animations for this as well, I hate quick flicks"
 26. "and find all the best free TTS and implement them"
+27. "yes install the free models", asked whether to install mlx-audio and four models, about 8.7 GB
 
 ## The book look
 
@@ -208,7 +209,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | "make these prompts better too" (notes 20 and 22) | The owner meant their opening request. Rewritten on December 5 as the standing brief for the loop: one phase a round, checked and committed to `whole-book`, nothing pushed to `main` without their word, narration first |
 | Questions that collapse (notes 23 and 25) | Done on December 5, then redone the same day to the owner's second note. A question is one card. Closed, it is one line: the question itself. A tap on it unfolds the answers over about half a second, one answer after another, and a tap folds them away. Collapsed is the default, and Settings ("Before you answer") can start them open. An answered question keeps its question on show, grayed, marked Answered. A question the voice stops at opens by itself |
 | Unhurried motion (note 25: "I hate quick flicks") | Applied to the questions on December 5. The older motion elsewhere (Contents, sheets, page turns) is quicker and has not been slowed yet |
-| The best free voices (note 26) | Searched on December 5: see "Free voices" below. Five open models are worth hearing. Installing them (about 9 GB) waits on the owner's word |
+| The best free voices (notes 26 and 27) | Searched and installed on December 5: see "Free voices" below. Nine free voices from four open models are in the blind listening test beside Kokoro and Samantha, waiting on the owner's ear. Nothing in the app has changed |
 | The way to a better voice (note 21) | The owner chose a hosted voice model on December 5. Next: the listening test with the hosted voices, which needs the owner's keys in `.env.local` |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 | The chosen voice reads the first passage after the page opens, where the device's default voice had read it (found while timing note 13) | Done on November 12 |
@@ -247,7 +248,7 @@ The owner chose a hosted voice model on December 5 (note 21). Each provider's cu
 
 ## Free voices
 
-Searched on December 5, 2026 (note 26). Nothing is installed yet: the downloads wait on the owner's word. The scores are from the Artificial Analysis listening arena, where Kokoro, which the owner turned down, is 1060, and the paid hosted voices above are 1280 to 1350.
+Searched on December 5, 2026 (note 26). The owner said "yes install the free models" that evening (note 27), and the four that run through `mlx-audio` are installed and in the listening test. The scores are from the Artificial Analysis listening arena, where Kokoro, which the owner turned down, is 1060, and the paid hosted voices above are 1280 to 1350.
 
 **Open models that fit this Mac (an M1 with 8 GB) and whose sound may be published:**
 
@@ -260,8 +261,11 @@ Searched on December 5, 2026 (note 26). Nothing is installed yet: the downloads 
 | Pocket TTS (Kyutai) | none yet | CC BY 4.0, credit required | about 0.3 GB | 26 built in, to be limited to the freely licensed ones |
 
 - All but Pocket TTS run through one package, `mlx-audio`. None returns word times, so those would come from an aligner.
+- **Installed on December 5:** `mlx-audio` 0.6.9 in its own Python (`content/raw/narration/.venv-mlx`, apart from the one the Kokoro pilot uses), and the weights of the first four models, 8.6 GB in the Hugging Face cache in the owner's home folder. Pocket TTS is left out: its weights need the owner to accept terms on Hugging Face.
+- **In the listening test:** nine voices. Ming's James, Emma, and George (British). ZONOS3-Mini's Wyatt and Savannah. Qwen3-TTS's Ryan and Aiden. VoxCPM2 with a man and a woman each made from a description, then kept as the voice for every passage. `scripts/narration/mlx_read.py` loads a model once and reads a passage in pieces of 30 to 60 words.
+- **Measured on this Mac,** for the three test passages: they use 3.5 to 5.7 GB of its 8 GB. ZONOS3-Mini reads about twice as fast as the sound plays, Qwen3-TTS a little slower than it plays, Ming about half as fast, and VoxCPM2 about a quarter as fast. For the whole text in one voice that is roughly 4 hours for ZONOS3-Mini, 8 for Qwen3-TTS, 10 to 13 for Ming, and a day for VoxCPM2.
+- **What the speech recognizer heard,** over the 27 clips: nearly every word. Three clips deserve a careful listen: ZONOS3-Mini's Wyatt may have dropped "he wasn't himself" in the visit, Savannah's "quicksand" came out as "quick sense", and Qwen3's Ryan may have added two words in the third passage. The rest of what it flagged is its own spelling.
 - Ming is the only free model with a score well above Kokoro's. The others have no independent score, so the ear decides.
-- No one has published a speed for any of these on an M1 with 8 GB. A guess for Ming is two to four times slower than the sound it makes: 13 to 27 hours for the whole text in one voice. A free GPU notebook (Kaggle, Colab) would be much faster.
 - Long passages are where these models slip (skipped or invented words), so the text goes in short pieces, and every piece is played to the speech recognizer as the pilot's were.
 
 **Free tiers of hosted services:** only Google Cloud Text-to-Speech (a million characters a month) and Amazon Polly give a free tier whose sound may be published, and both score about where Kokoro does. The free tiers of ElevenLabs, Azure, and Fish Audio do not allow publishing, Microsoft Edge's read-aloud voices are not licensed for it at all, and Gemini's free tier is about ten requests a day with no clear right to publish.

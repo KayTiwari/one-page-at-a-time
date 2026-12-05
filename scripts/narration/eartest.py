@@ -6,6 +6,9 @@ Run it with the Python that generate.py uses (see that script for the setup), pl
     uv pip install --python content/raw/narration/.venv/bin/python ptts
     content/raw/narration/.venv/bin/python -I scripts/narration/eartest.py
 
+The free models that run through mlx-audio (Ming, ZONOS3-Mini, Qwen3-TTS, VoxCPM2) need a second Python, set up as
+the first lines of mlx_read.py say. Their weights, about 8.7 GB in all, come from Hugging Face on first use.
+
 Hosted models need a key in .env.local at the repo root (git ignores it). A model without a key is skipped,
 and the page says so. Add a key and run the script again: it keeps what it has made and makes the rest.
 
@@ -70,6 +73,28 @@ VOICES = [
          engine='phonon', voice='Hadley'),
     dict(id='phonon-preston', family='Phonon 31M', name='Preston', note='Open, Apache 2.0. Runs on this Mac, or in a browser.',
          engine='phonon', voice='Preston'),
+    # Free models that run on this Mac through mlx-audio (see mlx_read.py). Chosen on December 5, 2026 for licenses that
+    # let the sound be published and for fitting in 8 GB. The American voices come first: the book is an American's.
+    dict(id='ming-james', family='Ming-3.0-tts 0.5B', name='James', note='Free and open (MIT). Runs on this Mac. The one free model that scores well above Kokoro.',
+         engine='mlx', model='mlx-community/Ming-3.0-tts-0.5B-bf16', words=30, voice='US_James'),
+    dict(id='ming-emma', family='Ming-3.0-tts 0.5B', name='Emma', note='Free and open (MIT). Runs on this Mac. The one free model that scores well above Kokoro.',
+         engine='mlx', model='mlx-community/Ming-3.0-tts-0.5B-bf16', words=30, voice='US_Emma'),
+    dict(id='ming-george', family='Ming-3.0-tts 0.5B', name='George (British)', note='Free and open (MIT). Runs on this Mac. The one free model that scores well above Kokoro.',
+         engine='mlx', model='mlx-community/Ming-3.0-tts-0.5B-bf16', words=30, voice='UK_George'),
+    dict(id='zonos-wyatt', family='ZONOS3-Mini', name='Wyatt', note='Free and open (Apache 2.0). Runs on this Mac. New, with no independent score yet.',
+         engine='mlx', model='mlx-community/ZONOS3-Mini', words=60, voice='wyatt'),
+    dict(id='zonos-savannah', family='ZONOS3-Mini', name='Savannah', note='Free and open (Apache 2.0). Runs on this Mac. New, with no independent score yet.',
+         engine='mlx', model='mlx-community/ZONOS3-Mini', words=60, voice='savannah'),
+    dict(id='qwen3-ryan', family='Qwen3-TTS 0.6B', name='Ryan', note='Free and open (Apache 2.0). Runs on this Mac. Its hosted form scores below Kokoro.',
+         engine='mlx', model='mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit', words=45, voice='Ryan'),
+    dict(id='qwen3-aiden', family='Qwen3-TTS 0.6B', name='Aiden', note='Free and open (Apache 2.0). Runs on this Mac. Its hosted form scores below Kokoro.',
+         engine='mlx', model='mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit', words=45, voice='Aiden'),
+    dict(id='voxcpm-man', family='VoxCPM2', name='A described man', note='Free and open (Apache 2.0). Runs on this Mac. The voice is made from a description, then kept for every passage.',
+         engine='mlx', model='mlx-community/VoxCPM2-4bit', words=45,
+         design='A warm, unhurried American man in his fifties with a low, steady voice, reading a memoir aloud as an audiobook narrator'),
+    dict(id='voxcpm-woman', family='VoxCPM2', name='A described woman', note='Free and open (Apache 2.0). Runs on this Mac. The voice is made from a description, then kept for every passage.',
+         engine='mlx', model='mlx-community/VoxCPM2-4bit', words=45,
+         design='A warm, calm American woman in her forties with a clear, gentle voice, reading a memoir aloud as an audiobook narrator'),
     # ElevenLabs retires Brian and Sarah on December 31, 2026 and names these two as their replacements.
     dict(id='eleven-sawyer', family='ElevenLabs Eleven v4', name='Sawyer', note='Hosted. Near the top of the public listening arena. About $58 for the whole text in two voices.',
          engine='eleven', voice='8dEUmyPMdDdK91vboYih', key='ELEVENLABS_API_KEY'),
@@ -243,7 +268,54 @@ def by_qwen(voice, text, folder, secret):
     return path, f"{model}, voice {voice['voice']}"
 
 
-ENGINES = dict(say=by_say, kokoro=by_kokoro, phonon=by_phonon, eleven=by_eleven, gemini=by_gemini, fish=by_fish, qwen=by_qwen)
+MLX_PYTHON = ROOT / 'content' / 'raw' / 'narration' / '.venv-mlx' / 'bin' / 'python'
+MLX_READER = pathlib.Path(__file__).resolve().parent / 'mlx_read.py'
+# A designed voice is made once from its description, and that sample is the voice for every passage after.
+DESIGN_LINE = 'My name is of no importance. I am here to read you a story, slowly and plainly, the way it was written.'
+
+
+def mlx_read(entry, text, folder, **extra):
+    """Runs mlx_read.py in its own Python for one entry of VOICES and returns the pieces it wrote, with its timings."""
+    if not MLX_PYTHON.exists():
+        raise RuntimeError('the mlx-audio Python is not set up. See the first lines of scripts/narration/mlx_read.py.')
+    command = [str(MLX_PYTHON), str(MLX_READER), '--model', entry['model'], '--out', str(folder), '--words', str(entry.get('words', 40))]
+    for name, value in extra.items():
+        if value:
+            command += [f'--{name}', str(value)]
+    done = subprocess.run(command, input=text, capture_output=True, text=True, env={**os.environ, 'HF_HUB_DISABLE_TELEMETRY': '1'})
+    if done.returncode:
+        raise RuntimeError((done.stderr or done.stdout).strip().splitlines()[-1][:400] if (done.stderr or done.stdout).strip() else 'the reader stopped with no message')
+    return json.loads((folder / 'pieces.json').read_text())
+
+
+def by_mlx(voice, text, folder, _):
+    extra = dict(voice=voice.get('voice'), instruct=voice.get('instruct'))
+    if voice.get('design'):
+        sample = OUT / 'voices' / f"{voice['id']}.wav"
+        if not sample.exists():
+            sample.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory() as scratch:
+                mlx_read(voice, DESIGN_LINE, pathlib.Path(scratch), instruct=voice['design'])
+                shutil.copyfile(pathlib.Path(scratch) / '0001.wav', sample)
+        extra = dict(ref_audio=sample, ref_text=DESIGN_LINE)
+    made = mlx_read(voice, text, folder / 'pieces', **extra)
+    # The pieces in order, with a breath after each sentence group and a longer one after a paragraph.
+    parts, rate = [], None
+    for piece in made['pieces']:
+        sound, piece_rate = sf.read(folder / 'pieces' / piece['file'], dtype='float32')
+        if sound.ndim > 1:
+            sound = sound.mean(axis=1)
+        rate = rate or piece_rate
+        if piece_rate != rate:
+            raise RuntimeError('the pieces came back at different sample rates')
+        parts += [sound, np.zeros(int(rate * (0.65 if piece['ends_paragraph'] else 0.3)), dtype=np.float32)]
+    path = folder / 'mlx.wav'
+    sf.write(path, np.concatenate(parts[:-1]), rate, subtype='PCM_16')
+    told = voice.get('voice') or 'a voice made from a description'
+    return path, f"{voice['model'].split('/')[-1]}, {told}, {len(made['pieces'])} pieces, read in {made['read_seconds']}s on this Mac after {made['load_seconds']}s to load"
+
+
+ENGINES = dict(mlx=by_mlx, say=by_say, kokoro=by_kokoro, phonon=by_phonon, eleven=by_eleven, gemini=by_gemini, fish=by_fish, qwen=by_qwen)
 
 
 def finish(source, path):
@@ -322,7 +394,7 @@ def main():
                 print(f"{voice['id']:>16} {clip['id']:<8} failed: {str(error)[:300]}")
             samples.append(sample)
 
-    voices = [{k: v for k, v in voice.items() if k not in ('engine', 'key', 'model')} | dict(needs=voice.get('key'))
+    voices = [{k: v for k, v in voice.items() if k not in ('engine', 'key', 'model', 'instruct', 'design', 'words')} | dict(needs=voice.get('key'))
               for voice in VOICES]
     # A Fish Audio voice is found in its library as the script runs, so its name is known only after a run.
     for voice in voices:

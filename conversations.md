@@ -930,3 +930,16 @@ Still no keys and no word on the free voice downloads, so this tick took the las
 **Checked:** typecheck, lint, 195 unit tests, 108 browser tests in Chrome, the offline test, build. **Not run:** Safari's engine, for the second tick running: the display has been asleep since 15:50. `npm run test:e2e:safari` is owed for this commit and for `d979d36`.
 
 **The phone queue now waits on the owner:** a check on a real Android phone needs the site on https, which means a deploy they approve. The voice work waits on their keys, or on their word to install the free models.
+
+---
+
+## 2026-12-05 18:19 ET · Claude · Nine free voices are in the listening test
+
+The owner's notes 26 and 27: "find all the best free TTS and implement them", then "yes install the free models".
+
+- **Installed:** `mlx-audio` 0.6.9 in `content/raw/narration/.venv-mlx` (its own Python, so the Kokoro one is untouched), and four models' weights from Hugging Face, 8.6 GB in `~/.cache/huggingface`: Ming-3.0-tts 0.5B, ZONOS3-Mini, Qwen3-TTS 0.6B CustomVoice, VoxCPM2 4-bit.
+- **Code:** `scripts/narration/mlx_read.py` reads standard input in pieces with one model load. `eartest.py` has an `mlx` engine that runs it, joins the pieces with pauses, and for VoxCPM2 makes a voice from a description once and reuses it.
+- **Result:** 27 new clips, 42 of 66 ready (the other 24 are hosted voices waiting on keys). `docs/design.md`, "Free voices", has the speeds measured on this Mac and the three clips where the recognizer may have caught a real slip.
+- **Listening page:** http://localhost:3071, served since November 23 from `content/raw/narration/eartest/`. Voices are shuffled and unnamed until "Show names".
+
+Nothing in the app changed, so no browser tests were run. Nobody has listened yet.
