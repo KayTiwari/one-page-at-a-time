@@ -421,7 +421,7 @@ export function ShortcutsPanel({ enabled }: { enabled: boolean }) {
   </>
 }
 
-export function SourcePanel() {
+export function SourcePanel({ offlineReady }: { offlineReady: boolean }) {
   return <div className="source">
     <p>The text is the Preface, both Forewords, The Doctor’s Opinion, and chapters 1 to 11 of <cite>Alcoholics Anonymous</cite>: pages xi to xxx and pages 1 to 164, with the page numbers of the second edition of 1955, which later editions kept.</p>
     <p>It was put together from public transcriptions, then compared with scans of two second edition printings held by the Internet Archive. The edition’s footnotes can be turned on in Settings.</p>
@@ -434,5 +434,6 @@ export function SourcePanel() {
       <li><a href="https://www.aa.org/terms-of-use" target="_blank" rel="noreferrer">A.A.W.S. terms of use<span className="sr-only"> (opens in a new tab)</span> <ArrowRight size={16} aria-hidden="true" /></a></li>
     </ul>
     <p className="hint">Progress, highlights, and notes stay in this browser. There is no account, server storage, or analytics. Some device voices use a network connection.</p>
+    {offlineReady && <p className="hint" role="status">The book is saved on this device and opens with no connection. Recorded voices need one.</p>}
   </div>
 }

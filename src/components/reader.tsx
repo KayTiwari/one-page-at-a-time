@@ -7,6 +7,7 @@ import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, p
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
+import { keepForOffline } from '@/core/offline'
 import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
 import { applyTheme, resolveTheme } from '@/core/theme'
@@ -157,6 +158,8 @@ export default function Reader() {
   const [active, setActive] = useState<Annotation | null>(null)
   /** What the last removal took from the text, which the toast offers to put back. */
   const [undo, setUndo] = useState<Undo | null>(null)
+  /** Whether the reader's files are kept on this device, so the book opens with no connection. */
+  const [offlineReady, setOfflineReady] = useState(false)
   /** The hint about changing a highlight shows once, with the first one drawn. */
   const hinted = useRef(false)
   /** Which way the last page turn went, for its motion. */
@@ -795,6 +798,8 @@ export default function Reader() {
     return () => clearTimeout(timer)
   }, [toast, undo])
 
+  useEffect(() => keepForOffline(() => setOfflineReady(true)), [])
+
   // Escape puts the Highlighter down and closes a highlight's bar, whatever the shortcut setting.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -1082,7 +1087,7 @@ export default function Reader() {
       {panel === 'notes' && <NotesList annotations={state.annotations} unreadable={state.unreadable} deleted={deleted}
         onEdit={setEditing} onDelete={deleteAnnotation} onUndo={undoDelete}
         onGo={(a) => goTo(pageAt(a.anchors[0].blockId, a.anchors[0].start), { blockId: a.anchors[0].blockId, offset: a.anchors[0].start, focus: true })} />}
-      {panel === 'source' && <SourcePanel />}
+      {panel === 'source' && <SourcePanel offlineReady={offlineReady} />}
       {panel === 'shortcuts' && <ShortcutsPanel enabled={prefs.shortcuts} />}
     </Modal>}
     {editing && <NoteEditor key={editing.id} annotation={editing} onSave={saveAnnotation} onClose={() => closeEditor(editing)} />}

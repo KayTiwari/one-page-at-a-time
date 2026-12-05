@@ -46,3 +46,4 @@ On November 11, 2026 the owner set this app's own direction, which replaces the 
 
 - `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` must pass. `npm run test:e2e` covers the reading flows in Chrome, and `npm run test:e2e:safari` in Safari's engine. Run both after changing how the text takes a pointer, a selection, or focus.
 - Do not take screenshots for review. The owner reviews at localhost.
+- `npm run test:e2e:offline` builds the app and cuts the network against the built server. Run it after changing `public/sw.js`, `src/core/offline.ts`, or how the page loads its files. A development build registers no service worker.

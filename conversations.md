@@ -898,3 +898,21 @@ The owner's note 25: "make collapsed the default for questions, have insead of \
 **Checked:** typecheck, lint, 184 unit tests, 106 browser tests in Chrome and 106 in Safari's engine (display awake), build. The voice sample test that failed in Safari's engine at 14:30 passed this time, so it is flaky.
 
 **Also asked (note 26):** "find all the best free TTS and implement them". A search is running for open models that fit this Mac (M1, 8 GB) and for free tiers. Nothing is installed.
+
+---
+
+## 2026-12-05 16:01 ET · Claude · The book opens with no connection
+
+Still no keys in `.env.local`, and the owner has not yet said whether to install the free voice models, so this tick took offline reading.
+
+- `public/sw.js`, a hand-written service worker with no build step. The page: network first, the kept copy when the network fails or takes over four seconds. Files under `/_next/static`: kept once, since they are named by their contents. Other files of ours: network first. `/narration/` and other sites: left alone.
+- `src/core/offline.ts` registers it in a production build only and, after load, sends it the files the page fetched. The first visit loads them before the worker is in charge, so the worker fetches and keeps them, drops fixed files from an earlier build, and answers. The Source panel then says the book is saved on this device.
+- `narration.ts`: with no connection, a recorded chapter goes to a device voice at once, where it used to wait six seconds for a recording that could not come.
+- `next.config.ts` serves `/sw.js` uncached.
+- **New check:** `npm run test:e2e:offline` builds, starts the built app on 3041, opens a page, cuts the network, and reloads. It passes at desktop and phone sizes. `src/core/offline.test.ts` drives the worker against a pretend cache and network.
+
+**Checked:** typecheck, lint, 194 unit tests, 106 browser tests in Chrome, the offline test, build. **Not run:** Safari's engine. The display went to sleep at 15:50 and the run was timing out test by test, so I stopped it. Nothing in this change runs in a development build, which is what that suite tests.
+
+**Not checked:** a real phone, and Safari on an iPhone, whose service workers have their own limits. Both need the site on https.
+
+**For whoever deploys:** readers get the worker on their first visit after the deploy. From then on a broken build would still be replaced on their next visit with a connection, since the page is asked of the network first.

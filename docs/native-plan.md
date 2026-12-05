@@ -26,7 +26,7 @@ Choose the framework after those checks. Reliable word timing and a comfortable 
 
 The owner said an Android release may follow. Nothing here is built yet.
 
-**What the web app lacks for any Android release:** offline reading (no service worker, and the recorded sound is fetched as it plays), and lock-screen and headset controls (no Media Session). The manifest and icons went in on December 5 (`src/app/manifest.ts`, icons drawn by `scripts/make-icons.mjs`), so a phone can add the reader to its home screen. Until offline reading exists, the installed app shows the browser's own error page with no connection.
+**What the web app lacks for any Android release:** lock-screen and headset controls (no Media Session). Offline reading went in on December 5: a service worker (`public/sw.js`, registered by `src/core/offline.ts` in a production build) keeps the page and its files, so the book, the questions, highlights, and device voices work with no connection. Recorded sound is still fetched as it plays and is not kept, so with no connection a device voice reads. Keeping a chapter's recording for offline listening is its own piece of work, to settle once the voices are chosen. The manifest and icons went in on December 5 (`src/app/manifest.ts`, icons drawn by `scripts/make-icons.mjs`), so a phone can add the reader to its home screen.
 
 **Two ways onto Google Play:**
 
@@ -37,4 +37,4 @@ The owner said an Android release may follow. Nothing here is built yet.
 
 **Rights come before a store listing.** `docs/distribution.md` has the detail. A.A.W.S. states the first two editions are public domain in the United States only, and that it does not license its material for mobile apps. A Play listing is worldwide unless limited, so the listing would be limited to the United States, and the submission needs the edition evidence that document describes. This is a decision for the owner, with legal advice if the release is to be public.
 
-**Order of work proposed:** manifest and icons (done), then offline reading, then lock-screen controls, then a test on a real Android phone, then the Trusted Web Activity shell. Each is a round of its own.
+**Order of work proposed:** manifest and icons (done), then offline reading (done), then lock-screen controls, then a test on a real Android phone, then the Trusted Web Activity shell. Each is a round of its own.

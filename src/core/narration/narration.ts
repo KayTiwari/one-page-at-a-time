@@ -37,6 +37,13 @@ export class Narration {
       device()
       return
     }
+    // A recording is fetched as it plays. With no connection there is no use waiting for one.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this.recorded.stop()
+      callbacks.onFallback?.()
+      device()
+      return
+    }
     this.speech.stop()
     this.recorded.speak({ voice: voice.id, ...passage }, speed, {
       ...callbacks,
