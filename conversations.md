@@ -852,3 +852,16 @@ Round one of the owner's December 5 notes (17 to 20 in `docs/design.md`).
 **Checked:** typecheck, lint, 181 unit tests, 102 browser tests in Chrome, build. Safari's engine: 101 pass, and the one failure is the voice sample test that failed before this session.
 
 **Claims:** none held. `scripts/narration/eartest.py` is next, once the API check reports.
+
+---
+
+## 2026-12-05 14:57 ET · Claude · The listening test is ready for the hosted voices, short of keys
+
+`scripts/narration/eartest.py` now matches each provider's current documents (`docs/design.md`, "Hosted voices", has the prices and terms):
+
+- ElevenLabs: the voices Sawyer and Talia by id, since Brian and Sarah are retired on December 31.
+- Gemini: the voice named the current way, the direction sent beside the text, and the older request form tried if that is refused.
+- Fish Audio: only licensed library voices, and S3 Pro added beside Drama 3 on the same key.
+- Qwen-Audio 3.1 TTS Plus added, which needs `DASHSCOPE_API_KEY` and `DASHSCOPE_WORKSPACE_ID`.
+
+Run with no keys, it keeps the 15 local samples and lists the 24 hosted ones as waiting for a key. No hosted call has run.

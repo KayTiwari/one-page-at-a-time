@@ -219,7 +219,27 @@ Searched on December 5, 2026 for a human reading of the basic text that could be
 - **The best match needs permission.** The Big Book Podcast (bigbookpodcast.com) is one narrator reading the second edition: forewords, The Doctor's Opinion, and chapters 1 to 11, about six hours. It is all rights reserved (A.J. Lester & Associates), so it needs a written license from its owner covering redistribution in a free app, trimming, and published word times.
 - **Clean ways to a human voice:** a license from that narrator, a volunteer reader who signs a public domain dedication, a paid narrator with a buyout (about six finished hours), or a LibriVox solo project, whose recordings are public domain.
 - **Timing a human recording against our text** is practical on this Mac: `ctc-forced-aligner` (BSD-2) with an Apache-licensed English model, one chapter file at a time, after a speech recognition pass to find where the narrator's words differ from ours. Word times within about a tenth of a second are expected, which is ample for the spoken-word mark. `recorded.ts` already plays a sound file per passage from word times, so a human reading would use the player the pilot built.
-- **If the voice stays synthetic,** the listening test already queued (Eleven v4, Gemini 3.8 Flash TTS, Fish Audio Drama 3) covers the strongest candidates. Two more are worth adding: Qwen-Audio-3.1-TTS-Plus and Fish Audio S3 Pro. Phonon 31M scores close to Kokoro, which the owner has already turned down. The whole text in two voices costs from about $10 to about $60 depending on the model.
+
+## Hosted voices
+
+The owner chose a hosted voice model on December 5 (note 21). Each provider's current documents, terms, and prices were read that day. Nothing has been called yet: the keys are the owner's to add to `.env.local`.
+
+| Model | Whole text, two voices | Right to publish the sound | Word times |
+| --- | --- | --- | --- |
+| ElevenLabs Eleven v4 | about $58 | Any paid plan. The free plan is non-commercial and needs a credit | Its own endpoint returns a time for each character |
+| Gemini 3.8 Flash TTS | about $11, twice that from January 1, 2027 | Google claims no ownership. Use the paid tier, since the free tier's content may be read by reviewers | None, so ours would come from an aligner |
+| Fish Audio S3 Pro | about $11 | Paid use, with a voice Fish Audio has licensed | Its own endpoint returns them |
+| Fish Audio Drama 3 | about $36 (about $7 through December 14) | The same | The same |
+| Qwen-Audio 3.1 TTS Plus | about $22 | Alibaba claims no ownership | Yes, when streamed |
+
+- "The whole text" is about 720,000 characters: the front matter and chapters 1 to 11, read once in each of two voices.
+- The listening test (`scripts/narration/eartest.py`) reads three passages of Bill's Story in two voices of each. That is under a dollar for all five together.
+- ElevenLabs retires its voices Brian and Sarah on December 31, 2026, so the test uses the replacements it names, Sawyer and Talia.
+- The Fish Audio library holds voices that people uploaded. The test asks only for voices Fish Audio has licensed.
+- Qwen's top model has four voices, all with Chinese names. Whether their English sounds native is not known until heard. Its account is Alibaba Cloud's international site, Singapore region, and needs a workspace id beside the key.
+- No provider's rules bar a book about recovery. Each bars personal medical advice, which a reading of a 1939 text is far from.
+- Phonon 31M scores close to Kokoro, which the owner has already turned down.
+- These terms were read through a summarizing reader. Read the linked terms again before recording the whole book for release.
 
 ## How it was built
 

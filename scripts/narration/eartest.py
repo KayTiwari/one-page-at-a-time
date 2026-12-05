@@ -9,9 +9,14 @@ Run it with the Python that generate.py uses (see that script for the setup), pl
 Hosted models need a key in .env.local at the repo root (git ignores it). A model without a key is skipped,
 and the page says so. Add a key and run the script again: it keeps what it has made and makes the rest.
 
-    ELEVENLABS_API_KEY=...
-    GEMINI_API_KEY=...
-    FISH_API_KEY=...
+    ELEVENLABS_API_KEY=...        a paid plan, which is what gives the right to publish the sound
+    GEMINI_API_KEY=...            the paid tier
+    FISH_API_KEY=...              with API credit: reads both Drama 3 and S3 Pro
+    DASHSCOPE_API_KEY=...         Alibaba Model Studio, Singapore region
+    DASHSCOPE_WORKSPACE_ID=...    the llm-... part of that workspace's API host
+
+The request shapes were checked against each provider's documents on December 5, 2026 (docs/design.md has the
+prices and what each says about publishing the sound). None has run against the real service yet.
 
 Everything lands in content/raw/narration/eartest/. Serve that folder and open index.html.
 --only kokoro-heart,phonon-hadley remakes just those voices. --force remakes everything asked for.
@@ -65,17 +70,26 @@ VOICES = [
          engine='phonon', voice='Hadley'),
     dict(id='phonon-preston', family='Phonon 31M', name='Preston', note='Open, Apache 2.0. Runs on this Mac, or in a browser.',
          engine='phonon', voice='Preston'),
-    dict(id='eleven-brian', family='ElevenLabs Eleven v4', name='Brian', note='Hosted. Top of the public listening arena.',
-         engine='eleven', voice='Brian', key='ELEVENLABS_API_KEY'),
-    dict(id='eleven-sarah', family='ElevenLabs Eleven v4', name='Sarah', note='Hosted. Top of the public listening arena.',
-         engine='eleven', voice='Sarah', key='ELEVENLABS_API_KEY'),
-    dict(id='gemini-algieba', family='Gemini 3.8 Flash TTS', name='Algieba', note='Hosted. Seventh in the arena, a fifth of ElevenLabs\' price.',
+    # ElevenLabs retires Brian and Sarah on December 31, 2026 and names these two as their replacements.
+    dict(id='eleven-sawyer', family='ElevenLabs Eleven v4', name='Sawyer', note='Hosted. Near the top of the public listening arena. About $58 for the whole text in two voices.',
+         engine='eleven', voice='8dEUmyPMdDdK91vboYih', key='ELEVENLABS_API_KEY'),
+    dict(id='eleven-talia', family='ElevenLabs Eleven v4', name='Talia', note='Hosted. Near the top of the public listening arena. About $58 for the whole text in two voices.',
+         engine='eleven', voice='OZ0L6eISlOejga3XjDFt', key='ELEVENLABS_API_KEY'),
+    dict(id='gemini-algieba', family='Gemini 3.8 Flash TTS', name='Algieba', note='Hosted. About $11 for the whole text in two voices, twice that from January 2027.',
          engine='gemini', voice='Algieba', key='GEMINI_API_KEY'),
-    dict(id='gemini-sulafat', family='Gemini 3.8 Flash TTS', name='Sulafat', note='Hosted. Seventh in the arena, a fifth of ElevenLabs\' price.',
+    dict(id='gemini-sulafat', family='Gemini 3.8 Flash TTS', name='Sulafat', note='Hosted. About $11 for the whole text in two voices, twice that from January 2027.',
          engine='gemini', voice='Sulafat', key='GEMINI_API_KEY'),
-    dict(id='fish-drama', family='Fish Audio Drama 3', name='', note='Hosted here. Open weights, but too large for this Mac.',
-         engine='fish', voice='narrator', key='FISH_API_KEY'),
+    dict(id='fish-s3', family='Fish Audio S3 Pro', name='', note='Hosted. Third in the arena. About $11 for the whole text in two voices.',
+         engine='fish', voice='narrator', model='s3-pro', key='FISH_API_KEY'),
+    dict(id='fish-drama', family='Fish Audio Drama 3', name='', note='Hosted. About $36 for the whole text in two voices.',
+         engine='fish', voice='narrator', model='drama-3', key='FISH_API_KEY'),
+    # The Plus model has four voices, all with Chinese names. Whether their English is native is not known until heard.
+    dict(id='qwen-xunanchuan', family='Qwen-Audio 3.1 TTS Plus', name='Xunanchuan', note='Hosted by Alibaba in Singapore. Top of the arena. About $22 for the whole text in two voices.',
+         engine='qwen', voice='xunanchuan_v3.1', key='DASHSCOPE_API_KEY'),
+    dict(id='qwen-longanhuan', family='Qwen-Audio 3.1 TTS Plus', name='Longanhuan', note='Hosted by Alibaba in Singapore. Top of the arena. About $22 for the whole text in two voices.',
+         engine='qwen', voice='longanhuan_v3.1', key='DASHSCOPE_API_KEY'),
 ]
+SECRETS = {}
 
 
 def keys():
@@ -88,7 +102,7 @@ def keys():
             if line and not line.startswith('#') and '=' in line:
                 name, value = line.split('=', 1)
                 found[name.strip()] = value.strip().strip('"').strip("'")
-    for name in ('ELEVENLABS_API_KEY', 'GEMINI_API_KEY', 'FISH_API_KEY'):
+    for name in ('ELEVENLABS_API_KEY', 'GEMINI_API_KEY', 'FISH_API_KEY', 'DASHSCOPE_API_KEY', 'DASHSCOPE_WORKSPACE_ID'):
         if os.environ.get(name):
             found[name] = os.environ[name]
     return found
@@ -147,20 +161,10 @@ def by_phonon(voice, text, folder, _):
     return path, 'q8 weights'
 
 
-ELEVEN_VOICES = {}
-
-
 def by_eleven(voice, text, folder, secret):
-    headers = {'xi-api-key': secret}
-    if not ELEVEN_VOICES:
-        listing = json.loads(request('https://api.elevenlabs.io/v1/voices', headers))
-        for v in listing.get('voices', []):
-            ELEVEN_VOICES[v['name'].split(' ')[0].split('-')[0].strip().lower()] = v['voice_id']
-    voice_id = ELEVEN_VOICES.get(voice['voice'].lower())
-    if not voice_id:
-        raise RuntimeError(f"no voice named {voice['voice']} in this account. It has: {', '.join(sorted(ELEVEN_VOICES))}")
-    sound = request(f'https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128', headers,
-                    dict(text=text, model_id='eleven_v4'))
+    # The voice is named by its id: the newer voices carry long names, and an account lists only the ones it has added.
+    sound = request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice['voice']}?output_format=mp3_44100_128",
+                    {'xi-api-key': secret}, dict(text=text, model_id='eleven_v4'))
     path = folder / 'eleven.mp3'
     path.write_bytes(sound)
     return path, 'eleven_v4, default settings'
@@ -168,23 +172,34 @@ def by_eleven(voice, text, folder, secret):
 
 def by_gemini(voice, text, folder, secret):
     model = 'gemini-3.8-flash-tts'
-    body = dict(contents=[dict(parts=[dict(text=f'{DIRECTION}\n\n{text}')])],
-                generationConfig=dict(responseModalities=['AUDIO'], speechConfig=dict(
-                    voiceConfig=dict(prebuiltVoiceConfig=dict(voiceName=voice['voice'])))))
-    reply = json.loads(request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
-                               {'x-goog-api-key': secret}, body))
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+    config = dict(responseModalities=['AUDIO'])
+    # The text is read word for word, and the direction travels beside it. An older form of the request names the
+    # voice another way and takes the direction as a first line, so that form is tried if this one is refused.
+    body = dict(contents=[dict(role='user', parts=[dict(text=text, speech_metadata=dict(style=DIRECTION))])],
+                generationConfig=dict(config, speechConfig=dict(voiceConfig=dict(voice=voice['voice']))))
+    used = f'{model}, with a narrator direction'
+    try:
+        reply = json.loads(request(url, {'x-goog-api-key': secret}, body))
+    except RuntimeError as error:
+        if 'HTTP 400' not in str(error):
+            raise
+        body = dict(contents=[dict(role='user', parts=[dict(text=f'{DIRECTION}\n\n{text}')])],
+                    generationConfig=dict(config, speechConfig=dict(
+                        voiceConfig=dict(prebuiltVoiceConfig=dict(voiceName=voice['voice'])))))
+        reply = json.loads(request(url, {'x-goog-api-key': secret}, body))
+        used += ' as a first line (the older request form)'
     part = next(p for p in reply['candidates'][0]['content']['parts'] if 'inlineData' in p)['inlineData']
     raw = base64.b64decode(part['data'])
     mime = part.get('mimeType', '')
-    if 'wav' in mime or raw[:4] == b'RIFF':
-        path = folder / 'gemini.wav'
+    path = folder / 'gemini.wav'
+    if raw[:4] == b'RIFF':
         path.write_bytes(raw)
     else:
         # 16-bit little-endian PCM, at the rate the mime type names.
         rate = int(mime.split('rate=')[1].split(';')[0]) if 'rate=' in mime else 24000
-        path = folder / 'gemini.wav'
         sf.write(path, np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768, rate, subtype='PCM_16')
-    return path, f'{model}, with a narrator direction'
+    return path, used
 
 
 FISH = {}
@@ -193,20 +208,42 @@ FISH = {}
 def by_fish(voice, text, folder, secret):
     headers = {'Authorization': f'Bearer {secret}'}
     if 'voice' not in FISH:
-        query = urllib.parse.urlencode(dict(page_size=10, language='en', title=voice['voice'], sort_by='score'))
+        # Only voices Fish Audio has licensed. The library also holds voices that people uploaded, whose rights are unknown.
+        query = urllib.parse.urlencode(dict(page_size=10, language='en', title=voice['voice'], sort_by='score', licensed='true'))
         found = json.loads(request(f'https://api.fish.audio/model?{query}', headers)).get('items', [])
         if not found:
-            raise RuntimeError(f"no English voice titled like {voice['voice']!r} in Fish Audio's library")
+            raise RuntimeError(f"no licensed English voice titled like {voice['voice']!r} in Fish Audio's library")
         FISH['voice'] = found[0]
     chosen = FISH['voice']
-    sound = request('https://api.fish.audio/v1/tts', {**headers, 'model': 'drama-3'},
+    # A model header the service does not know is not refused: it reads with another model. So it is always sent.
+    sound = request('https://api.fish.audio/v1/tts', {**headers, 'model': voice['model']},
                     dict(text=text, reference_id=chosen['_id'], format='mp3', mp3_bitrate=128, latency='normal'))
     path = folder / 'fish.mp3'
     path.write_bytes(sound)
-    return path, f"drama-3, library voice \"{chosen.get('title', chosen['_id'])}\""
+    return path, f"{voice['model']}, library voice \"{chosen.get('title', chosen['_id'])}\""
 
 
-ENGINES = dict(say=by_say, kokoro=by_kokoro, phonon=by_phonon, eleven=by_eleven, gemini=by_gemini, fish=by_fish)
+def by_qwen(voice, text, folder, secret):
+    workspace = SECRETS.get('DASHSCOPE_WORKSPACE_ID', '')
+    if not workspace:
+        raise RuntimeError('Add DASHSCOPE_WORKSPACE_ID to .env.local: the llm-... part of the workspace\'s API host.')
+    model = 'qwen-audio-3.1-tts-plus'
+    reply = json.loads(request(
+        f'https://{workspace}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer',
+        {'Authorization': f'Bearer {secret}'},
+        dict(model=model, input=dict(text=text, voice=voice['voice'], format='mp3', sample_rate=24000, language_hints=['en']))))
+    # The reply is a link to the sound, good for a day.
+    link = reply['output']['audio']['url']
+    if not link.startswith('https://'):
+        raise RuntimeError('the reply did not carry an https link to the sound')
+    with urllib.request.urlopen(urllib.request.Request(link), timeout=180) as response:
+        sound = response.read()
+    path = folder / 'qwen.mp3'
+    path.write_bytes(sound)
+    return path, f"{model}, voice {voice['voice']}"
+
+
+ENGINES = dict(say=by_say, kokoro=by_kokoro, phonon=by_phonon, eleven=by_eleven, gemini=by_gemini, fish=by_fish, qwen=by_qwen)
 
 
 def finish(source, path):
@@ -248,6 +285,7 @@ def main():
     old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     old_samples = {(s['voice'], s['clip']): s for s in old.get('samples', [])}
     secrets = keys()
+    SECRETS.update(secrets)
     samples = []
 
     for voice in VOICES:
@@ -284,14 +322,14 @@ def main():
                 print(f"{voice['id']:>16} {clip['id']:<8} failed: {str(error)[:300]}")
             samples.append(sample)
 
-    voices = [{k: v for k, v in voice.items() if k not in ('engine', 'key')} | dict(needs=voice.get('key'))
+    voices = [{k: v for k, v in voice.items() if k not in ('engine', 'key', 'model')} | dict(needs=voice.get('key'))
               for voice in VOICES]
+    # A Fish Audio voice is found in its library as the script runs, so its name is known only after a run.
     for voice in voices:
-        if voice['id'] == 'fish-drama' and FISH.get('voice'):
-            voice['name'] = FISH['voice'].get('title', '')
-    if not FISH.get('voice'):
-        fish = next(v for v in voices if v['id'] == 'fish-drama')
-        fish['name'] = fish['name'] or next((v['name'] for v in old.get('voices', []) if v['id'] == 'fish-drama'), '')
+        if not voice['id'].startswith('fish-'):
+            continue
+        before = next((v['name'] for v in old.get('voices', []) if v['id'] == voice['id']), '')
+        voice['name'] = FISH['voice'].get('title', '') if FISH.get('voice') else before
     manifest = dict(made=time.strftime('%Y-%m-%d %H:%M'), direction=DIRECTION,
                     clips=[dict(id=c['id'], name=c['name'], blocks=c['blocks'], text=c['text']) for c in clips],
                     voices=voices, samples=samples)
