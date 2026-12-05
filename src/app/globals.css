@@ -51,7 +51,7 @@
   --rule-soft: #e8dec8;
   --ink: #3b2f23;
   --ink-soft: #4b3d2f;
-  --muted: #776550;
+  --muted: #756450;
   --accent: #8a4a12;
   --accent-haze: #ecdcc0;
   --page-accent: #8a4a12;
@@ -67,7 +67,7 @@
   --band-rule: #5a4a39;
   --offset-shadow: rgba(59, 47, 35, .1);
   --scrim: rgba(59, 47, 35, .45);
-  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23776550' stroke-width='1.5'/%3E%3C/svg%3E");
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23756450' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 [data-theme='night'] {
   color-scheme: dark;
@@ -122,6 +122,251 @@
   --scrim: rgba(0, 0, 0, .6);
   --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a8916f' stroke-width='1.5'/%3E%3C/svg%3E");
 }
+/* Tan paper and dark brown ink, as an old page looks. */
+[data-theme='sepia'] {
+  color-scheme: light;
+  --paper: #ead9b8;
+  --paper-soft: #e1cea9;
+  --rule: #c9b189;
+  --rule-soft: #d9c59e;
+  --ink: #33261a;
+  --ink-soft: #433426;
+  --muted: #624d37;
+  --accent: #7a3b10;
+  --accent-haze: #dcc59c;
+  --page-accent: #7a3b10;
+  --mark: #eda92a;
+  --mark-ink: #2a1d12;
+  --sentence: rgba(214, 140, 20, .22);
+  --gold: #d9a53a;
+  --gold-haze: #f4d68e;
+  --gold-line: #7a5210;
+  --band: #33261a;
+  --band-ink: #ead9b8;
+  --band-muted: #c2ad88;
+  --band-rule: #554330;
+  --offset-shadow: rgba(51, 38, 26, .12);
+  --scrim: rgba(51, 38, 26, .45);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23624d37' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Green paper and deep green ink. */
+[data-theme='sage'] {
+  color-scheme: light;
+  --paper: #dfe8d2;
+  --paper-soft: #d4dec5;
+  --rule: #b9c7a8;
+  --rule-soft: #cad6ba;
+  --ink: #1c2818;
+  --ink-soft: #2a3825;
+  --muted: #4c5c46;
+  --accent: #2a5a30;
+  --accent-haze: #cbdabc;
+  --page-accent: #2a5a30;
+  --mark: #e9bd24;
+  --mark-ink: #1a2217;
+  --sentence: rgba(226, 180, 30, .26);
+  --gold: #d6b02e;
+  --gold-haze: #eee39a;
+  --gold-line: #6f5a0c;
+  --band: #1c2818;
+  --band-ink: #dfe8d2;
+  --band-muted: #a9b89c;
+  --band-rule: #38482f;
+  --offset-shadow: rgba(28, 40, 24, .12);
+  --scrim: rgba(28, 40, 24, .45);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234c5c46' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Blue gray paper and blue-black ink. */
+[data-theme='mist'] {
+  color-scheme: light;
+  --paper: #dee6ef;
+  --paper-soft: #d2dce7;
+  --rule: #b6c3d2;
+  --rule-soft: #c8d3df;
+  --ink: #162030;
+  --ink-soft: #253244;
+  --muted: #4a596b;
+  --accent: #1d4c7c;
+  --accent-haze: #c8d7e8;
+  --page-accent: #1d4c7c;
+  --mark: #f2c230;
+  --mark-ink: #141b23;
+  --sentence: rgba(240, 190, 40, .26);
+  --gold: #dfb840;
+  --gold-haze: #f3e6a8;
+  --gold-line: #7a600c;
+  --band: #162030;
+  --band-ink: #dee6ef;
+  --band-muted: #a3b1c2;
+  --band-rule: #33425a;
+  --offset-shadow: rgba(22, 32, 48, .12);
+  --scrim: rgba(22, 32, 48, .45);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234a596b' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Pink paper and wine ink. */
+[data-theme='rose'] {
+  color-scheme: light;
+  --paper: #f3e1de;
+  --paper-soft: #ebd4d0;
+  --rule: #d6b8b3;
+  --rule-soft: #e3c9c5;
+  --ink: #33191c;
+  --ink-soft: #45272a;
+  --muted: #6a4b4e;
+  --accent: #8c2f43;
+  --accent-haze: #e8ccc9;
+  --page-accent: #8c2f43;
+  --mark: #f2c230;
+  --mark-ink: #2a1416;
+  --sentence: rgba(240, 190, 40, .26);
+  --gold: #dfb840;
+  --gold-haze: #f6e3a4;
+  --gold-line: #7a5c0c;
+  --band: #33191c;
+  --band-ink: #f3e1de;
+  --band-muted: #c9aeab;
+  --band-rule: #57383b;
+  --offset-shadow: rgba(51, 25, 28, .12);
+  --scrim: rgba(51, 25, 28, .45);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236a4b4e' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Dark blue. */
+[data-theme='slate'] {
+  color-scheme: dark;
+  --paper: #152131;
+  --paper-soft: #1b2a3d;
+  --rule: #32445c;
+  --rule-soft: #223348;
+  --ink: #e1e8f1;
+  --ink-soft: #c6d1de;
+  --muted: #93a3b6;
+  --accent: #8fbdf0;
+  --accent-haze: #1f3147;
+  --page-accent: #8fbdf0;
+  --mark: #f2c94c;
+  --mark-ink: #152131;
+  --sentence: rgba(242, 201, 76, .14);
+  --gold: #d4a843;
+  --gold-haze: #3b3722;
+  --gold-line: #d4a843;
+  --band: #20304a;
+  --band-ink: #edf2f8;
+  --band-muted: #a3b2c4;
+  --band-rule: #3b4f6b;
+  --offset-shadow: rgba(0, 0, 0, .5);
+  --scrim: rgba(0, 0, 0, .6);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2393a3b6' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Dark green. */
+[data-theme='forest'] {
+  color-scheme: dark;
+  --paper: #11241a;
+  --paper-soft: #172e22;
+  --rule: #2f4a3a;
+  --rule-soft: #1f3a2b;
+  --ink: #e0ebe2;
+  --ink-soft: #c4d4c8;
+  --muted: #8fa697;
+  --accent: #9bd3a0;
+  --accent-haze: #1b3526;
+  --page-accent: #9bd3a0;
+  --mark: #e8c24a;
+  --mark-ink: #11241a;
+  --sentence: rgba(232, 194, 74, .14);
+  --gold: #cfa640;
+  --gold-haze: #3a3a1c;
+  --gold-line: #cfa640;
+  --band: #1b3324;
+  --band-ink: #ebf2ec;
+  --band-muted: #a0b3a6;
+  --band-rule: #375543;
+  --offset-shadow: rgba(0, 0, 0, .5);
+  --scrim: rgba(0, 0, 0, .6);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238fa697' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* Dark purple. */
+[data-theme='plum'] {
+  color-scheme: dark;
+  --paper: #21152a;
+  --paper-soft: #2a1b35;
+  --rule: #46305a;
+  --rule-soft: #33223f;
+  --ink: #ece2f1;
+  --ink-soft: #d4c6dc;
+  --muted: #a694b3;
+  --accent: #d3a4ee;
+  --accent-haze: #30203c;
+  --page-accent: #d3a4ee;
+  --mark: #f2c94c;
+  --mark-ink: #21152a;
+  --sentence: rgba(242, 201, 76, .14);
+  --gold: #d4a843;
+  --gold-haze: #3f331f;
+  --gold-line: #d4a843;
+  --band: #2e1f3a;
+  --band-ink: #f3ebf7;
+  --band-muted: #b3a3bf;
+  --band-rule: #4d3761;
+  --offset-shadow: rgba(0, 0, 0, .5);
+  --scrim: rgba(0, 0, 0, .6);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a694b3' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* True black, which turns the pixels off on OLED screens. */
+[data-theme='black'] {
+  color-scheme: dark;
+  --paper: #000000;
+  --paper-soft: #0d0d0d;
+  --rule: #2a2a2a;
+  --rule-soft: #1a1a1a;
+  --ink: #e6e6e6;
+  --ink-soft: #cccccc;
+  --muted: #969696;
+  --accent: #e6e6e6;
+  --accent-haze: #1c1c1c;
+  --page-accent: #e6e6e6;
+  --mark: #f2c94c;
+  --mark-ink: #000000;
+  --sentence: rgba(242, 201, 76, .16);
+  --gold: #d4a843;
+  --gold-haze: #33290f;
+  --gold-line: #d4a843;
+  --band: #141414;
+  --band-ink: #f2f2f2;
+  --band-muted: #a3a3a3;
+  --band-rule: #333333;
+  --offset-shadow: rgba(255, 255, 255, .14);
+  --scrim: rgba(38, 38, 38, .7);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23969696' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+/* The reader's own theme: four colors set on the page as --custom-* (see src/core/theme.ts), and every other token
+   mixed from them. The band takes the text color with the page color on it, as Paper's does. */
+[data-theme='custom'] {
+  --paper: var(--custom-paper);
+  --paper-soft: color-mix(in srgb, var(--custom-ink) 5%, var(--custom-paper));
+  --rule: color-mix(in srgb, var(--custom-ink) 20%, var(--custom-paper));
+  --rule-soft: color-mix(in srgb, var(--custom-ink) 10%, var(--custom-paper));
+  --ink: var(--custom-ink);
+  --ink-soft: color-mix(in srgb, var(--custom-ink) 88%, var(--custom-paper));
+  --muted: color-mix(in srgb, var(--custom-ink) 70%, var(--custom-paper));
+  --accent: var(--custom-accent);
+  --accent-haze: color-mix(in srgb, var(--custom-accent) 14%, var(--custom-paper));
+  --page-accent: var(--custom-accent);
+  --mark: var(--custom-mark);
+  --mark-ink: var(--custom-mark-ink);
+  --sentence: color-mix(in srgb, var(--custom-mark) 24%, transparent);
+  --gold: var(--custom-mark);
+  --gold-haze: color-mix(in srgb, var(--custom-mark) 36%, var(--custom-paper));
+  --gold-line: color-mix(in srgb, var(--custom-mark) 50%, var(--custom-ink));
+  --band: var(--custom-ink);
+  --band-ink: var(--custom-paper);
+  --band-muted: color-mix(in srgb, var(--custom-paper) 72%, var(--custom-ink));
+  --band-rule: color-mix(in srgb, var(--custom-paper) 28%, var(--custom-ink));
+  --offset-shadow: color-mix(in srgb, var(--custom-ink) 14%, transparent);
+  --scrim: rgba(0, 0, 0, .5);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+[data-theme='custom'][data-scheme='light'] { color-scheme: light; }
+[data-theme='custom'][data-scheme='dark'] { color-scheme: dark; }
 :root {
   --serif: 'Source Serif 4 Variable', Charter, Georgia, 'Times New Roman', serif;
   --sans: var(--serif);
@@ -488,7 +733,7 @@ html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hid
   border-color: var(--band);
 }
 /* On a dark page a hairline marks the band's edge. */
-[data-theme='night'] .band-ink, [data-theme='dusk'] .band-ink { border-color: var(--band-rule); }
+[data-scheme='dark'] .band-ink { border-color: var(--band-rule); }
 /* The card's own focus ring sits on the page, outside the band. */
 .check.band-ink:focus-visible { outline-color: var(--page-accent); }
 
@@ -577,7 +822,6 @@ html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hid
   box-shadow: 8px 8px 0 -1px var(--offset-shadow);
 }
 .sheet::backdrop { background: rgba(10, 10, 10, .42); background: var(--scrim, rgba(10, 10, 10, .42)); }
-[data-theme='night'] .sheet::backdrop, [data-theme='dusk'] .sheet::backdrop { background: rgba(0, 0, 0, .6); }
 .sheet-wide { width: min(720px, calc(100% - 32px)); }
 .sheet-head {
   position: sticky; top: 0; z-index: 1;
@@ -614,26 +858,47 @@ label.voice-row { padding-block: 9px; border-top: 0; }
 }
 .segmented button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
 .size-option { font-family: var(--serif); }
-/* Theme choices, each drawn in its own colors. */
-.theme-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+/* Theme choices. Each tile is drawn in its own theme: its page and text colors, with its accent and its highlight
+   as two chips. Settings puts the four colors on the tile as --t-*. A tile without them, the Custom theme before
+   the reader has made one, shows the colors on screen. */
+.theme-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .theme-option {
-  display: grid; gap: 4px; align-content: start; padding: 8px 8px 10px; text-align: left;
-  background: var(--paper); border: 1px solid var(--rule); transition: border-color .15s;
+  --tile-paper: var(--t-paper, var(--paper)); --tile-ink: var(--t-ink, var(--ink));
+  position: relative; display: grid; gap: 3px; align-content: start; padding: 10px 10px 11px; text-align: left;
+  background: var(--tile-paper); color: var(--tile-ink);
+  border: 1px solid color-mix(in srgb, var(--tile-ink) 30%, var(--tile-paper));
 }
-.theme-option[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.theme-name { font-size: 16px; font-weight: 600; }
-.theme-option .hint { margin: 0; font-size: 13px; line-height: 1.35; }
-.theme-swatch {
-  position: relative; display: grid; place-items: center; height: 44px; margin-bottom: 4px; overflow: hidden;
-  font: 500 19px/1 var(--serif); border: 1px solid var(--rule);
+/* The chosen theme: a frame in the page's text color, set off from the tile by a line of the page. */
+.theme-option[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.theme-sample { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-bottom: 4px; }
+.theme-aa { font: 500 24px/1 var(--serif); }
+.theme-chips { display: flex; gap: 4px; }
+.theme-chips i { width: 16px; height: 16px; border: 1px solid color-mix(in srgb, var(--tile-ink) 30%, var(--tile-paper)); }
+.chip-accent { background: var(--t-accent, var(--accent)); }
+.chip-mark { background: var(--t-mark, var(--mark)); }
+/* Match system is Paper with a block of Night beside it. */
+.theme-night { padding: 5px 9px; font: 500 20px/1 var(--serif); background: #141414; color: #ebe9e5; }
+.theme-name { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.theme-option .hint { margin: 0; font-size: 13px; line-height: 1.35; color: color-mix(in srgb, var(--tile-ink) 74%, var(--tile-paper)); }
+/* The reader's own theme: four colors, each a native color picker, and a line that says when two are too close. */
+.custom-theme { margin-top: 16px; padding: 14px; border: 1px solid var(--rule); }
+/* The colors in the pickers as a line of the book, whether or not the page has taken them. */
+.custom-preview { margin-bottom: 14px; padding: 12px 14px; font: 400 18px/1.45 var(--serif); border: 1px solid var(--rule); border-bottom-width: 4px; }
+.custom-preview span { padding: 0 .1em; }
+.custom-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px 12px; }
+.custom-color { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.custom-color input {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 44px; height: 44px; padding: 0;
+  background: none; border: 1px solid var(--muted); border-radius: 0; cursor: pointer;
 }
-.theme-swatch span { position: relative; }
-.swatch-paper { background: #ffffff; color: #111111; }
-.swatch-warm { background: #f7f0e1; color: #3b2f23; }
-.swatch-night { background: #141414; color: #ebe9e5; }
-.swatch-dusk { background: #1a140f; color: #ebd8b6; }
-.swatch-system { background: #ffffff; color: #8a8a8a; }
-.swatch-system::before { content: ''; position: absolute; inset: 0 0 0 50%; background: #141414; }
+.custom-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.custom-color input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.custom-color input::-moz-color-swatch { border: 0; border-radius: 0; }
+.custom-color-name { display: block; font-weight: 500; line-height: 1.25; }
+.custom-color-value { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.custom-theme .field-label { margin: 16px 0 8px; font-size: 15px; }
+.custom-theme .notice { margin: 14px 0 0; }
+.settings .custom-theme .hint { margin-top: 10px; }
 .radio-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; cursor: pointer; }
 .radio-row input { margin-top: 2px; }
 .radio-label { display: block; font-weight: 500; }
@@ -800,9 +1065,20 @@ kbd {
   .pen-tools-bar .pen-done { min-height: 48px; padding: 0 16px; }
   .pen-tools-bar .pen-eraser { justify-content: center; width: 52px; min-height: 48px; margin-left: 0; padding: 0; border-left: 0; }
   .pen-tools-bar .pen-eraser .bar-text { display: none; }
+  /* A finger needs 44px each way. */
+  .voice-row .icon-btn { width: 44px; height: 44px; }
+  .check-actions .btn-text { min-width: 48px; justify-content: center; }
 }
 @media (max-width: 479px) {
   .highlight-bar .bar-text, .pen-tools-bar .pen-hint > span { display: none; }
+  /* Three themes to a row, each with its name. The hints stay for screen readers. */
+  .theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .theme-option { padding: 8px 8px 9px; }
+  .theme-option .hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .theme-name { font-size: 15px; }
+  .theme-aa { font-size: 21px; }
+  .theme-chips i { width: 13px; height: 13px; }
+  .theme-night { padding: 4px 6px; font-size: 17px; }
 }
 @media (max-width: 359px) {
   .selection-bar button { padding: 0 10px; }
@@ -813,6 +1089,8 @@ kbd {
 /* Text in form controls below 16px makes iPhone Safari zoom the page. */
 @media (any-pointer: coarse) {
   textarea, .select { font-size: 16px; }
+  /* With a finger, a swipe that reaches the end of the voice list carries on to the rest of Settings. */
+  .voice-list { overscroll-behavior: auto; }
 }
 
 /* Hover styles, for pointers that can hover. */
@@ -829,7 +1107,8 @@ kbd {
   .rate-value:hover, .reader-note:hover { color: var(--accent); }
   .reader-note:hover { border-color: var(--accent); }
   .listen-btn:hover:not(:disabled), .header-btn:hover svg { color: var(--accent); }
-  .theme-option:hover { border-color: var(--accent); }
+  .theme-option:hover { border-color: var(--tile-ink); }
+  .custom-color input:hover { border-color: var(--accent); }
   .pen-tools button:hover, .highlight-bar button:hover { color: var(--accent); }
   .passage-block:hover .passage-tools { opacity: 1; }
   .option:hover:not([aria-disabled='true']) { border-color: var(--accent); }

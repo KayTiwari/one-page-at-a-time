@@ -21,3 +21,20 @@ Before selecting a mobile framework, build a small device prototype that reads t
 - Accessibility with VoiceOver, TalkBack, larger text, and reduced motion.
 
 Choose the framework after those checks. Reliable word timing and a comfortable reading surface matter more here than maximizing shared UI code. No native packaging or background-audio support is claimed by the web MVP.
+
+## Android (assessed December 5, 2026)
+
+The owner said an Android release may follow. Nothing here is built yet.
+
+**What the web app lacks for any Android release:** a web app manifest and icons (so it cannot be installed to the home screen), offline reading (no service worker, and the recorded sound is fetched as it plays), and lock-screen and headset controls (no Media Session).
+
+**Two ways onto Google Play:**
+
+- **Trusted Web Activity.** Play lists a thin shell that opens the site in Chrome with no browser bar. It needs the manifest, a service worker, and a Digital Asset Links file on the site. Narration behaves as it does in Chrome on Android. The site stays the single thing to maintain. This is the cheaper path and the one to try first.
+- **A web view wrapper such as Capacitor.** The book ships inside the app, so it reads offline from the first launch. Android's web view has no speech synthesis, so device voices would need a native text-to-speech bridge. Recorded narration plays in either.
+
+**Device voices are weaker on Android than on Apple devices.** Chrome on Android reports word positions for few voices, so most readers there would see the sentence marked and seldom the word. Recorded narration carries its own word times and works the same everywhere, which makes it matter more on Android.
+
+**Rights come before a store listing.** `docs/distribution.md` has the detail. A.A.W.S. states the first two editions are public domain in the United States only, and that it does not license its material for mobile apps. A Play listing is worldwide unless limited, so the listing would be limited to the United States, and the submission needs the edition evidence that document describes. This is a decision for the owner, with legal advice if the release is to be public.
+
+**Order of work proposed:** manifest and icons, then offline reading, then lock-screen controls, then a test on a real Android phone, then the Trusted Web Activity shell. Each is a round of its own.

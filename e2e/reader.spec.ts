@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import section from '../src/core/content/generated/05-how-it-works.json' with { type: 'json' }
 import checks from '../content/checks/how-it-works.json' with { type: 'json' }
 import firstChapterChecks from '../content/checks/bills-story.json' with { type: 'json' }
 import { pageLabel } from '../src/core/content/page-labels'
+import { PRESETS, PRESET_THEMES } from '../src/core/theme'
 import recordings from '../src/core/narration/recordings.json' with { type: 'json' }
 import { clickText, drawHighlight, highlightText, KEY, navigatePage, openChapter, openReader, openSettings, paragraphAction, players, ready, savedState, seedState, selectText, setMode, showContents } from './helpers/reader'
 import { drainVoice, emitVoiceWord, endVoice, failVoice, finishVoice, rateIn, startVoice, voiceHistory, voicesListed } from './helpers/voice'
@@ -771,6 +772,99 @@ test('a theme and a typeface apply at once and survive a reload', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('data-font', 'literata')
   expect(await page.locator('.passage').first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Literata')
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 240, 225)')
+})
+
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`
+/** What a theme puts on the page: its name, the page color, and the color the browser's own bar is asked to take. */
+const themeShown = (page: Page) => page.evaluate(() => ({
+  theme: document.documentElement.dataset.theme, scheme: document.documentElement.dataset.scheme,
+  paper: getComputedStyle(document.body).backgroundColor, ink: getComputedStyle(document.body).color,
+  bar: [...new Set([...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => meta.getAttribute('content')))],
+}))
+
+test('every theme has its own page color, on its tile, on the page, and on the browser bar', async ({ page }) => {
+  await openReader(page)
+  const settings = await openSettings(page)
+  const tiles = new Set<string>()
+  for (const theme of PRESET_THEMES) {
+    const { name, colors, dark } = PRESETS[theme]
+    const tile = settings.getByRole('button', { name, exact: true })
+    // The tile is drawn in the theme's colors before it is chosen.
+    const drawn = await tile.evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(el).color}`)
+    expect(drawn).toBe(`${rgb(colors.paper)} ${rgb(colors.ink)}`)
+    tiles.add(drawn)
+    await tile.click()
+    await expect(tile).toHaveAttribute('aria-pressed', 'true')
+    expect(await themeShown(page)).toEqual({ theme, scheme: dark ? 'dark' : 'light', paper: rgb(colors.paper), ink: rgb(colors.ink), bar: [colors.paper] })
+  }
+  expect(tiles.size).toBe(PRESET_THEMES.length)
+  expect((await savedState(page)).preferences.theme).toBe(PRESET_THEMES.at(-1))
+})
+
+test('a Custom theme starts from the theme on screen, takes the reader\'s colors, and is there after a reload', async ({ page }) => {
+  await openReader(page, { seed: seedState({}, { theme: 'forest' }) })
+  const settings = await openSettings(page)
+  await settings.getByRole('button', { name: 'Custom', exact: true }).click()
+  const editor = settings.getByRole('group', { name: 'Custom theme colors' })
+  await expect(editor).toBeVisible()
+  // Nothing on the page changes at first: the colors are Forest's.
+  expect(await themeShown(page)).toMatchObject({ theme: 'custom', scheme: 'dark', paper: rgb(PRESETS.forest.colors.paper) })
+  expect((await savedState(page)).preferences).toMatchObject({ theme: 'custom', customTheme: PRESETS.forest.colors })
+
+  // A light page under light text cannot be read, so the page keeps Forest's colors and says why.
+  await editor.getByLabel('Page', { exact: true }).fill('#f3efe6')
+  await expect(editor.getByRole('status')).toContainText('The text is too close to the page color to read.')
+  expect(await themeShown(page)).toMatchObject({ paper: rgb(PRESETS.forest.colors.paper) })
+  expect((await savedState(page)).preferences.customTheme).toEqual(PRESETS.forest.colors)
+  await editor.getByLabel('Text', { exact: true }).fill('#2a2622')
+  await expect(editor.getByRole('status')).toContainText('The accent is too close to the page color to see.')
+  await editor.getByLabel('Accent', { exact: true }).fill('#7a1f3d')
+  await expect(editor.getByRole('status')).toHaveCount(0)
+  await editor.getByLabel('Highlight', { exact: true }).fill('#3355aa')
+  const mine = { paper: '#f3efe6', ink: '#2a2622', accent: '#7a1f3d', mark: '#3355aa' }
+  expect(await themeShown(page)).toEqual({ theme: 'custom', scheme: 'light', paper: rgb(mine.paper), ink: rgb(mine.ink), bar: [mine.paper] })
+  expect((await savedState(page)).preferences.customTheme).toEqual(mine)
+
+  // The spoken word takes the highlight, with white on it because the highlight is dark.
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.reload()
+  await ready(page)
+  expect(await themeShown(page)).toEqual({ theme: 'custom', scheme: 'light', paper: rgb(mine.paper), ink: rgb(mine.ink), bar: [mine.paper] })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).first().click()
+  await startVoice(page)
+  await emitVoiceWord(page, 0, 6)
+  const word = page.locator('.spoken-word').first()
+  await expect(word).toBeVisible()
+  expect(await word.evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(el).color}`)).toBe(`${rgb(mine.mark)} rgb(255, 255, 255)`)
+
+  // Copying a theme replaces all four colors, and another theme keeps the custom colors for later.
+  const again = await openSettings(page)
+  await again.getByLabel('Start from', { exact: true }).selectOption('rose')
+  expect(await themeShown(page)).toMatchObject({ theme: 'custom', paper: rgb(PRESETS.rose.colors.paper) })
+  await again.getByRole('button', { name: 'Night', exact: true }).click()
+  await expect(again.getByRole('group', { name: 'Custom theme colors' })).toHaveCount(0)
+  expect(await themeShown(page)).toMatchObject({ theme: 'night', bar: ['#141414'] })
+  expect(await page.locator('html').getAttribute('style') ?? '').not.toContain('--custom')
+  expect((await savedState(page)).preferences).toMatchObject({ theme: 'night', customTheme: PRESETS.rose.colors })
+})
+
+test('Settings fits the screen, and every control in it is big enough for a finger', async ({ page }) => {
+  await openReader(page, { seed: seedState({}, { theme: 'custom', customTheme: PRESETS.sage.colors }) })
+  const settings = await openSettings(page)
+  const found = await settings.evaluate((dialog) => {
+    const phone = window.innerWidth < 768
+    const small = [...dialog.querySelectorAll<HTMLElement>('button, select, input, textarea')].filter((el) => el.checkVisibility()).flatMap((el) => {
+      const { width, height } = (el.closest('label') ?? el).getBoundingClientRect()
+      const least = phone ? 44 : 36
+      return width < least - 0.5 || height < least - 0.5 ? [`${el.getAttribute('aria-label') ?? el.textContent} ${Math.round(width)}x${Math.round(height)}`] : []
+    })
+    const tiles = [...dialog.querySelectorAll('.theme-option')].map((tile) => tile.getBoundingClientRect())
+    const cut = [...dialog.querySelectorAll<HTMLElement>('.theme-name, .custom-color-name, .voice-name')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent)
+    return { sideways: dialog.scrollWidth - dialog.clientWidth, page: document.documentElement.scrollWidth - window.innerWidth, small, cut, perRow: tiles.filter((tile) => tile.top === tiles[0].top).length, phone }
+  })
+  expect(found).toMatchObject({ sideways: 0, page: 0, small: [], cut: [] })
+  // On a phone the fourteen themes take five rows of three.
+  if (found.phone) expect(found.perRow).toBe(3)
 })
 
 test('a chapter opens with its picture and the line it is drawn from, and Contents shows every picture', async ({ page }) => {

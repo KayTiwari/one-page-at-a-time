@@ -1,5 +1,6 @@
 import { blockById, EARLIER_EDITION_IDS, EDITION_ID, pages, slicesForPage, startPage } from './content/pages'
 import { mergeHighlights } from './highlights'
+import { readColors, THEMES, type Theme, type ThemeColors } from './theme'
 
 export type Anchor = { blockId: string; start: number; end: number; quote: string }
 /** gold fills the passage over a gold line, ink draws a solid line under it, and dotted a dotted one. */
@@ -10,9 +11,6 @@ export type Annotation = {
   id: string; editionId: string; anchors: Anchor[]; quote: string;
   note: string; color: AnnotationStyle; createdAt: string
 }
-/** Paper is white and black, Warm and Dusk cut blue light for day and night, Night is dark. System follows the device. */
-export type Theme = 'system' | 'paper' | 'warm' | 'night' | 'dusk'
-export const THEMES: Theme[] = ['system', 'paper', 'warm', 'night', 'dusk']
 /** The reading typeface, which sets the whole interface. */
 export type ReadingFont = 'source-serif' | 'literata' | 'atkinson'
 export const READING_FONTS: ReadingFont[] = ['source-serif', 'literata', 'atkinson']
@@ -20,6 +18,8 @@ export const READING_FONTS: ReadingFont[] = ['source-serif', 'literata', 'atkins
 export type CheckMode = 'guided' | 'page' | 'quiet'
 export type Preferences = {
   fontSize: number; theme: Theme; rate: number; mode: CheckMode; voiceURI: string; shortcuts: boolean
+  /** The colors of the reader's own theme, or null until they make one. The Custom theme needs them. */
+  customTheme: ThemeColors | null
   /** Show the notes the book prints at the foot of a few pages. */
   footnotes: boolean
   font: ReadingFont
@@ -62,7 +62,7 @@ export const initialState: ReaderState = {
   version: 1, page: startPage, blockId: slicesForPage(startPage)[0].block.id, offset: 0,
   preferences: {
     fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false,
-    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false,
+    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null,
   },
   annotations: [], completed: [], answers: {}, unreadable: [], extra: {},
 }
@@ -112,6 +112,10 @@ export function decodeState(raw: string | null): ReaderState {
   const answers = value.answers && typeof value.answers === 'object' && !Array.isArray(value.answers) ? value.answers : {}
   // Saves from before answers were recorded mark checks that have since been rewritten, so those show again.
   const legacy = !('answers' in value)
+  const customTheme = readColors(p.customTheme)
+  // Earlier builds had light and dark, which are Paper and Night now. A Custom theme with no readable colors follows the system.
+  const theme: Theme = p.theme === 'light' ? 'paper' : p.theme === 'dark' ? 'night'
+    : THEMES.includes(p.theme) && (p.theme !== 'custom' || customTheme) ? p.theme : 'system'
   const annotations: Annotation[] = []
   const unreadable: unknown[] = []
   for (const entry of Array.isArray(value.annotations) ? value.annotations : []) {
@@ -125,8 +129,7 @@ export function decodeState(raw: string | null): ReaderState {
     offset: offsetOk ? value.offset : (slice ?? slices[0]).start,
     preferences: {
       fontSize: FONT_SIZES.includes(p.fontSize) ? p.fontSize : 20,
-      // Earlier builds had light and dark, which are Paper and Night now.
-      theme: p.theme === 'light' ? 'paper' : p.theme === 'dark' ? 'night' : THEMES.includes(p.theme) ? p.theme : 'system',
+      theme, customTheme,
       rate: clampRate(p.rate),
       mode: ['guided', 'page', 'quiet'].includes(p.mode) ? p.mode : 'guided',
       voiceURI: typeof p.voiceURI === 'string' ? p.voiceURI : '',

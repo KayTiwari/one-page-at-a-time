@@ -25,7 +25,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 On November 11, 2026 the owner set this app's own direction, which replaces the abhitiwari.dev system here. `docs/design.md` has the owner's words, the details, and a status table. Add new owner feedback there.
 
-- Themes: Paper (white and black), Warm, Night, Dusk, and Match system. Every color is a token, so a theme is one block of tokens.
+- Themes: twelve presets (Paper, Warm, Sepia, Sage, Mist, Rose, Night, Dusk, Slate, Forest, Plum, Black), Match system, and Custom, which is four colors the reader picks. Every color is a token, so a preset is one block of tokens in `globals.css` plus one line in `src/core/theme.ts`, and `theme.test.ts` holds the two together and checks contrast. Set a theme on the page only through `applyTheme`, and keep `src/core/first-paint.ts` in step with it.
 - One reading typeface for the whole interface, chosen in Settings. Source Serif is the default.
 - A book column: no frame around the page, paragraphs marked by an indent with no gap between them, a centered chapter opening, and tight spacing. On wide screens the Contents rail retracts.
 - The spoken word is marked in yellow. Readers draw their own highlights, and the Highlighter has an eraser. Highlights never stack, nothing highlights a whole paragraph at once, and a note on a paragraph shows as a small mark.

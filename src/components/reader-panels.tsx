@@ -6,7 +6,8 @@ import { EMBLEMS } from '@/core/content/emblems'
 import { blockIndex, book, lastPage, pageAt, pageLabel, pages, pagesOf, readableQuote } from '@/core/content/pages'
 import { recordedVoices, soundUrl, type RecordedVoice } from '@/core/narration/recorded'
 import { describeVoice, rateFor } from '@/core/narration/web-speech'
-import { FONT_SIZES, type Annotation, type CheckMode, type Preferences, type ReadingFont, type Theme } from '@/core/storage'
+import { FONT_SIZES, type Annotation, type CheckMode, type Preferences, type ReadingFont } from '@/core/storage'
+import { colorProblem, contrast, inkOn, MARK_CONTRAST, PRESETS, PRESET_THEMES, type PresetTheme, type Theme, type ThemeColors } from '@/core/theme'
 import { EmblemArt } from './emblem'
 import { RateSlider } from './reader-parts'
 import { useVoices } from './reader-store'
@@ -55,13 +56,12 @@ export function Contents({ page, done, onPage, onSource, heading = true }: {
   </nav>
 }
 
-const THEMES: [Theme, string, string][] = [
-  ['system', 'Match system', 'Paper by day, Night after dark'],
-  ['paper', 'Paper', 'White and black'],
-  ['warm', 'Warm', 'Less blue light'],
-  ['night', 'Night', 'Dark'],
-  ['dusk', 'Dusk', 'Dark, with the least blue light'],
-]
+/** The four colors of a Custom theme, as Settings names them. */
+const COLOR_FIELDS: [keyof ThemeColors, string][] = [['paper', 'Page'], ['ink', 'Text'], ['accent', 'Accent'], ['mark', 'Highlight']]
+const COLOR_PROBLEMS = {
+  text: 'The text is too close to the page color to read. The page keeps the last colors that could be read.',
+  accent: 'The accent is too close to the page color to see. The page keeps the last colors that could be read.',
+}
 const FONTS: [ReadingFont, string, string][] = [
   ['source-serif', 'Source Serif', "'Source Serif 4 Variable', serif"],
   ['literata', 'Literata', "'Literata Variable', serif"],
@@ -72,6 +72,54 @@ const MODES: [CheckMode, string, string][] = [
   ['page', 'At the end of each page', 'One question at the end of each page.'],
   ['quiet', 'Off', 'No questions while you read.'],
 ]
+
+/** One theme in Settings, the whole tile drawn in its own colors. With no colors it is drawn in the colors of the theme on screen. */
+function ThemeOption({ theme, label, hint, colors, chosen, onChoose }: {
+  theme: Theme; label: string; hint: string; colors?: ThemeColors; chosen: boolean; onChoose: () => void
+}) {
+  const tile = colors && { '--t-paper': colors.paper, '--t-ink': colors.ink, '--t-accent': colors.accent, '--t-mark': colors.mark } as React.CSSProperties
+  return <button className="theme-option" aria-label={label} aria-pressed={chosen} aria-describedby={`theme-${theme}-hint`} style={tile} onClick={onChoose}>
+    <span className="theme-sample" aria-hidden="true">
+      <span className="theme-aa">Aa</span>
+      {theme === 'system' ? <span className="theme-night">Aa</span> : <span className="theme-chips"><i className="chip-accent" /><i className="chip-mark" /></span>}
+    </span>
+    <span className="theme-name">{label}</span>
+    <span className="hint" id={`theme-${theme}-hint`}>{hint}</span>
+  </button>
+}
+
+/**
+ * The reader's own theme: a color picker for each of its four colors, and a list of themes to copy as a start.
+ * Colors too close to read stay in the pickers with a notice, and the page keeps the last set it could be read in.
+ */
+function CustomTheme({ colors, onChange }: { colors: ThemeColors; onChange: (colors: ThemeColors) => void }) {
+  const [draft, setDraft] = useState(colors)
+  const problem = colorProblem(draft)
+  const faint = !problem && contrast(draft.mark, draft.paper) < MARK_CONTRAST
+  const use = (next: ThemeColors) => {
+    setDraft(next)
+    if (!colorProblem(next)) onChange(next)
+  }
+  return <div className="custom-theme" role="group" aria-label="Custom theme colors">
+    <p className="custom-preview" aria-hidden="true" style={{ background: draft.paper, color: draft.ink, borderBottomColor: draft.accent }}>
+      Rarely have we seen <span style={{ background: draft.mark, color: inkOn(draft.mark) }}>a person</span> fail
+    </p>
+    <div className="custom-colors">
+      {COLOR_FIELDS.map(([key, name]) => <label key={key} className="custom-color">
+        <input type="color" aria-label={name} value={draft[key]} onChange={(event) => use({ ...draft, [key]: event.target.value.toLowerCase() })} />
+        <span><span className="custom-color-name">{name}</span><span className="custom-color-value">{draft[key]}</span></span>
+      </label>)}
+    </div>
+    <label className="field-label" htmlFor="custom-start">Start from</label>
+    <select id="custom-start" className="select" value="" onChange={(event) => { const preset = PRESETS[event.target.value as PresetTheme]; if (preset) use(preset.colors) }}>
+      <option value="">Copy the colors of a theme</option>
+      {PRESET_THEMES.map((theme) => <option key={theme} value={theme}>{PRESETS[theme].name}</option>)}
+    </select>
+    <p className="hint">Page and Text set the reading colors. Accent marks what is selected, and Highlight marks the spoken word and your highlights.</p>
+    {problem && <p className="notice" role="status">{COLOR_PROBLEMS[problem]}</p>}
+    {faint && <p className="notice" role="status">The highlight is close to the page color, so the spoken word may be hard to find.</p>}
+  </div>
+}
 
 /** The line a voice reads when the reader asks to hear it: the first sentence of How It Works. */
 const SAMPLE = 'Rarely have we seen a person fail who has thoroughly followed our path.'
@@ -206,6 +254,12 @@ function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate
   </>
 }
 
+/** The preset on screen now, which is Paper or Night under Match system. */
+function shownPreset(): PresetTheme {
+  const shown = document.documentElement.dataset.theme as PresetTheme
+  return PRESETS[shown] ? shown : 'paper'
+}
+
 export function SettingsPanel({ prefs, onChange, onPreview }: {
   prefs: Preferences; onChange: (patch: Partial<Preferences>) => void
   /** A voice sample is about to play, so narration should stop. */
@@ -222,13 +276,14 @@ export function SettingsPanel({ prefs, onChange, onPreview }: {
     <fieldset className="field">
       <legend className="field-label"><SunMoon size={18} aria-hidden="true" />Theme</legend>
       <div className="theme-options">
-        {THEMES.map(([theme, label, hint]) => <button key={theme} className="theme-option" aria-label={label} aria-pressed={prefs.theme === theme}
-          aria-describedby={`theme-${theme}-hint`} onClick={() => onChange({ theme })}>
-          <span className={`theme-swatch swatch-${theme}`} aria-hidden="true"><span>Aa</span></span>
-          <span className="theme-name">{label}</span>
-          <span className="hint" id={`theme-${theme}-hint`}>{hint}</span>
-        </button>)}
+        <ThemeOption theme="system" label="Match system" hint="Paper by day, Night after dark" colors={PRESETS.paper.colors} chosen={prefs.theme === 'system'} onChoose={() => onChange({ theme: 'system' })} />
+        {PRESET_THEMES.map((theme) => <ThemeOption key={theme} theme={theme} label={PRESETS[theme].name} hint={PRESETS[theme].hint} colors={PRESETS[theme].colors}
+          chosen={prefs.theme === theme} onChoose={() => onChange({ theme })} />)}
+        {/* The first time, a Custom theme starts from the colors of the theme on screen. */}
+        <ThemeOption theme="custom" label="Custom" hint="Your own colors" colors={prefs.customTheme ?? undefined} chosen={prefs.theme === 'custom'}
+          onChoose={() => onChange({ theme: 'custom', customTheme: prefs.customTheme ?? PRESETS[shownPreset()].colors })} />
       </div>
+      {prefs.theme === 'custom' && prefs.customTheme && <CustomTheme colors={prefs.customTheme} onChange={(customTheme) => onChange({ customTheme })} />}
     </fieldset>
     <fieldset className="field">
       <legend className="field-label"><Type size={18} aria-hidden="true" />Typeface</legend>

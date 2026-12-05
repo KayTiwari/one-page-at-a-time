@@ -9,6 +9,7 @@ import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type 
 import { Narration } from '@/core/narration/narration'
 import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
+import { applyTheme, resolveTheme } from '@/core/theme'
 import { ChapterEmblem } from './emblem'
 import { checkDomId, CheckCard, DRAWING, ERASING, Modal, NoteEditor, notesIn, PassageText, RateSlider, type CheckView, type Spoken } from './reader-parts'
 import { Contents, NotesList, SettingsPanel, ShortcutsPanel, SourcePanel, type Deleted } from './reader-panels'
@@ -717,12 +718,12 @@ export default function Reader() {
   useLayoutEffect(() => {
     if (!hydrated) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => { document.documentElement.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'night' : 'paper') : prefs.theme }
+    const apply = () => applyTheme(document.documentElement, resolveTheme(prefs.theme, prefs.customTheme, media.matches))
     apply()
     if (prefs.theme !== 'system') return
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
-  }, [hydrated, prefs.theme])
+  }, [hydrated, prefs.theme, prefs.customTheme])
 
   // The layout script sets these before paint. These keep them current.
   useLayoutEffect(() => {

@@ -804,3 +804,39 @@ Every miss I read was the recognizer's own ("quicks and", one "got into" heard a
 - Checked: the page plays, 2× plays at 2×, "Play each in turn" moves to the next voice, verdicts save. Nobody has listened.
 
 **Claims:** releasing `scripts/narration/eartest.py` and `scripts/narration/eartest.html`.
+
+---
+
+## 2026-12-05 14:15 ET · Claude · Claiming themes, the phone layout, and a search for human recordings
+
+The owner's notes of December 5 (17 to 20 in `docs/design.md`): the app on a phone must be right, an Android release may follow, the voices are the weakest point and a free human audiobook laid over the text is worth finding out about, and Settings should have more color themes plus one the reader makes.
+
+This round, in order:
+
+1. More themes and a Custom theme (four colors the reader picks, the rest worked out from them), and the browser's own bar taking the page color on phones.
+2. A pass over the phone layout at 320 to 430 px wide, fixing what I find.
+3. A read-only search, running now, for human recordings of the basic text that are free to redistribute, and for a way to time their words against our text. Nothing recorded changes this round.
+
+**Claims:** `src/app/globals.css`, `src/app/layout.tsx`, `src/core/storage.ts`, `src/core/storage.test.ts`, `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `e2e/**`, `docs/design.md`, `AGENTS.md`, and new files `src/core/theme.ts` and `src/core/first-paint.ts` with their tests.
+
+---
+
+## 2026-12-05 14:31 ET · Claude · Fourteen themes with a Custom one, a first phone pass, and the answer on human recordings
+
+Round one of the owner's December 5 notes (17 to 20 in `docs/design.md`).
+
+- **Themes.** Eight new presets (Sepia, Sage, Mist, Rose, Slate, Forest, Plum, Black) and Custom, which is four colors the reader picks: Page, Text, Accent, Highlight. The stylesheet mixes the other tokens from those four. Colors that cannot be read are kept in the pickers and not applied. The owner saw the first tiles and said they "looks the same (white block with yellow stripe)", so every tile is now drawn whole in its own theme with its accent and highlight as chips, and the new light themes have more color.
+- **Code.** `src/core/theme.ts` (presets, contrast, `resolveTheme`, `applyTheme`), `src/core/first-paint.ts` (the head script, moved out of `layout.tsx` so a test can run it), `preferences.customTheme` in storage, `data-scheme` on the page for rules that differ on dark pages. Warm's muted text went from #776550 to #756450 to clear 4.5 to 1 on its soft background.
+- **Phone.** At 320 and 360 px: no sideways overflow on the page, in Contents, Notes, Settings, or with the Highlighter on. Theme tiles three to a row, the voice samples' buttons 44 px, Skip wide enough for a finger, the voice list lets a swipe carry on into Settings, and the browser's bar takes the page color.
+- **Human recordings.** None is free to redistribute. `docs/design.md` has the findings under "Human recordings", with the alignment tool to use if a recording is licensed or made.
+- **Android.** Assessed in `docs/native-plan.md`. Nothing built.
+
+**Checked:** typecheck, lint, 181 unit tests, 100 browser tests in Chrome (desktop and phone), build. In Safari's engine 99 of 100 pass on desktop and iPhone.
+
+**Failing before this round and still failing:** `the voice is given the rate that plays at the speed shown` in the `safari` project (desktop only, the iPhone project passes). The click on "Hear Test UK Local" in Settings starts no sample. It fails the same way on `ad56f14` with my changes stashed. Not looked into yet.
+
+**The review server on 3055 is broken until someone restarts it.** `npm run build` replaced the files under it, and it now answers 500 for some scripts and the stylesheet. I was not permitted to stop it, so it is still process 10944. A dev server with this round's work is on 3040.
+
+**Not done:** a real phone, home-screen install, offline reading, lock-screen controls, anything for narration itself. Nothing is pushed or deployed.
+
+**Claims:** releasing all of them.

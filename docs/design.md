@@ -32,6 +32,13 @@ On November 13, 2026, after the speed and pause fixes went live:
 15. "ok", to a one-chapter pilot of recorded narration
 16. "idk the book?", asked where the text of the 37 stories should come from
 
+On December 5, 2026:
+
+17. "make sure app on mobile is perfect, we may have to prep for android release too"
+18. "I want you to divide a sufficient amount of resources to make the tts way better, what if we even use free pre-existing audio books as a recording over the text instead since our voices are robotic and unimmersive and probably our weakest point currently"
+19. "Also I want more color themes including a 'custom", then "theme a user can make too if they want"
+20. "make these prompts better too"
+
 ## The book look
 
 From the owner's mock of the white and black theme:
@@ -45,17 +52,30 @@ From the owner's mock of the white and black theme:
 
 ## Themes
 
-Settings offers five:
+Settings offers fourteen. Each tile in Settings is drawn in its own theme: its page and text colors, with its accent and its highlight as two chips. The first tiles were a small swatch with a stripe, and the owner said of them, "the theme options looks the same (white block with yellow stripe)".
 
-| Theme | For | Page | Text | Spoken word |
+| Theme | For | Page | Text | Accent |
 | --- | --- | --- | --- | --- |
-| Paper | the owner's mock | white | black | yellow |
-| Warm | daytime with less blue light | cream | dark brown | amber |
-| Night | dark mode | near black | light gray | amber |
-| Dusk | night reading with the least blue light | dark brown | amber cream | deep amber |
 | Match system | follows the device | Paper by day | Night after dark | |
+| Paper | the owner's mock | white | black | black |
+| Warm | daytime with less blue light | cream | dark brown | rust |
+| Sepia | an old page | tan | dark brown | rust |
+| Sage | | pale green | deep green | green |
+| Mist | | pale blue gray | blue black | blue |
+| Rose | | pale pink | wine | wine |
+| Night | dark mode | near black | light gray | light gray |
+| Dusk | night reading with the least blue light | dark brown | amber cream | amber |
+| Slate | | dark blue | pale blue | sky blue |
+| Forest | | dark green | pale green | light green |
+| Plum | | dark purple | pale lilac | lilac |
+| Black | OLED screens | true black | light gray | light gray |
+| Custom | the reader's own | their pick | their pick | their pick |
 
-Every color comes from a token in `src/app/globals.css`, so a theme is one block of tokens.
+Every color comes from a token in `src/app/globals.css`, so a preset is one block of tokens. `src/core/theme.ts` lists the presets for Settings, and `theme.test.ts` holds each to its block and to these contrast floors: text 7 to 1 on the page, muted text 4.5 to 1, the accent 3 to 1, and the spoken-word mark 1.25 to 1 against the page.
+
+**Custom** is four colors the reader picks with the device's color picker: Page, Text, Accent, and Highlight. The stylesheet mixes every other token from those four (`[data-theme='custom']`). The first time, it starts from the theme on screen, and "Start from" copies any preset. Text under 4.5 to 1 against the page, or an accent under 3 to 1, is not applied: the pickers keep the colors and show them in a sample line, a notice says which color is too close, and the page keeps the last readable set. That way no choice of colors can leave Settings unreadable. A highlight close to the page color applies with a warning. The colors are saved as `preferences.customTheme`.
+
+On a phone the browser's own bar takes the page color of the chosen theme (`meta name="theme-color"`), set before first paint by `src/core/first-paint.ts` and kept current by the reader. `first-paint.test.ts` runs that script against the same cases as the app's code.
 
 ## Type
 
@@ -175,10 +195,25 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | Better voices than the device has: recorded narration (notes 9 and 15) | Approved on November 13. Bill's Story is recorded in two voices and live on November 14 as a pilot. The other chapters wait on the owner's ear |
 | A 2× that can be followed (notes 13 and 14) | With the recorded voices, live on November 14 and waiting on the owner's ear. A device voice at 2× is unchanged |
 | The stories, from the book (note 16) | Not started |
+| More color themes, and one the reader makes (note 19) | Done on December 5: Sepia, Sage, Mist, Rose, Slate, Forest, Plum, Black, and Custom. Tiles redrawn the same day after the owner's note that they looked the same |
+| The app on a phone (note 17) | First pass on December 5 at 320 and 360 px wide: no sideways overflow on the page or in any sheet, theme tiles three to a row, every control in Settings at least 44 px, the browser bar in the page color. Not yet done: a real Android phone, install to the home screen, offline reading, lock-screen controls |
+| An Android release (note 17) | Assessed on December 5 in `docs/native-plan.md`. Not started |
+| Better narration, and a free human audiobook over the text (note 18) | Searched on December 5: no human recording is free to redistribute. See "Human recordings" below. The choice of what to do instead is the owner's |
+| "make these prompts better too" (note 20) | Not understood yet. Asked the owner which prompts |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 | The chosen voice reads the first passage after the page opens, where the device's default voice had read it (found while timing note 13) | Done on November 12 |
 | Pauses after sentences and passages, which the reader had been dropping, so fast speech no longer runs sentence into sentence (note 13) | Done on November 12. The lengths wait on the owner's ear |
 | A speed that plays as the number shown: 2× is twice as fast in Safari's engine and in Firefox on a Mac, where it had played at four times. iPhones get the same conversion and are not yet timed (note 13) | Done on November 12 |
+
+## Human recordings
+
+Searched on December 5, 2026 for a human reading of the basic text that could be laid over the page (note 18). No audio was downloaded or heard.
+
+- **Nothing free is clean to redistribute.** LibriVox has no recording of the book. The readings on the Internet Archive carry no license, or read the fourth edition, whose text is itself protected. A recording has its own copyright, whatever the status of the text, so a file with no license grants nothing.
+- **The best match needs permission.** The Big Book Podcast (bigbookpodcast.com) is one narrator reading the second edition: forewords, The Doctor's Opinion, and chapters 1 to 11, about six hours. It is all rights reserved (A.J. Lester & Associates), so it needs a written license from its owner covering redistribution in a free app, trimming, and published word times.
+- **Clean ways to a human voice:** a license from that narrator, a volunteer reader who signs a public domain dedication, a paid narrator with a buyout (about six finished hours), or a LibriVox solo project, whose recordings are public domain.
+- **Timing a human recording against our text** is practical on this Mac: `ctc-forced-aligner` (BSD-2) with an Apache-licensed English model, one chapter file at a time, after a speech recognition pass to find where the narrator's words differ from ours. Word times within about a tenth of a second are expected, which is ample for the spoken-word mark. `recorded.ts` already plays a sound file per passage from word times, so a human reading would use the player the pilot built.
+- **If the voice stays synthetic,** the listening test already queued (Eleven v4, Gemini 3.8 Flash TTS, Fish Audio Drama 3) covers the strongest candidates. Two more are worth adding: Qwen-Audio-3.1-TTS-Plus and Fish Audio S3 Pro. Phonon 31M scores close to Kokoro, which the owner has already turned down. The whole text in two voices costs from about $10 to about $60 depending on the model.
 
 ## How it was built
 

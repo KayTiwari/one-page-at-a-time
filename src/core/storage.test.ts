@@ -30,12 +30,21 @@ describe('private reading state', () => {
 
   it('keeps a chosen theme, turns the earlier light and dark into Paper and Night, and follows the system otherwise', () => {
     const theme = (value: unknown) => load({ preferences: { ...initialState.preferences, theme: value } }).preferences.theme
-    expect(['paper', 'warm', 'night', 'dusk', 'system'].map(theme)).toEqual(['paper', 'warm', 'night', 'dusk', 'system'])
+    const presets = ['paper', 'warm', 'sepia', 'sage', 'mist', 'rose', 'night', 'dusk', 'slate', 'forest', 'plum', 'black', 'system']
+    expect(presets.map(theme)).toEqual(presets)
     expect(theme('light')).toBe('paper')
     expect(theme('dark')).toBe('night')
-    expect(theme('sepia')).toBe('system')
+    expect(theme('neon')).toBe('system')
     expect(theme(undefined)).toBe('system')
     expect(initialState.preferences.theme).toBe('system')
+    // A Custom theme needs four colors a page can be read in. Without them it follows the system.
+    const custom = { paper: '#102030', ink: '#f0f0f0', accent: '#ffcc00', mark: '#ffe066' }
+    const themed = (patch: Record<string, unknown>) => { const { theme, customTheme } = load({ preferences: { ...initialState.preferences, ...patch } }).preferences; return { theme, customTheme } }
+    expect(themed({ theme: 'custom', customTheme: custom })).toEqual({ theme: 'custom', customTheme: custom })
+    expect(themed({ theme: 'warm', customTheme: custom })).toEqual({ theme: 'warm', customTheme: custom })
+    expect(themed({ theme: 'custom' })).toEqual({ theme: 'system', customTheme: null })
+    expect(themed({ theme: 'custom', customTheme: { ...custom, ink: '#203040' } })).toEqual({ theme: 'system', customTheme: null })
+    expect(themed({ theme: 'custom', customTheme: { ...custom, paper: 'red' } })).toEqual({ theme: 'system', customTheme: null })
     const prefs = (patch: Record<string, unknown>) => load({ preferences: { ...initialState.preferences, ...patch } }).preferences
     expect(prefs({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })).toMatchObject({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })
     expect(prefs({ font: 'comic', highlightStyle: 'pink', contentsOpen: 'yes' })).toMatchObject({ font: 'source-serif', highlightStyle: 'gold', contentsOpen: false })
