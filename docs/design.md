@@ -38,6 +38,8 @@ On December 5, 2026:
 18. "I want you to divide a sufficient amount of resources to make the tts way better, what if we even use free pre-existing audio books as a recording over the text instead since our voices are robotic and unimmersive and probably our weakest point currently"
 19. "Also I want more color themes including a 'custom", then "theme a user can make too if they want"
 20. "make these prompts better too"
+21. "Hosted voice model", asked which way to a better voice: a license from the podcast narrator, a volunteer or paid reader, or a stronger hosted model
+22. "I mean the intiial prompt of the conversation", asked which prompts note 20 meant
 
 ## The book look
 
@@ -198,8 +200,9 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | More color themes, and one the reader makes (note 19) | Done on December 5: Sepia, Sage, Mist, Rose, Slate, Forest, Plum, Black, and Custom. Tiles redrawn the same day after the owner's note that they looked the same |
 | The app on a phone (note 17) | First pass on December 5 at 320 and 360 px wide: no sideways overflow on the page or in any sheet, theme tiles three to a row, every control in Settings at least 44 px, the browser bar in the page color. Not yet done: a real Android phone, install to the home screen, offline reading, lock-screen controls |
 | An Android release (note 17) | Assessed on December 5 in `docs/native-plan.md`. Not started |
-| Better narration, and a free human audiobook over the text (note 18) | Searched on December 5: no human recording is free to redistribute. See "Human recordings" below. The choice of what to do instead is the owner's |
-| "make these prompts better too" (note 20) | Not understood yet. Asked the owner which prompts |
+| Better narration, and a free human audiobook over the text (note 18) | Searched on December 5: no human recording is free to redistribute. See "Human recordings" below. The owner then chose a hosted voice model (note 21) |
+| "make these prompts better too" (notes 20 and 22) | The owner meant their opening request. Rewritten on December 5 as the standing brief for the loop: one phase a round, checked and committed to `whole-book`, nothing pushed to `main` without their word, narration first |
+| The way to a better voice (note 21) | The owner chose a hosted voice model on December 5. Next: the listening test with the hosted voices, which needs the owner's keys in `.env.local` |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
 | The chosen voice reads the first passage after the page opens, where the device's default voice had read it (found while timing note 13) | Done on November 12 |
 | Pauses after sentences and passages, which the reader had been dropping, so fast speech no longer runs sentence into sentence (note 13) | Done on November 12. The lengths wait on the owner's ear |
