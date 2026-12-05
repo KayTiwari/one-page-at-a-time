@@ -367,6 +367,48 @@ test('with reduced motion a question opens at once', async ({ page }) => {
   expect(await card.locator('.option').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
 })
 
+test('the lock screen names the chapter and page, and its buttons play, pause, and step', async ({ page }) => {
+  // The buttons belong to the device. The test keeps what the reader hands the browser for them, and presses those.
+  await page.addInitScript(() => {
+    const held: Record<string, (() => void) | null> = {}
+    Object.assign(window, { __lockScreen: held })
+    const media = navigator.mediaSession
+    const set = media.setActionHandler.bind(media)
+    media.setActionHandler = (action, handler) => { held[action] = handler as (() => void) | null; set(action, handler) }
+  })
+  const press = (action: string) => page.evaluate((name) => (window as unknown as { __lockScreen: Record<string, () => void> }).__lockScreen[name](), action)
+  const shown = () => page.evaluate(() => {
+    const { metadata, playbackState } = navigator.mediaSession
+    return { title: metadata?.title, artist: metadata?.artist, album: metadata?.album, art: metadata?.artwork.map((image) => image.src.replace(location.origin, '')), state: playbackState }
+  })
+  await openReader(page, { seed: seedState({}, { mode: 'quiet' }) })
+  await expect.poll(shown).toEqual({ title: 'How It Works', artist: 'Page 58', album: 'One Page at a Time', art: ['/icons/icon-192.png', '/icons/icon-512.png'], state: 'paused' })
+  expect(await page.evaluate(() => Object.keys((window as unknown as { __lockScreen: object }).__lockScreen).sort())).toEqual(['nexttrack', 'pause', 'play', 'previoustrack', 'stop'])
+
+  await press('play')
+  await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible()
+  expect((await voiceHistory(page)).at(-1)!.text).toBe('Rarely have we seen a person fail who has thoroughly followed our path.')
+  await expect.poll(async () => (await shown()).state).toBe('playing')
+  // Play while it is playing changes nothing.
+  const before = (await voiceHistory(page)).length
+  await press('play')
+  expect((await voiceHistory(page)).length).toBe(before)
+
+  await press('nexttrack')
+  await expect.poll(async () => (await savedState(page)).blockId).toBe('58.2')
+  await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible()
+  await press('previoustrack')
+  await expect.poll(async () => (await savedState(page)).blockId).toBe('58.1')
+
+  await press('pause')
+  await expect(page.getByRole('button', { name: 'Play narration', exact: true })).toBeVisible()
+  await expect.poll(async () => (await shown()).state).toBe('paused')
+
+  // Another page is named as soon as it shows.
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect.poll(async () => (await shown()).artist).toBe('Page 59')
+})
+
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
   await openReader(page)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()

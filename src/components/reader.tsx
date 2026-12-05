@@ -7,6 +7,7 @@ import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, p
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
+import { connectMediaControls, showNowReading } from '@/core/media-session'
 import { keepForOffline } from '@/core/offline'
 import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
 import { HIGHLIGHT_STYLES, type Anchor, type Annotation, type CheckMode, type HighlightStyle, type Preferences } from '@/core/storage'
@@ -799,6 +800,20 @@ export default function Reader() {
   }, [toast, undo])
 
   useEffect(() => keepForOffline(() => setOfflineReady(true)), [])
+
+  // The lock screen and a headset's buttons do what the reader's own controls do.
+  const fromLockScreen = useEffectEvent((action: 'play' | 'pause' | 'previous' | 'next') => {
+    if (action === 'play') { if (!playingRef.current && canPlay) togglePlay() }
+    else if (action === 'pause') { if (playingRef.current) pause() }
+    else stepParagraph(action === 'previous' ? -1 : 1)
+  })
+  useEffect(() => connectMediaControls({
+    play: () => fromLockScreen('play'), pause: () => fromLockScreen('pause'),
+    previous: () => fromLockScreen('previous'), next: () => fromLockScreen('next'),
+  }), [])
+  useEffect(() => {
+    if (hydrated) showNowReading(chapter.title, pageLabel(page), playing)
+  }, [hydrated, chapter.title, page, playing])
 
   // Escape puts the Highlighter down and closes a highlight's bar, whatever the shortcut setting.
   useEffect(() => {

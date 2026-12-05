@@ -916,3 +916,17 @@ Still no keys in `.env.local`, and the owner has not yet said whether to install
 **Not checked:** a real phone, and Safari on an iPhone, whose service workers have their own limits. Both need the site on https.
 
 **For whoever deploys:** readers get the worker on their first visit after the deploy. From then on a broken build would still be replaced on their next visit with a connection, since the page is asked of the network first.
+
+---
+
+## 2026-12-05 16:35 ET · Claude · Lock-screen and headset controls
+
+Still no keys and no word on the free voice downloads, so this tick took the last phone step that does not need the owner.
+
+- `src/core/media-session.ts`: `connectMediaControls` answers the browser's play, pause, stop, previous, and next with the reader's own, and `showNowReading` names the chapter, the page, and the app, with the app's icon. `reader.tsx` wires both.
+- A browser shows these controls only while a sound file plays. So they appear with recorded narration (Bill's Story today) and not with a device voice.
+- The browser test keeps the handlers the reader gives the browser and calls them, since the buttons themselves belong to the device.
+
+**Checked:** typecheck, lint, 195 unit tests, 108 browser tests in Chrome, the offline test, build. **Not run:** Safari's engine, for the second tick running: the display has been asleep since 15:50. `npm run test:e2e:safari` is owed for this commit and for `d979d36`.
+
+**The phone queue now waits on the owner:** a check on a real Android phone needs the site on https, which means a deploy they approve. The voice work waits on their keys, or on their word to install the free models.
