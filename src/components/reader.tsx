@@ -125,6 +125,8 @@ export default function Reader() {
   const [spoken, setSpoken] = useState<Spoken | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
   const [views, setViews] = useState<Record<string, CheckView>>({})
+  /** Questions not yet answered that the reader has opened (false) or put away (true). The rest follow Settings. */
+  const [folds, setFolds] = useState<Record<string, boolean>>({})
   const [detached, setDetached] = useState(false)
   const [moved, setMoved] = useState(false)
   const [toast, setToast] = useState('')
@@ -274,6 +276,8 @@ export default function Reader() {
   const stopAt = (checkId: string, then: Resume) => {
     stop()
     setPending({ checkId, then })
+    // The voice is waiting on this question, so it opens.
+    setFolds((f) => ({ ...f, [checkId]: false }))
     requestAnimationFrame(() => focusElement(document.getElementById(checkDomId(checkId))))
   }
 
@@ -398,17 +402,20 @@ export default function Reader() {
     if (next) setPosition(next.block.id, next.start)
     requestAnimationFrame(() => {
       const pageCheck = document.getElementById(checkDomId(pageCheckId(page)))
-      focusElement(next ? document.getElementById(`block-${next.block.id}`) : pageCheck?.dataset.state === 'open' ? pageCheck : document.getElementById('next-page'))
+      focusElement(next ? document.getElementById(`block-${next.block.id}`) : pageCheck?.dataset.state === 'open' ? pageCheck
+        : pageCheck?.dataset.state === 'folded' ? document.getElementById(`${pageCheck.id}-show`) : document.getElementById('next-page'))
     })
   }
 
   const skip = (question: Question) => { complete(question.id); proceed(question) }
   const show = (question: Question) => {
-    setView(question.id, 'review')
+    if (readerStore.get().completed.includes(question.id)) setView(question.id, 'review')
+    else setFolds((f) => ({ ...f, [question.id]: false }))
     requestAnimationFrame(() => document.getElementById(checkDomId(question.id))?.focus({ preventScroll: true }))
   }
   const hide = (question: Question) => {
-    setView(question.id)
+    if (readerStore.get().completed.includes(question.id)) setView(question.id)
+    else setFolds((f) => ({ ...f, [question.id]: true }))
     requestAnimationFrame(() => document.getElementById(`${checkDomId(question.id)}-show`)?.focus({ preventScroll: true }))
   }
   const questionsOn = () => {
@@ -440,6 +447,7 @@ export default function Reader() {
       : `${printed.length ? ', which starts' : ''} on page ${pageLabel(pageAt(quote.blockId, quote.start))}`
     return {
       question, band, label: `Page ${pageLabel(page)} question`, done: completed.has(question.id), view: views[question.id],
+      folded: folds[question.id] ?? prefs.collapseChecks,
       choice: chosen === undefined ? -1 : question.options.indexOf(chosen), quoteHint,
       quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
     }

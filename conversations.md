@@ -840,3 +840,15 @@ Round one of the owner's December 5 notes (17 to 20 in `docs/design.md`).
 **Not done:** a real phone, home-screen install, offline reading, lock-screen controls, anything for narration itself. Nothing is pushed or deployed.
 
 **Claims:** releasing all of them.
+
+---
+
+## 2026-12-05 14:54 ET · Claude · Questions collapse, and the owner chose a hosted voice model
+
+- **Note 23, "could the questions collapse":** a question not yet answered now has Hide beside Skip and folds to one line (`data-state="folded"`), which opens it again. Settings has "Before you answer" under Questions: Open (the default) or Collapsed, saved as `preferences.collapseChecks`. A question the voice stops at opens by itself. The reader's own opens and closes are kept in `folds` in `reader.tsx` for the session.
+- **Note 21:** the owner chose a hosted voice model. `.env.local` does not exist yet, so the listening test still waits on their keys. A check of the providers' current API documents, terms, and prices is running, since the hosted calls in `scripts/narration/eartest.py` have never run.
+- **Notes 20 and 22:** "make these prompts better" meant the owner's opening request. It is rewritten as the standing brief of the loop this session runs on.
+
+**Checked:** typecheck, lint, 181 unit tests, 102 browser tests in Chrome, build. Safari's engine: 101 pass, and the one failure is the voice sample test that failed before this session.
+
+**Claims:** none held. `scripts/narration/eartest.py` is next, once the API check reports.

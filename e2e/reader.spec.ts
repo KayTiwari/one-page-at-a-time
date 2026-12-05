@@ -277,6 +277,56 @@ test('sentence and word tracking follow voice events and ignore late events afte
   await expect(page.locator('.spoken-sentence.hl-gold').first()).toBeVisible()
 })
 
+test('a question can be put away as one line, Settings can start them all that way, and the voice opens the one it stops at', async ({ page }) => {
+  await openReader(page)
+  const card = page.locator(checkSelector('paragraph:58.1'))
+  await expect(card).toHaveAttribute('data-state', 'open')
+  await card.getByRole('button', { name: 'Hide', exact: true }).click()
+  await expect(card).toHaveAttribute('data-state', 'folded')
+  await expect(card.locator('.option')).toHaveCount(0)
+  const line = card.getByRole('button', { name: 'Question', exact: true })
+  await expect(line).toBeFocused()
+  await expect(line).toHaveAttribute('aria-expanded', 'false')
+  // The whole line is the control, wide and tall enough for a finger.
+  const box = (await line.boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(44)
+  expect(box.width).toBeGreaterThan(200)
+  await line.click()
+  await expect(card).toHaveAttribute('data-state', 'open')
+  await expect(card).toBeFocused()
+
+  // Settings folds every question not yet answered. The one the reader opened stays open.
+  const settings = await openSettings(page)
+  await settings.getByRole('button', { name: 'Collapsed', exact: true }).click()
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(card).toHaveAttribute('data-state', 'open')
+  await expect(page.locator(checkSelector('paragraph:58.2'))).toHaveAttribute('data-state', 'folded')
+  const recap = page.locator(checkSelector('page:58'))
+  await expect(recap).toHaveAttribute('data-state', 'folded')
+  await expect(recap.getByRole('button', { name: 'Page 58 question', exact: true })).toBeVisible()
+  expect((await savedState(page)).preferences.collapseChecks).toBe(true)
+  await page.reload()
+  await ready(page)
+  await expect(page.locator('[data-check]').first()).toHaveAttribute('data-state', 'folded')
+  await expect(page.locator('[data-check][data-state="open"]')).toHaveCount(0)
+  await expect(page.locator('.option')).toHaveCount(0)
+
+  // Opened, a question is answered as before, and then shows as answered.
+  await card.getByRole('button', { name: 'Question', exact: true }).click()
+  await card.locator('.option').nth(paragraphQuestions['58.1'].answer).click()
+  await card.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(card).toHaveAttribute('data-state', 'collapsed')
+  await expect(card).toContainText('Answered')
+
+  // The voice reads the next paragraph, stops at its question, and that question opens for an answer.
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await drainVoice(page)
+  const next = page.locator(checkSelector('paragraph:58.2'))
+  await expect(next).toHaveAttribute('data-state', 'open')
+  await expect(next).toBeFocused()
+  await expect(page.locator(checkSelector('paragraph:58.3'))).toHaveAttribute('data-state', 'folded')
+})
+
 test('guided narration pauses for a passage question and Continue resumes at the next paragraph', async ({ page }) => {
   await openReader(page)
   await page.getByRole('button', { name: 'Play narration', exact: true }).click()

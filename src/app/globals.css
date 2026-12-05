@@ -704,6 +704,14 @@ html[data-restoring] .page, html[data-restoring] .chapter-head { visibility: hid
   font-size: 15px; font-style: italic; color: var(--muted); border-top: 1px solid var(--rule-soft);
 }
 .check-line .btn-text { margin-left: 4px; font-style: normal; }
+/* A question not yet answered, collapsed to one line. The whole line opens it. */
+.check-fold { margin: 0 0 18px; border-top: 1px solid var(--rule-soft); }
+.check-fold button {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 2px;
+  font-size: 15px; font-style: italic; color: var(--muted); text-align: left; transition: color .15s;
+}
+.check-actions .check-hide { margin-left: auto; }
+.settings .field-sub { margin: 16px 0 10px; font-size: 15px; }
 .checks-off { margin: 12px 0 0; font-size: 15px; font-style: italic; color: var(--muted); }
 /* Footnotes, when Settings turns them on: an asterisk in the text and the note at the foot of the page. */
 .note-mark { user-select: none; -webkit-user-select: none; color: var(--muted); padding-left: 1px; }
@@ -1068,6 +1076,7 @@ kbd {
   /* A finger needs 44px each way. */
   .voice-row .icon-btn { width: 44px; height: 44px; }
   .check-actions .btn-text { min-width: 48px; justify-content: center; }
+  .check-actions .check-hide { justify-content: flex-end; }
 }
 @media (max-width: 479px) {
   .highlight-bar .bar-text, .pen-tools-bar .pen-hint > span { display: none; }
@@ -1104,7 +1113,7 @@ kbd {
   .header-btn:hover { border-color: var(--rule); color: var(--accent); }
   .page-cell:not([aria-current='page']):hover { border-color: var(--accent); color: var(--accent); }
   .toc-row:hover .toc-title, .toc-row:hover .toc-art { color: var(--accent); }
-  .rate-value:hover, .reader-note:hover { color: var(--accent); }
+  .rate-value:hover, .reader-note:hover, .check-fold button:hover { color: var(--accent); }
   .reader-note:hover { border-color: var(--accent); }
   .listen-btn:hover:not(:disabled), .header-btn:hover svg { color: var(--accent); }
   .theme-option:hover { border-color: var(--tile-ink); }

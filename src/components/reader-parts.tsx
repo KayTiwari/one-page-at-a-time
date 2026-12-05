@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, NotebookPen, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, NotebookPen, X } from 'lucide-react'
 import { readableQuote, type PageSlice } from '@/core/content/pages'
 import type { Question } from '@/core/content/questions'
 import { HIGHLIGHT_STYLES, RATE_MAX, RATE_MIN, RATE_STEP, type Annotation, type HighlightStyle } from '@/core/storage'
@@ -172,8 +172,10 @@ export function PassageText({ slice, annotations, spoken, quotes, footnotes = fa
   </span>)}</>
 }
 
-export function CheckCard({ question, label, done, view, choice, quoteHint, quoteText, band = false, onAnswer, onContinue, onSkip, onShow, onHide }: {
+export function CheckCard({ question, label, done, view, folded, choice, quoteHint, quoteText, band = false, onAnswer, onContinue, onSkip, onShow, onHide }: {
   question: Question; label: string; done: boolean; view?: CheckView; choice: number; quoteHint: string; quoteText: string; band?: boolean
+  /** A question not yet answered, put away as one line. */
+  folded: boolean
   onAnswer: (question: Question, choice: number) => void; onContinue: (question: Question) => void
   onSkip: (question: Question) => void; onShow: (question: Question) => void; onHide: (question: Question) => void
 }) {
@@ -183,6 +185,14 @@ export function CheckCard({ question, label, done, view, choice, quoteHint, quot
     return <div className="check-line" id={id} data-check={question.id} data-state="collapsed">
       <span>{band ? `${label}: ` : ''}{answered ? 'Answered' : 'Skipped'}</span>
       <button className="btn-text" id={`${id}-show`} onClick={() => onShow(question)}>Show</button>
+    </div>
+  }
+  // Collapsed before it is answered: the whole line opens it.
+  if (folded && !done) {
+    return <div className="check-fold" id={id} data-check={question.id} data-state="folded">
+      <button id={`${id}-show`} aria-expanded="false" onClick={() => onShow(question)}>
+        <ChevronRight size={16} aria-hidden="true" />{band ? label : 'Question'}
+      </button>
     </div>
   }
   const result = done && answered
@@ -218,7 +228,10 @@ export function CheckCard({ question, label, done, view, choice, quoteHint, quot
     <div className="check-actions">
       {result && view === 'fresh' ? <button className="btn" id={`${id}-continue`} onClick={() => onContinue(question)}>Continue <ArrowRight size={16} aria-hidden="true" /></button>
         : done ? <button className="btn-secondary" onClick={() => onHide(question)}>Hide</button>
-          : <button className="btn-text" onClick={() => onSkip(question)}>Skip</button>}
+          : <>
+            <button className="btn-text" onClick={() => onSkip(question)}>Skip</button>
+            <button className="btn-text check-hide" onClick={() => onHide(question)}>Hide</button>
+          </>}
     </div>
   </section>
 }
