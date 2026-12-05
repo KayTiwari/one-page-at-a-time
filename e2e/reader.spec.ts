@@ -824,6 +824,24 @@ test('a theme and a typeface apply at once and survive a reload', async ({ page 
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 240, 225)')
 })
 
+test('a phone can put the reader on its home screen: a manifest, its icons, and an icon for iPhones', async ({ page, request }) => {
+  await openReader(page)
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+  expect(href).toBeTruthy()
+  const reply = await request.get(href!)
+  expect(reply.ok()).toBe(true)
+  const manifest = await reply.json()
+  expect(manifest).toMatchObject({ name: 'One Page at a Time', short_name: 'One Page', start_url: '/', display: 'standalone' })
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(3)
+  for (const icon of manifest.icons) {
+    const image = await request.get(icon.src)
+    expect([icon.src, image.status(), image.headers()['content-type']]).toEqual([icon.src, 200, 'image/png'])
+  }
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  expect((await request.get(apple!)).headers()['content-type']).toBe('image/png')
+  expect(await page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first().getAttribute('content')).toBe('yes')
+})
+
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`
 /** What a theme puts on the page: its name, the page color, and the color the browser's own bar is asked to take. */
 const themeShown = (page: Page) => page.evaluate(() => ({

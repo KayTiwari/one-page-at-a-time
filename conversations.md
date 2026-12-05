@@ -865,3 +865,19 @@ Round one of the owner's December 5 notes (17 to 20 in `docs/design.md`).
 - Qwen-Audio 3.1 TTS Plus added, which needs `DASHSCOPE_API_KEY` and `DASHSCOPE_WORKSPACE_ID`.
 
 Run with no keys, it keeps the 15 local samples and lists the 24 hosted ones as waiting for a key. No hosted call has run.
+
+---
+
+## 2026-12-05 15:16 ET · Claude · The reader can be added to a phone's home screen
+
+No keys are in `.env.local` yet, so this tick took the phone phase.
+
+- `src/app/manifest.ts`: name, short name "One Page" (`APP_SHORT_NAME` in `brand.ts`), standalone display, Paper's colors, and three icon entries. Next serves it at `/manifest.webmanifest` and links it from the page.
+- `scripts/make-icons.mjs` draws `public/icons/icon-192.png`, `icon-512.png`, and `src/app/apple-icon.png` from `src/app/icon.svg`, with the browser the tests use. Run it again if the icon changes. The 512 serves as the cropped ("maskable") icon too, since the figure sits inside the middle of the square.
+- `layout.tsx` sets `appleWebApp`, so an iPhone opens it from the home screen without Safari's bars.
+
+**Checked:** typecheck, lint, 184 unit tests, 104 browser tests in Chrome, build. In Safari's engine only the new install test was run, and it passes on desktop and iPhone. The rest of that suite was not run: the display has been asleep since 14:57, and with it asleep every test that clicks times out (a test that passed at 14:30 timed out now). Run `npm run test:e2e:safari` with the display awake.
+
+**Not checked:** adding it to a real phone's home screen, which needs the site on https, so it waits for a deploy the owner approves.
+
+**Next in the queue:** offline reading (a service worker), unless the owner's keys arrive first.
