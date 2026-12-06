@@ -953,3 +953,15 @@ Nothing in the app changed, so no browser tests were run. Nobody has listened ye
 - **Owner's note 30, "fix favicon too":** the site only offered an SVG tab icon and answered 404 for `/favicon.ico`, so Safari and other browsers that do not draw SVG icons showed none. `scripts/make-icons.mjs` now also writes `src/app/favicon.ico` (16, 32, 48). Next refuses an .ico whose pictures lack a transparency channel, so they are drawn on a canvas.
 - **`whole-book` is on GitHub** for the first time. The repo is still private. The owner chose "Public, cleaned first", so nothing goes public until they have seen what it would show.
 - **The portfolio** (abhitiwari.dev) gets a card for this app, on the owner's word.
+
+---
+
+## 2026-12-06 14:35 ET · Claude · The older robotic voices are gone
+
+Owner's note 31: "remove all older robotic voices from one page at a time".
+
+- `src/core/narration/voices.ts`: Apple's Eloquence voices (Eddy, Flo, Grandma, Grandpa, Reed, Rocko, Sandy, Shelley) are left out with the novelty voices, so they no longer show in Settings or play under Automatic. `pickVoice` passes over a saved choice of one and uses the best voice.
+- `reader-panels.tsx`: the "Older, robotic voices" group is gone, and `describeVoice` no longer reports `robotic`.
+- `docs/design.md`: note 31 and its status row; the Voices section says what is left out.
+
+**Checked:** typecheck, lint, 196 unit tests, 108 browser tests in Chrome. **Not run:** Safari's engine, and the build, since `npm run build` would break the review server on 3055.

@@ -203,13 +203,10 @@ function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate
     sample.onerror = done
     synth.speak(sample)
   }
-  // Voices under the place each accent is from, best first. The older robotic ones go in a group of their own at the end.
+  // Voices under the place each accent is from, best first.
   const described = voices.map((voice) => ({ voice, ...describeVoice(voice) }))
-  const groups = [
-    ...[...new Set(described.filter((v) => !v.robotic).map((v) => v.region))]
-      .map((region) => ({ title: regionName(region), rows: described.filter((v) => !v.robotic && v.region === region), place: false })),
-    { title: 'Older, robotic voices', rows: described.filter((v) => v.robotic), place: true },
-  ].filter((group) => group.rows.length)
+  const groups = [...new Set(described.map((v) => v.region))]
+    .map((region) => ({ title: regionName(region), rows: described.filter((v) => v.region === region) }))
   const best = described[0]?.name
   const hint = moreVoices()
   return <>
@@ -235,8 +232,8 @@ function VoicePicker({ value, rate, onChange, onPreview }: { value: string; rate
       </>}
       {groups.map((group) => <Fragment key={group.title}>
         <p className="label voice-region">{group.title}</p>
-        {group.rows.map(({ voice, name, quality, region }) => {
-          const tags = [quality, group.place && regionName(region), !voice.localService && 'Needs a connection'].filter(Boolean).join(', ')
+        {group.rows.map(({ voice, name, quality }) => {
+          const tags = [quality, !voice.localService && 'Needs a connection'].filter(Boolean).join(', ')
           return <div key={voice.voiceURI} className="voice-row">
             <label>
               <input type="radio" name="reading-voice" checked={chosen === voice.voiceURI} onChange={() => onChange(voice.voiceURI)} />

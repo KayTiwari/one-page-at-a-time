@@ -20,7 +20,7 @@ const installed = [
 ]
 
 describe('voice ranking', () => {
-  it('orders English voices best first and leaves out novelty voices', () => {
+  it('orders English voices best first and leaves out novelty and older robotic voices', () => {
     expect(rankVoices(installed).map((v) => v.name)).toEqual([
       // Premium and Natural voices first, on the device before over the network. Then Enhanced.
       'Ava', 'Microsoft Aria Online (Natural) - English (United States)', 'Evan (Enhanced)',
@@ -28,8 +28,6 @@ describe('voice ranking', () => {
       'Samantha', 'Unlisted', 'Google US English',
       // Other English, in the order the browser listed them.
       'Daniel', 'Karen',
-      // Eloquence voices last.
-      'Eddy (English (United States))', 'Shelley', 'Grandma (English (United Kingdom))',
     ])
   })
 
@@ -60,15 +58,19 @@ describe('voice choice', () => {
     expect(pickVoice([], '')).toBeUndefined()
     expect(pickVoice([voice('Thomas', 'fr-FR'), voice('Albert')], '')).toBeUndefined()
   })
+
+  it('passes over a saved voice that is no longer offered', () => {
+    expect(pickVoice(installed, 'com.apple.eloquence.en-US.Shelley')?.name).toBe('Ava')
+    expect(pickVoice(installed, 'Albert')?.name).toBe('Ava')
+  })
 })
 
 describe('voice names for the picker', () => {
   it('shortens a name and reads its region and quality', () => {
-    expect(describeVoice(voice('Microsoft Aria Online (Natural) - English (United States)', 'en-US', false))).toEqual({ name: 'Aria', region: 'US', quality: 'Natural', robotic: false })
-    expect(describeVoice(voice('Ava', 'en-US', true, 'com.apple.voice.premium.en-US.Ava'))).toEqual({ name: 'Ava', region: 'US', quality: 'Premium', robotic: false })
-    expect(describeVoice(voice('Daniel (Enhanced)', 'en_GB'))).toEqual({ name: 'Daniel', region: 'GB', quality: 'Enhanced', robotic: false })
-    expect(describeVoice(voice('Google UK English Female', 'en-GB', false))).toEqual({ name: 'Google UK English Female', region: 'GB', quality: '', robotic: false })
-    expect(describeVoice(voice('Eddy (English (United States))', 'en'))).toEqual({ name: 'Eddy', region: '', quality: '', robotic: true })
-    expect(describeVoice(voice('Shelley', 'en-GB', true, 'com.apple.eloquence.en-GB.Shelley')).robotic).toBe(true)
+    expect(describeVoice(voice('Microsoft Aria Online (Natural) - English (United States)', 'en-US', false))).toEqual({ name: 'Aria', region: 'US', quality: 'Natural' })
+    expect(describeVoice(voice('Ava', 'en-US', true, 'com.apple.voice.premium.en-US.Ava'))).toEqual({ name: 'Ava', region: 'US', quality: 'Premium' })
+    expect(describeVoice(voice('Daniel (Enhanced)', 'en_GB'))).toEqual({ name: 'Daniel', region: 'GB', quality: 'Enhanced' })
+    expect(describeVoice(voice('Google UK English Female', 'en-GB', false))).toEqual({ name: 'Google UK English Female', region: 'GB', quality: '' })
+    expect(describeVoice(voice('Eddy (English (United States))', 'en'))).toEqual({ name: 'Eddy', region: '', quality: '' })
   })
 })
