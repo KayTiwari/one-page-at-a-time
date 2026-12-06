@@ -372,9 +372,9 @@ test('the lock screen names the chapter and page, and its buttons play, pause, a
   await page.addInitScript(() => {
     const held: Record<string, (() => void) | null> = {}
     Object.assign(window, { __lockScreen: held })
-    const media = navigator.mediaSession
-    const set = media.setActionHandler.bind(media)
-    media.setActionHandler = (action, handler) => { held[action] = handler as (() => void) | null; set(action, handler) }
+    // Patched on the prototype: Safari's engine drops a method set on the object itself.
+    const set = MediaSession.prototype.setActionHandler
+    MediaSession.prototype.setActionHandler = function (action, handler) { held[action] = handler as (() => void) | null; set.call(this, action, handler) }
   })
   const press = (action: string) => page.evaluate((name) => (window as unknown as { __lockScreen: Record<string, () => void> }).__lockScreen[name](), action)
   const shown = () => page.evaluate(() => {
