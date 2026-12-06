@@ -943,3 +943,13 @@ The owner's notes 26 and 27: "find all the best free TTS and implement them", th
 - **Listening page:** http://localhost:3071, served since November 23 from `content/raw/narration/eartest/`. Voices are shuffled and unnamed until "Show names".
 
 Nothing in the app changed, so no browser tests were run. Nobody has listened yet.
+
+---
+
+## 2026-12-05 19:18 ET · Claude · Today's work is live, and the tab icon is fixed
+
+- **Deployed, on the owner's word ("Deploy it"):** `main` was fast-forwarded to `whole-book` at `1197aeb` and pushed at 18:33. Vercel reported the deploy done. The live site answers with the manifest, the icons, and `/sw.js` uncached.
+- **Before the push:** Safari's engine ran with the display awake. 106 passed and the lock-screen test failed on both sizes, because the test hooked `setActionHandler` on the object, which Safari's engine drops. Hooked on the prototype it passes everywhere. The controls themselves were fine.
+- **Owner's note 30, "fix favicon too":** the site only offered an SVG tab icon and answered 404 for `/favicon.ico`, so Safari and other browsers that do not draw SVG icons showed none. `scripts/make-icons.mjs` now also writes `src/app/favicon.ico` (16, 32, 48). Next refuses an .ico whose pictures lack a transparency channel, so they are drawn on a canvas.
+- **`whole-book` is on GitHub** for the first time. The repo is still private. The owner chose "Public, cleaned first", so nothing goes public until they have seen what it would show.
+- **The portfolio** (abhitiwari.dev) gets a card for this app, on the owner's word.

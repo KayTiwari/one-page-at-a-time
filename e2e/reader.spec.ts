@@ -921,6 +921,9 @@ test('a phone can put the reader on its home screen: a manifest, its icons, and 
     const image = await request.get(icon.src)
     expect([icon.src, image.status(), image.headers()['content-type']]).toEqual([icon.src, 200, 'image/png'])
   }
+  // Browsers that do not draw an SVG tab icon, Safari among them, ask for this one.
+  expect((await request.get('/favicon.ico')).headers()['content-type']).toBe('image/x-icon')
+  expect(await page.locator('link[rel="icon"][href^="/favicon.ico"]').count()).toBe(1)
   const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
   expect((await request.get(apple!)).headers()['content-type']).toBe('image/png')
   expect(await page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first().getAttribute('content')).toBe('yes')

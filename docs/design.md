@@ -45,6 +45,9 @@ On December 5, 2026:
 25. "make collapsed the default for questions, have insead of \"Question\" actually just show the question itself and clicking it unravels the answers, I want animations for this as well, I hate quick flicks"
 26. "and find all the best free TTS and implement them"
 27. "yes install the free models", asked whether to install mlx-audio and four models, about 8.7 GB
+28. "after all this, make sure this is visible on my github and put it on my portfolio too"
+29. Asked three things, the owner chose: "Public, cleaned first" for the GitHub repo, "Deploy it" for the live site, and "Push it as is" for the portfolio card
+30. "fix favicon too"
 
 ## The book look
 
@@ -209,6 +212,8 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | "make these prompts better too" (notes 20 and 22) | The owner meant their opening request. Rewritten on December 5 as the standing brief for the loop: one phase a round, checked and committed to `whole-book`, nothing pushed to `main` without their word, narration first |
 | Questions that collapse (notes 23 and 25) | Done on December 5, then redone the same day to the owner's second note. A question is one card. Closed, it is one line: the question itself. A tap on it unfolds the answers over about half a second, one answer after another, and a tap folds them away. Collapsed is the default, and Settings ("Before you answer") can start them open. An answered question keeps its question on show, grayed, marked Answered. A question the voice stops at opens by itself |
 | Unhurried motion (note 25: "I hate quick flicks") | Applied to the questions on December 5. The older motion elsewhere (Contents, sheets, page turns) is quicker and has not been slowed yet |
+| On GitHub and the portfolio (notes 28 and 29) | December 5: `whole-book` pushed, `main` fast-forwarded to it and deployed, and a card added to abhitiwari.dev. The repo stays private until the owner has approved what a public one would show |
+| The tab icon (note 30) | Fixed on December 5: a `favicon.ico` beside the SVG icon, for browsers that do not draw SVG tab icons |
 | The best free voices (notes 26 and 27) | Searched and installed on December 5: see "Free voices" below. Nine free voices from four open models are in the blind listening test beside Kokoro and Samantha, waiting on the owner's ear. Nothing in the app has changed |
 | The way to a better voice (note 21) | The owner chose a hosted voice model on December 5. Next: the listening test with the hosted voices, which needs the owner's keys in `.env.local` |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |
