@@ -7,6 +7,7 @@ import { blockById, blockIndex, blocks, firstPage, lastPage, nextPage, pageAt, p
 import { pageQuestion, paragraphQuestions, sectionsWithChecks, type Question } from '@/core/content/questions'
 import { eraseSpans, makeAnnotation, mergeHighlights, removeAt, undoErase, type Undo } from '@/core/highlights'
 import { Narration } from '@/core/narration/narration'
+import { RecordedNarrator, recordedVoices } from '@/core/narration/recorded'
 import { connectMediaControls, showNowReading } from '@/core/media-session'
 import { keepForOffline } from '@/core/offline'
 import { sentenceAt, trimRange, type Tracking } from '@/core/narration/web-speech'
@@ -324,6 +325,11 @@ export default function Reader() {
   const listen = (toPage: number, index: number, offset?: number) => {
     pausedAt.current = null
     setDetached(false)
+    // A recorded voice reads only the sections it was recorded for. Elsewhere a device voice reads, and the reader is told.
+    const chosen = recordedVoices.find((voice) => voice.uri === readerStore.get().preferences.voiceURI)
+    const section = sectionOf(toPage)
+    if (chosen && section && !chosen.sections.includes(section.id) && RecordedNarrator.supported())
+      setToast(`There is no ${chosen.name} recording of ${section.title} yet, so a voice from this device is reading.`)
     play(toPage, index, offset)
   }
 

@@ -1105,6 +1105,14 @@ test('a chapter with a recording is read by its recorded voice at the chosen spe
   expect((await players(page))[0].paused).toBe(true)
 })
 
+test('a recorded voice chosen for a chapter it has not recorded hands over to a device voice, and says so', async ({ page }) => {
+  await openReader(page, { seed: seedState({}, { voiceURI: 'recorded:heart', mode: 'quiet' }), recorded: true })
+  await page.getByRole('button', { name: 'Play narration', exact: true }).click()
+  await expect(page.locator('.toast')).toHaveText('There is no Heart recording of How It Works yet, so a voice from this device is reading.')
+  await expect.poll(async () => (await voiceHistory(page)).length).toBeGreaterThan(0)
+  expect(await players(page)).toHaveLength(0)
+})
+
 test('Settings lists the recorded voices with the chapters they read, and plays a sample of each', async ({ page }) => {
   await openReader(page, { recorded: true })
   const settings = await openSettings(page)

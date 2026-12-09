@@ -53,6 +53,9 @@ On December 5, 2026:
 On December 9, 2026:
 
 32. "make questions default to open with a toggle that auto collapses them if toggled"
+33. "heart selected but not reading the doctors opinion"
+34. "o shit new idea, people can send passages to their friends"
+35. "see if any of the voices skip any of the chapters"
 
 ## The book look
 
@@ -220,6 +223,9 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | On GitHub and the portfolio (notes 28 and 29) | December 5: `whole-book` pushed, `main` fast-forwarded to it and deployed, and a card added to abhitiwari.dev. The repo stays private until the owner has approved what a public one would show |
 | The tab icon (note 30) | Fixed on December 5: a `favicon.ico` beside the SVG icon, for browsers that do not draw SVG tab icons |
 | Older robotic voices (note 31) | Removed on December 6: Eloquence voices no longer appear in Settings or play under Automatic, and a saved choice of one falls back to the best voice |
+| Heart on The Doctor's Opinion (note 33) | Recorded on December 9: 41 passages, 14 minutes, about 5 MB. The recognizer heard 0.8% of words as something else, all spellings of the same word but one passage, which was recorded again and came back clean. Nobody has listened yet. The reader now says so when a chosen recorded voice has no recording of the section and a device voice reads in its place |
+| Send a passage to a friend (note 34) | Noted on December 9. Not started |
+| Which voices skip which chapters (note 35) | Checked on December 9. Device voices read all 15 sections. Heart reads Bill's Story and The Doctor's Opinion and has no recording of the other 13. Michael reads Bill's Story only and has no recording of the other 14 |
 | The best free voices (notes 26 and 27) | Searched and installed on December 5: see "Free voices" below. Nine free voices from four open models are in the blind listening test beside Kokoro and Samantha, waiting on the owner's ear. Nothing in the app has changed |
 | The way to a better voice (note 21) | The owner chose a hosted voice model on December 5. Next: the listening test with the hosted voices, which needs the owner's keys in `.env.local` |
 | Front matter, with questions (asked on November 9: "we should get #2, along with questions please") | Done on November 12 |

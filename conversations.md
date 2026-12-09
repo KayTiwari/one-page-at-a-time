@@ -988,3 +988,26 @@ Owner's note 32: "make questions default to open with a toggle that auto collaps
 **Checked:** typecheck, lint, 196 unit tests, 108 browser tests in Chrome. **Not run:** Safari's engine, the build, and the offline test (`e2e/offline.spec.ts` changed with this commit), since a build would break the review server on 3055.
 
 **Claims:** releasing all of them.
+
+---
+
+## 2026-12-09 15:14 ET · Claude · Claiming a Heart recording of The Doctor's Opinion
+
+Owner: "heart selected but not reading the doctors opinion". Heart and Michael are recorded for Bill's Story only, so elsewhere the best device voice reads (Samantha here). Recording The Doctor's Opinion in Heart with `generate.py`.
+
+**Claims:** `public/narration/heart/`, `src/core/narration/recordings.json`.
+
+---
+
+## 2026-12-09 15:22 ET · Claude · Heart reads The Doctor's Opinion, and the reader says when a recorded voice has no recording
+
+Owner's notes 33 to 35 (in `docs/design.md`).
+
+- `public/narration/heart/`: The Doctor's Opinion, 41 passages, made with `generate.py`. `--check` heard 0.8% of 2,149 words as something else. xxix.3 seemed to repeat a phrase, was recorded again with `--force`, and checks clean.
+- `reader.tsx`: Listen with a recorded voice chosen, on a section it has no recording of, shows "There is no Heart recording of How It Works yet, so a voice from this device is reading." A new browser test covers it.
+- Coverage: Heart has Bill's Story and The Doctor's Opinion; Michael has Bill's Story. Every other section falls to a device voice for both.
+- Note 34, sending a passage to a friend, is only noted.
+
+**Checked:** typecheck, lint, 199 unit tests, 110 browser tests in Chrome. **Not run:** Safari's engine, the build. Nobody has listened to the new recording.
+
+**Claims:** releasing all of them.
