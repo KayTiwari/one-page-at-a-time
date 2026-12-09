@@ -50,6 +50,10 @@ On December 5, 2026:
 30. "fix favicon too"
 31. "remove all older robotic voices from one page at a time"
 
+On December 9, 2026:
+
+32. "make questions default to open with a toggle that auto collapses them if toggled"
+
 ## The book look
 
 From the owner's mock of the white and black theme:
@@ -211,7 +215,7 @@ Checks name people wherever the book identifies them. Bill is named in Bill's St
 | An Android release (note 17) | Assessed on December 5 in `docs/native-plan.md`. Not started |
 | Better narration, and a free human audiobook over the text (note 18) | Searched on December 5: no human recording is free to redistribute. See "Human recordings" below. The owner then chose a hosted voice model (note 21) |
 | "make these prompts better too" (notes 20 and 22) | The owner meant their opening request. Rewritten on December 5 as the standing brief for the loop: one phase a round, checked and committed to `whole-book`, nothing pushed to `main` without their word, narration first |
-| Questions that collapse (notes 23 and 25) | Done on December 5, then redone the same day to the owner's second note. A question is one card. Closed, it is one line: the question itself. A tap on it unfolds the answers over about half a second, one answer after another, and a tap folds them away. Collapsed is the default, and Settings ("Before you answer") can start them open. An answered question keeps its question on show, grayed, marked Answered. A question the voice stops at opens by itself |
+| Questions that collapse (notes 23, 25, and 32) | Done on December 5, then redone the same day to the owner's second note. A question is one card. Closed, it is one line: the question itself. A tap on it unfolds the answers over about half a second, one answer after another, and a tap folds them away. An answered question keeps its question on show, grayed, marked Answered. A question the voice stops at opens by itself. On December 9 (note 32), open became the default, and Settings has a Collapse questions toggle, off by default. Turned on, it folds every question not yet answered, including ones the reader opened by hand; turned off, it opens them all again. A choice saved under the old setting is dropped, so every reader starts open |
 | Unhurried motion (note 25: "I hate quick flicks") | Applied to the questions on December 5. The older motion elsewhere (Contents, sheets, page turns) is quicker and has not been slowed yet |
 | On GitHub and the portfolio (notes 28 and 29) | December 5: `whole-book` pushed, `main` fast-forwarded to it and deployed, and a card added to abhitiwari.dev. The repo stays private until the owner has approved what a public one would show |
 | The tab icon (note 30) | Fixed on December 5: a `favicon.ico` beside the SVG icon, for browsers that do not draw SVG tab icons |

@@ -9,7 +9,7 @@ export const seedState = (patch: Record<string, unknown> = {}, preferences: Part
   version: 1, page: 58, blockId: '58.1', offset: 0, annotations: [], completed: [], answers: {}, ...patch,
   preferences: {
     fontSize: 20, theme: 'system', rate: 1, mode: 'guided', voiceURI: '', shortcuts: true, footnotes: false,
-    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, checksOpen: false, ...preferences,
+    font: 'source-serif', highlightStyle: 'gold', contentsOpen: false, customTheme: null, collapseChecks: false, ...preferences,
   },
 })
 
@@ -169,7 +169,7 @@ export async function drawHighlight(page: Page, blockId: string, from: number, t
   await page.mouse.up()
 }
 
-/** Unfolds a question if it is closed, and waits for its answers. Questions start closed unless Settings says Open. */
+/** Unfolds a question if it is closed, and waits for its answers. Questions start open unless Collapse questions is on. */
 export async function openCheck(card: Locator) {
   const state = await card.getAttribute('data-state')
   if (state === 'folded' || state === 'collapsed') await card.locator('.check-toggle').click()

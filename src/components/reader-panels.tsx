@@ -296,12 +296,12 @@ export function SettingsPanel({ prefs, onChange, onPreview }: {
           aria-labelledby={`mode-${mode}`} aria-describedby={`mode-${mode}-hint`} />
         <span><span className="radio-label" id={`mode-${mode}`}>{label}</span><span className="hint" id={`mode-${mode}-hint`}>{hint}</span></span>
       </label>)}
-      <p className="field-label field-sub" id="fold-label">Before you answer</p>
+      <p className="field-label field-sub" id="fold-label">Collapse questions</p>
       <div className="segmented" role="group" aria-labelledby="fold-label">
-        <button aria-pressed={!prefs.checksOpen} onClick={() => onChange({ checksOpen: false })}>Collapsed</button>
-        <button aria-pressed={prefs.checksOpen} onClick={() => onChange({ checksOpen: true })}>Open</button>
+        <button aria-pressed={prefs.collapseChecks} onClick={() => onChange({ collapseChecks: true })}>On</button>
+        <button aria-pressed={!prefs.collapseChecks} onClick={() => onChange({ collapseChecks: false })}>Off</button>
       </div>
-      <p className="hint">Collapsed, a question shows as one line, and a tap unfolds its answers. A question the voice stops at opens by itself.</p>
+      <p className="hint">On, every question folds to one line, the question itself, and a tap unfolds its answers. A question the voice stops at opens by itself.</p>
     </fieldset>
     <div className="field">
       <p className="field-label" id="voice-label"><AudioLines size={18} aria-hidden="true" />Voice</p>

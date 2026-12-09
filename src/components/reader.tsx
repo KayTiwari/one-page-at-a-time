@@ -195,6 +195,10 @@ export default function Reader() {
   const updatePrefs = (patch: Partial<Preferences>) => {
     // Word timing belongs to a voice, so a new voice starts without a known tracking mode.
     if (patch.voiceURI !== undefined && patch.voiceURI !== readerStore.get().preferences.voiceURI) setTracking(null)
+    // Collapse questions, turned on or off, folds or unfolds every question not yet answered, including ones the reader
+    // opened or closed by hand. A question the voice is waiting on stays open.
+    if (patch.collapseChecks !== undefined && patch.collapseChecks !== readerStore.get().preferences.collapseChecks)
+      setFolds(pending ? { [pending.checkId]: false } : {})
     readerStore.update((s) => ({ ...s, preferences: { ...s.preferences, ...patch } }))
   }
   const indexOf = (onPage: number, blockId: string) => Math.max(0, slicesForPage(onPage).findIndex((slice) => slice.block.id === blockId))
@@ -477,7 +481,7 @@ export default function Reader() {
       : `${printed.length ? ', which starts' : ''} on page ${pageLabel(pageAt(quote.blockId, quote.start))}`
     return {
       question, band, label: `Page ${pageLabel(page)} question`, done: completed.has(question.id), view: views[question.id],
-      folded: folds[question.id] ?? !prefs.checksOpen,
+      folded: folds[question.id] ?? prefs.collapseChecks,
       choice: chosen === undefined ? -1 : question.options.indexOf(chosen), quoteHint,
       quoteText: quote ? readableQuote(blockText(quote.blockId).slice(quote.start, quote.end)) : '',
     }

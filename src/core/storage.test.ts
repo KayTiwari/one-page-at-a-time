@@ -47,10 +47,12 @@ describe('private reading state', () => {
     expect(themed({ theme: 'custom', customTheme: { ...custom, paper: 'red' } })).toEqual({ theme: 'system', customTheme: null })
     const prefs = (patch: Record<string, unknown>) => load({ preferences: { ...initialState.preferences, ...patch } }).preferences
     expect(prefs({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })).toMatchObject({ font: 'literata', highlightStyle: 'dotted', contentsOpen: true })
-    // Questions start collapsed unless the reader chose Open.
-    expect(prefs({ checksOpen: true }).checksOpen).toBe(true)
-    expect(prefs({ checksOpen: 'yes' }).checksOpen).toBe(false)
-    expect(initialState.preferences.checksOpen).toBe(false)
+    // Questions start open unless the reader turned on Collapse questions. The older checksOpen, closed by default, is dropped.
+    expect(prefs({ collapseChecks: true }).collapseChecks).toBe(true)
+    expect(prefs({ collapseChecks: 'yes' }).collapseChecks).toBe(false)
+    expect(prefs({ checksOpen: false })).not.toHaveProperty('checksOpen')
+    expect(prefs({ checksOpen: false }).collapseChecks).toBe(false)
+    expect(initialState.preferences.collapseChecks).toBe(false)
     expect(prefs({ font: 'comic', highlightStyle: 'pink', contentsOpen: 'yes' })).toMatchObject({ font: 'source-serif', highlightStyle: 'gold', contentsOpen: false })
   })
 

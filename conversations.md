@@ -965,3 +965,26 @@ Owner's note 31: "remove all older robotic voices from one page at a time".
 - `docs/design.md`: note 31 and its status row; the Voices section says what is left out.
 
 **Checked:** typecheck, lint, 196 unit tests, 108 browser tests in Chrome. **Not run:** Safari's engine, and the build, since `npm run build` would break the review server on 3055.
+
+---
+
+## 2026-12-09 15:09 ET · Claude · Claiming the question fold setting
+
+Owner's note 32: "make questions default to open with a toggle that auto collapses them if toggled".
+
+**Claims:** `src/core/storage.ts`, `src/core/storage.test.ts`, `src/components/reader.tsx`, `src/components/reader-panels.tsx`, `e2e/reader.spec.ts`, `e2e/helpers/reader.ts`, `docs/design.md`, `AGENTS.md`.
+
+---
+
+## 2026-12-09 15:13 ET · Claude · Questions start open, and a toggle collapses them
+
+Owner's note 32: "make questions default to open with a toggle that auto collapses them if toggled".
+
+- `storage.ts`: the preference is `collapseChecks`, off by default. The old `checksOpen` (closed by default) is dropped on load, so every reader starts open, the owner included. A reader who had chosen Collapsed turns it on again once.
+- `reader-panels.tsx`: Settings, Questions, "Collapse questions" On/Off, in the same style as Footnotes and Keyboard shortcuts. It replaces "Before you answer: Collapsed / Open".
+- `reader.tsx`: flipping the toggle clears the reader's per-question folds, so On folds every question not yet answered (ones opened by hand too) with the usual half-second motion, and Off opens them all. A question the voice is waiting on stays open.
+- `docs/design.md`: note 32 and its status row. `AGENTS.md`: open is the default.
+
+**Checked:** typecheck, lint, 196 unit tests, 108 browser tests in Chrome. **Not run:** Safari's engine, the build, and the offline test (`e2e/offline.spec.ts` changed with this commit), since a build would break the review server on 3055.
+
+**Claims:** releasing all of them.

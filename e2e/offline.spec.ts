@@ -34,10 +34,13 @@ test('the book opens with no connection once it has been opened with one', async
   expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('20px "Source Serif 4 Variable"')))).toBe(true)
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.app-header')!).position)).toBe('sticky')
 
-  // The reader still works: a page turn, and a question that unfolds.
+  // The reader still works: a page turn, and a question that folds and unfolds.
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await expect(page.getByRole('article', { name: 'Page 61', exact: true })).toBeVisible()
   const card = page.locator('[data-check]').first()
+  await expect(card.locator('.option').first()).toBeVisible()
+  await card.locator('.check-toggle').click()
+  await expect(card.locator('.option').first()).toBeHidden()
   await card.locator('.check-toggle').click()
   await expect(card.locator('.option').first()).toBeVisible()
 
